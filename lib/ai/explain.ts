@@ -18,7 +18,7 @@ Question: ${input.question}
 ${input.codeSnippet ? `\nCode:\n${input.codeSnippet}` : ''}
 
 Options:
-${input.options.map((o, i) => `${o.label}. ${o.text}${o.is_correct ? ' ✓ (correct)' : ''}`).join('\n')}
+${input.options.map((o) => `${o.label}. ${o.text}${o.is_correct ? ' ✓ (correct)' : ''}`).join('\n')}
 
 The user selected: ${selected?.label}. ${selected?.text}
 The correct answer is: ${correct?.label}. ${correct?.text}

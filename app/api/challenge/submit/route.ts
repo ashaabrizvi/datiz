@@ -1,76 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
-import { calcStreak } from '@/lib/streak'
-import { XP } from '@/lib/constants'
+import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 const schema = z.object({
   challenge_id: z.string().uuid(),
-  selected_option: z.number().int().min(0).max(3),
-  time_taken_ms: z.number().int().min(0),
+  selected_option: z.number().int().min(0).max(9),
+  time_taken_ms: z.number().int().min(0).max(24 * 60 * 60 * 1000),
+  tz: z.string().max(64).optional(),
 })
 
+// Grading and XP happen in the record_attempt database function, using the
+// stored answer key. The browser never sees which option is correct before submitting.
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}))
-  const parsed = schema.safeParse(body)
+  const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { challenge_id, selected_option, time_taken_ms } = parsed.data
+  const { challenge_id, selected_option, time_taken_ms, tz } = parsed.data
+  const admin = createAdminClient()
+  const { data, error } = await admin.rpc('record_attempt', {
+    p_user: user.id,
+    p_challenge: challenge_id,
+    p_selected: selected_option,
+    p_time_ms: time_taken_ms,
+    p_tz: tz ?? 'UTC',
+  })
 
-  const { data: challenge } = await supabase
-    .from('challenges')
-    .select('options, difficulty')
-    .eq('id', challenge_id)
-    .single()
-
-  if (!challenge) return NextResponse.json({ error: 'Challenge not found' }, { status: 404 })
-
-  const options = challenge.options as { is_correct: boolean }[]
-  const is_correct = options[selected_option]?.is_correct ?? false
-
-  let xp_earned = 0
-  if (is_correct) {
-    xp_earned = XP.correct
-    if (time_taken_ms < XP.speedThresholdMs) xp_earned += XP.speedBonus
-    if (challenge.difficulty === 'hard') xp_earned = Math.round(xp_earned * XP.hardMultiplier)
+  if (error) {
+    console.error('[submit]', error.code, error.message)
+    return NextResponse.json({ error: 'Could not save your answer' }, { status: 500 })
   }
+  if (data?.error === 'not_found') return NextResponse.json({ error: 'Challenge not found' }, { status: 404 })
 
-  const { error: attemptError } = await supabase.from('user_attempts').upsert({
-    user_id: user.id,
-    challenge_id,
-    selected_option,
-    is_correct,
-    time_taken_ms,
-    xp_earned,
-  }, { onConflict: 'user_id,challenge_id', ignoreDuplicates: true })
-
-  if (attemptError) {
-    if (attemptError.code === '23505') {
-      return NextResponse.json({ error: 'Already attempted' }, { status: 409 })
-    }
-  }
-
-  if (is_correct) {
-    const { data: existingStreak } = await supabase
-      .from('streaks')
-      .select('*')
-      .eq('user_id', user.id)
-      .maybeSingle()
-
-    const newStreak = calcStreak(existingStreak)
-
-    await supabase.from('streaks').upsert({
-      user_id: user.id,
-      ...newStreak,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'user_id' })
-
-    await supabase.rpc('increment_xp', { uid: user.id, amount: xp_earned })
-  }
-
-  return NextResponse.json({ is_correct, xp_earned })
+  return NextResponse.json(data)
 }

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { TopNav } from '@/components/nav/TopNav'
 import { Card } from '@/components/ui/Card'
-import { getLevel, xpToNextLevel } from '@/lib/constants'
+import { xpToNextLevel } from '@/lib/constants'
 
 const TRACK_COLORS: Record<string, string> = {
   sql: '#A8C4E0',
@@ -36,19 +36,19 @@ export default async function ProfilePage() {
   const xpInfo = xpToNextLevel(profile?.xp_total ?? 0)
 
   const totalAttempts = attempts?.length ?? 0
-  const correct = attempts?.filter((a: any) => a.is_correct).length ?? 0
+  const correct = attempts?.filter(a => a.is_correct).length ?? 0
   const accuracy = totalAttempts > 0 ? Math.round((correct / totalAttempts) * 100) : 0
 
   // Group by track
   const trackStats: Record<string, { total: number; correct: number }> = {}
   for (const a of attempts ?? []) {
-    const track = (a as any).challenges?.track ?? 'unknown'
+    const track = a.challenges?.track ?? 'unknown'
     if (!trackStats[track]) trackStats[track] = { total: 0, correct: 0 }
     trackStats[track].total++
-    if ((a as any).is_correct) trackStats[track].correct++
+    if (a.is_correct) trackStats[track].correct++
   }
 
-  const joinDate = new Date(user.created_at ?? Date.now()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const joinDate = new Date(user.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }}>
@@ -146,7 +146,7 @@ export default async function ProfilePage() {
               background: 'var(--color-gold)', color: 'var(--color-bg)',
               fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500,
               padding: '10px 20px', borderRadius: 10, textDecoration: 'none',
-            }}>Start Today's Challenge →</Link>
+            }}>Start Today&apos;s Challenge →</Link>
           </Card>
         )}
       </main>

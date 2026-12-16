@@ -31,10 +31,10 @@ export default async function DashboardPage() {
 
   const xpInfo = xpToNextLevel(profile?.xp_total ?? 0)
   const totalAttempts = recentAttempts?.length ?? 0
-  const correctCount = recentAttempts?.filter((a: any) => a.is_correct).length ?? 0
+  const correctCount = recentAttempts?.filter(a => a.is_correct).length ?? 0
   const accuracy = totalAttempts > 0 ? Math.round((correctCount / totalAttempts) * 100) : 0
   const todayStr = new Date().toISOString().split('T')[0]
-  const completedToday = recentAttempts?.some((a: any) => a.attempted_at?.startsWith(todayStr))
+  const completedToday = recentAttempts?.some(a => a.attempted_at?.startsWith(todayStr))
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }}>
@@ -51,7 +51,7 @@ export default async function DashboardPage() {
           </h1>
           <p style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>
             {streak?.current_streak
-              ? `🔥 ${streak.current_streak}-day streak — keep it alive today.`
+              ? `🔥 ${streak.current_streak}-day streak. Keep it alive today.`
               : completedToday
               ? '✓ Challenge done for today. See you tomorrow!'
               : "Complete today's challenge to start your streak."}
@@ -143,7 +143,7 @@ export default async function DashboardPage() {
           <Card>
             <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 17, marginBottom: 20 }}>Recent Activity</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-              {recentAttempts.map((attempt: any, i: number) => (
+              {recentAttempts.map((attempt, i: number) => (
                 <div key={attempt.id} style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   padding: '12px 0',
@@ -181,7 +181,7 @@ export default async function DashboardPage() {
               Complete your first challenge to start building your streak and XP.
             </p>
             <Link href="/challenge">
-              <Button size="lg">Start Today's Challenge →</Button>
+              <Button size="lg">Start Today&apos;s Challenge →</Button>
             </Link>
           </Card>
         )}

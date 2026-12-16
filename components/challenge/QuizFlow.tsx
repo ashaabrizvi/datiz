@@ -11,26 +11,36 @@ interface Challenge {
   title: string
   question: string
   code_snippet?: string | null
-  options: { label: string; text: string; is_correct: boolean }[]
-  explanation?: string | null
+  options: { label: string; text: string }[]
+}
+
+interface SubmitResult {
+  is_correct: boolean
+  xp_earned: number
+  correct_option: number | null
+  explanation: string | null
+  already_attempted?: boolean
 }
 
 type Step = 'answering' | 'result' | 'explaining'
 
+const now = () => Date.now()
+
 export function QuizFlow({ challenge }: { challenge: Challenge }) {
   const [step, setStep] = useState<Step>('answering')
   const [selected, setSelected] = useState<number | null>(null)
-  const [isCorrect, setIsCorrect] = useState(false)
-  const [xpEarned, setXpEarned] = useState(0)
+  const [result, setResult] = useState<SubmitResult | null>(null)
+  const [submitError, setSubmitError] = useState('')
   const [aiExplanation, setAiExplanation] = useState('')
   const [loadingExplain, setLoadingExplain] = useState(false)
   const [timeLeft, setTimeLeft] = useState(90)
-  const startTime = useRef(Date.now())
+  const startTime = useRef(0)
   const timerRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   const track = TRACKS[challenge.track as keyof typeof TRACKS]
 
   useEffect(() => {
+    startTime.current = now()
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) { clearInterval(timerRef.current); return 0 }
@@ -44,17 +54,27 @@ export function QuizFlow({ challenge }: { challenge: Challenge }) {
     if (selected !== null) return
     clearInterval(timerRef.current)
     setSelected(i)
-    const timeTaken = Date.now() - startTime.current
+    const timeTaken = now() - startTime.current
 
     const res = await fetch('/api/challenge/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ challenge_id: challenge.id, selected_option: i, time_taken_ms: timeTaken }),
+      body: JSON.stringify({
+        challenge_id: challenge.id,
+        selected_option: i,
+        time_taken_ms: timeTaken,
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
     })
-    const data = await res.json()
-    setIsCorrect(data.is_correct)
-    setXpEarned(data.xp_earned ?? 0)
-    setTimeout(() => setStep('result'), 400)
+    const data = await res.json().catch(() => null)
+    if (!res.ok || !data) {
+      setSelected(null)
+      setSubmitError('Could not save your answer. Please try again.')
+      return
+    }
+    setSubmitError('')
+    setResult(data)
+    setStep('result')
   }
 
   async function explainMistake() {
@@ -80,6 +100,9 @@ export function QuizFlow({ challenge }: { challenge: Challenge }) {
     }
   }
 
+  const isCorrect = result?.is_correct ?? false
+  const xpEarned = result?.xp_earned ?? 0
+  const correctOpt = result?.correct_option != null ? challenge.options[result.correct_option] : null
   const timerPct = (timeLeft / 90) * 100
   const timerColor = timeLeft > 30 ? 'var(--color-correct)' : timeLeft > 10 ? 'var(--color-gold)' : 'var(--color-wrong)'
 
@@ -120,9 +143,9 @@ export function QuizFlow({ challenge }: { challenge: Challenge }) {
             <button key={i} onClick={() => selectOption(i)} disabled={selected !== null}
               style={{
                 textAlign: 'left', padding: '14px 16px', background: 'var(--color-bg-elevated)',
-                border: `1px solid ${selected === i ? (opt.is_correct ? '#6EAF8A' : '#AF6E6E') : 'var(--color-border)'}`,
+                border: `1px solid ${selected === i ? 'var(--color-gold)' : 'var(--color-border)'}`,
                 borderRadius: 8, cursor: selected !== null ? 'default' : 'pointer',
-                color: selected === i ? (opt.is_correct ? '#6EAF8A' : '#AF6E6E') : 'var(--color-text)',
+                color: 'var(--color-text)',
                 opacity: selected !== null && selected !== i ? 0.45 : 1,
                 transition: 'all 0.25s', fontSize: 13, fontFamily: 'var(--font-sans)',
               }}
@@ -134,6 +157,10 @@ export function QuizFlow({ challenge }: { challenge: Challenge }) {
         </div>
       )}
 
+      {submitError && (
+        <p role="alert" style={{ marginTop: 12, fontSize: 13, color: 'var(--color-wrong)' }}>✗ {submitError}</p>
+      )}
+
       {/* Result */}
       {(step === 'result' || step === 'explaining') && (
         <div style={{ marginTop: 16 }}>
@@ -142,16 +169,17 @@ export function QuizFlow({ challenge }: { challenge: Challenge }) {
             <div>
               <p style={{ fontWeight: 500, color: isCorrect ? 'var(--color-correct)' : 'var(--color-wrong)', fontSize: 15 }}>
                 {isCorrect ? `Correct! +${xpEarned} XP` : 'Not quite.'}
+                {result?.already_attempted && ' (already answered, no new XP)'}
               </p>
               {!isCorrect && <p style={{ fontSize: 13, color: 'var(--color-text-muted)', marginTop: 2 }}>
-                Correct: {challenge.options.find(o => o.is_correct)?.label}. {challenge.options.find(o => o.is_correct)?.text}
+                Correct: {correctOpt?.label}. {correctOpt?.text}
               </p>}
             </div>
           </div>
 
-          {challenge.explanation && (
+          {result?.explanation && (
             <p style={{ fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.7, marginBottom: 20, padding: '16px 0', borderTop: '1px solid var(--color-border)' }}>
-              {challenge.explanation}
+              {result.explanation}
             </p>
           )}
 

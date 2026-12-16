@@ -10,11 +10,13 @@ export default async function ChallengePage() {
   if (!user) redirect('/login')
 
   const today = new Date().toISOString().split('T')[0]
+  // choices is the option list without the answer key. Grading happens on the server.
+  const COLUMNS = 'id, track, difficulty, title, question, code_snippet, options:choices'
 
   // Try today's challenge first
   let { data: challenge } = await supabase
     .from('challenges')
-    .select('*')
+    .select(COLUMNS)
     .eq('published_at', today)
     .maybeSingle()
 
@@ -25,12 +27,12 @@ export default async function ChallengePage() {
       .select('challenge_id')
       .eq('user_id', user.id)
 
-    const attemptedIds = attempted?.map((a: any) => a.challenge_id) ?? []
+    const attemptedIds = attempted?.map(a => a.challenge_id) ?? []
 
-    const query = supabase.from('challenges').select('*').order('published_at', { ascending: true })
+    const query = supabase.from('challenges').select(COLUMNS).order('published_at', { ascending: true })
     const { data: all } = await query.limit(50)
 
-    const next = all?.find((c: any) => !attemptedIds.includes(c.id))
+    const next = all?.find(c => !attemptedIds.includes(c.id))
     challenge = next ?? all?.[0] ?? null
   }
 

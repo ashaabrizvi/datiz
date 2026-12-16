@@ -1,4 +1,4 @@
--- Seed challenges (safe to re-run — skips duplicates by title)
+-- Seed challenges (safe to re-run: skips duplicates by title)
 INSERT INTO public.challenges (track, difficulty, title, question, code_snippet, options, explanation, tags, published_at)
 SELECT * FROM (VALUES
 
@@ -170,7 +170,7 @@ ARRAY['pivot-tables','aggregation'], CURRENT_DATE + 19),
 ('biz','medium','Market Sizing',
 $$Estimate the annual revenue of a coffee shop in a busy city center.$$,
 NULL,
-'[{"label":"A","text":"Start with national coffee market and divide by number of shops","is_correct":false},{"label":"B","text":"Estimate daily customers x average spend x 365 days","is_correct":true},{"label":"C","text":"Look up Starbucks revenue and divide by number of locations","is_correct":false},{"label":"D","text":"Revenue equals cost plus 30% margin","is_correct":false}]'::jsonb,
+'[{"label":"A","text":"Start with national coffee market and divide by number of shops","is_correct":false},{"label":"B","text":"Estimate daily customers x average spend x 365 days","is_correct":true},{"label":"C","text":"Take a large chain''s total revenue and divide by its number of locations","is_correct":false},{"label":"D","text":"Revenue equals cost plus 30% margin","is_correct":false}]'::jsonb,
 $$Bottom-up estimation is most reliable: daily foot traffic (200 customers) x average ticket ($6) x 365 = $438K/year. Top-down from national data introduces too much noise.$$,
 ARRAY['market-sizing','estimation'], CURRENT_DATE + 20),
 
@@ -184,7 +184,7 @@ ARRAY['profitability','frameworks'], CURRENT_DATE + 21),
 ('biz','hard','A/B Test Interpretation',
 $$An A/B test shows 5% lift in conversion with p=0.03. Sample is 200 users. What is the correct conclusion?$$,
 NULL,
-'[{"label":"A","text":"The result is statistically significant — ship the change","is_correct":false},{"label":"B","text":"p < 0.05 is met but the sample is too small — run longer","is_correct":true},{"label":"C","text":"5% lift is too small to matter","is_correct":false},{"label":"D","text":"p=0.03 means there is a 3% chance the test is wrong","is_correct":false}]'::jsonb,
+'[{"label":"A","text":"The result is statistically significant: ship the change","is_correct":false},{"label":"B","text":"p < 0.05 is met but the sample is too small: run longer","is_correct":true},{"label":"C","text":"5% lift is too small to matter","is_correct":false},{"label":"D","text":"p=0.03 means there is a 3% chance the test is wrong","is_correct":false}]'::jsonb,
 $$Statistical significance does not guarantee reliability with only 200 users. Calculate required sample size upfront using MDE and power analysis. p-value means: if null hypothesis were true, there is a 3% chance of seeing this result by chance.$$,
 ARRAY['experimentation','statistics','ab-testing'], CURRENT_DATE + 22),
 
@@ -198,7 +198,7 @@ ARRAY['metrics','saas','retention'], CURRENT_DATE + 23),
 ('biz','easy','MECE Principle',
 $$What does MECE stand for and why does it matter in consulting?$$,
 NULL,
-'[{"label":"A","text":"Most Effective Cost Estimation","is_correct":false},{"label":"B","text":"Mutually Exclusive, Collectively Exhaustive — structure problems without gaps or overlaps","is_correct":true},{"label":"C","text":"Multiple Evaluation and Comparison Exercise","is_correct":false},{"label":"D","text":"Market Entry, Competition, and Economics","is_correct":false}]'::jsonb,
+'[{"label":"A","text":"Most Effective Cost Estimation","is_correct":false},{"label":"B","text":"Mutually Exclusive, Collectively Exhaustive: structure problems without gaps or overlaps","is_correct":true},{"label":"C","text":"Multiple Evaluation and Comparison Exercise","is_correct":false},{"label":"D","text":"Market Entry, Competition, and Economics","is_correct":false}]'::jsonb,
 $$MECE is the foundation of structured thinking: categories should not overlap and together should cover all possibilities. It prevents double-counting and ensures nothing is missed.$$,
 ARRAY['frameworks','consulting','mece'], CURRENT_DATE + 24),
 

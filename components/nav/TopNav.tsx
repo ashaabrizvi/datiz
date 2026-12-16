@@ -10,7 +10,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
     <>
       <header
         style={{ background: 'rgba(28,28,28,0.95)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' }}
-        className="sticky top-0 z-50 border-b border-[--color-border]"
+        className="sticky top-0 z-50 border-b border-(--color-border)"
       >
         <div className="max-w-[1100px] mx-auto px-6 h-[60px] flex items-center justify-between max-md:px-4 max-md:h-[52px]">
 
@@ -24,7 +24,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
               color: 'var(--color-gold)',
               textDecoration: 'none',
             }}>
-              DATIZ
+              Datiz
             </span>
             <span style={{
               fontFamily: 'var(--font-mono)',
@@ -64,9 +64,9 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
             onClick={() => setOpen(true)}
             aria-label="Open menu"
           >
-            <span className="block w-5 h-[1.5px] bg-[--color-text] transition-all" />
-            <span className="block w-5 h-[1.5px] bg-[--color-text] transition-all" />
-            <span className="block w-3 h-[1.5px] bg-[--color-text-muted] transition-all" />
+            <span className="block w-5 h-[1.5px] bg-(--color-text) transition-all" />
+            <span className="block w-5 h-[1.5px] bg-(--color-text) transition-all" />
+            <span className="block w-3 h-[1.5px] bg-(--color-text-muted) transition-all" />
           </button>
         </div>
       </header>
@@ -75,11 +75,11 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
       {open && (
         <div className="fixed inset-0 z-[100] flex">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <nav className="relative ml-auto w-[300px] h-full bg-[--color-bg-elevated] border-l border-[--color-border] flex flex-col">
+          <nav className="relative ml-auto w-[300px] h-full bg-(--color-bg-elevated) border-l border-(--color-border) flex flex-col">
             {/* Drawer header */}
-            <div className="flex items-center justify-between px-6 h-[52px] border-b border-[--color-border]">
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--color-gold)', letterSpacing: '0.18em' }}>DATIZ</span>
-              <button onClick={() => setOpen(false)} className="text-[--color-text-muted] hover:text-[--color-text] transition-colors cursor-pointer text-lg leading-none">✕</button>
+            <div className="flex items-center justify-between px-6 h-[52px] border-b border-(--color-border)">
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--color-gold)', letterSpacing: '0.18em' }}>Datiz</span>
+              <button onClick={() => setOpen(false)} className="text-(--color-text-muted) hover:text-(--color-text) transition-colors cursor-pointer text-lg leading-none">✕</button>
             </div>
 
             {/* Drawer links */}
@@ -87,7 +87,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
               {isAuth ? (
                 <>
                   <DrawerLink href="/dashboard" onClick={() => setOpen(false)}>📊 Dashboard</DrawerLink>
-                  <DrawerLink href="/challenge" onClick={() => setOpen(false)}>⚡ Today's Challenge</DrawerLink>
+                  <DrawerLink href="/challenge" onClick={() => setOpen(false)}>⚡ Today&apos;s Challenge</DrawerLink>
                   <DrawerLink href="/leaderboard" onClick={() => setOpen(false)}>🏆 Leaderboard</DrawerLink>
                   <DrawerLink href="/profile" onClick={() => setOpen(false)}>👤 Profile</DrawerLink>
                 </>
@@ -105,7 +105,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
             </div>
 
             {/* Drawer footer */}
-            <div className="px-6 py-4 border-t border-[--color-border]">
+            <div className="px-6 py-4 border-t border-(--color-border)">
               <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 thedataguy.ai · Built for data professionals
               </p>
@@ -122,7 +122,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
     <Link
       href={href}
       style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: 'var(--color-text-muted)', textDecoration: 'none', padding: '6px 12px', borderRadius: 8, transition: 'color 0.15s, background 0.15s' }}
-      className="hover:text-[--color-text] hover:bg-white/5"
+      className="hover:text-(--color-text) hover:bg-white/5"
     >
       {children}
     </Link>
