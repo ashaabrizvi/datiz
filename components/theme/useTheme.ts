@@ -1,0 +1,37 @@
+'use client'
+import { useCallback, useSyncExternalStore } from 'react'
+import { applyThemePref, readThemePref, resolvedTheme, THEME_EVENT, type ThemePref } from '@/lib/theme'
+import { createClient } from '@/lib/supabase/client'
+
+function subscribe(onChange: () => void) {
+  const mq = window.matchMedia('(prefers-color-scheme: dark)')
+  window.addEventListener(THEME_EVENT, onChange)
+  window.addEventListener('storage', onChange)
+  mq.addEventListener('change', onChange)
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange)
+    window.removeEventListener('storage', onChange)
+    mq.removeEventListener('change', onChange)
+  }
+}
+
+/**
+ * Theme state for toggles. On the server both values are null, so toggles
+ * render a neutral placeholder and never guess the wrong icon.
+ */
+export function useTheme() {
+  const pref = useSyncExternalStore<ThemePref | null>(subscribe, readThemePref, () => null)
+  const resolved = useSyncExternalStore<'light' | 'dark' | null>(subscribe, resolvedTheme, () => null)
+
+  const setPref = useCallback((next: ThemePref) => {
+    applyThemePref(next)
+    // Save to the profile when signed in. Failure is fine: localStorage already has it.
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return
+      return supabase.from('profiles').update({ theme_pref: next }).eq('id', user.id)
+    }).catch(() => {})
+  }, [])
+
+  return { pref, resolved, setPref }
+}

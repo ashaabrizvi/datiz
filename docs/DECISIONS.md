@@ -2,6 +2,23 @@
 
 Newest first. One entry per decision: date, decision, why.
 
+## 2026-12-16: Theme system (Sunrise and Dusk)
+
+- **Tokens.** They live in `app/globals.css`, named as in the brief (`--bg`, `--card`, ...). Tailwind v4 has no `tailwind.config`, so `@theme inline` maps them to utilities.
+- **Old names.** Legacy names such as `--color-gold` and `--color-bg-card` were renamed to the new tokens across all screens, so every page repaints. Only the challenge screen was rebuilt in the new style; the other screens keep their old layouts on the new colors.
+- **No flash.** The CSS follows the device by default. A one-line inline script sets `data-theme` only for an explicit Light or Dark choice. Auto therefore works without JavaScript, and there is nothing to swap after load.
+- **Signed-in theme.** On signed-in pages the profile value wins when it differs from the device (new device case). There is a one-time switch on the first page of a new device; accepted.
+- **New tokens.** I added `--on-streak` (check mark on done days), track colors, `--scrim` and `--card-shadow` to both themes.
+- **Challenge screen in Phase 0.**
+  - The query editor panel is read only: the learner reviews the code and picks an answer. Running queries in the browser is Phase 1.
+  - The main button says "Check answer" rather than "Run", since nothing runs yet.
+  - The answer is still checked on the server by `record_attempt`.
+- **Before-answer hint.** It comes from the challenge's own tags (generic ones like "basics" are filtered out). It is deterministic, with no AI.
+- **After-answer nudge.** After a wrong answer, "Need a nudge?" asks the existing server-side explain route for a second explanation. The AI never decides correctness.
+- **Countdown removed.** The visible 90 second countdown is gone: a red timer did not fit "calm". Time taken is still measured and still feeds the speed bonus.
+- **Contrast gaps.** Three Sunrise pairs fall short of the contrast rule (see `docs/DESIGN.md`). The brief's values are kept, with proposed fixes, until the founder decides.
+- **Design preview.** `/preview/challenge` shows the screen with synthetic data for design review. It returns 404 in production.
+
 ## 2026-12-16: Host on Netlify, DNS and email routing on Cloudflare
 
 Founder's call: two Vercel projects building the same repo were confusing. Netlify project `datiz` replaces Vercel; Cloudflare holds DNS and forwards hello@datizdaily.com. Cloudflare DNS records for Netlify are **DNS only** (grey cloud) so Netlify can issue certificates. Extra domains are Netlify aliases and the app redirects them to datizdaily.com (`next.config.ts`), which keeps redirects in code and works the same on any host. Analytics stay first party (Netlify's own analytics are paid). The Netlify variable uses the Supabase **publishable** key (`sb_publishable_...`), not the legacy anon JWT; same role, independently rotatable.

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 const H = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="pt-4 font-(family-name:--font-serif) text-[22px] text-(--color-text)">{children}</h2>
+  <h2 className="pt-4 font-(family-name:--font-display) text-[22px] text-(--text)">{children}</h2>
 )
 
 export default function PrivacyPage() {

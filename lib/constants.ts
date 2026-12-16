@@ -1,8 +1,8 @@
 export const TRACKS = {
-  sql: { label: 'SQL', tag: 'SQL_', color: '#A8C4E0' },
-  python: { label: 'Python', tag: 'PY_', color: '#B8A9E0' },
-  excel: { label: 'Excel', tag: 'XL_', color: '#A0C878' },
-  biz: { label: 'Business Case', tag: 'BIZ_', color: '#E0C4A0' },
+  sql: { label: 'SQL', tag: 'SQL_', color: 'var(--track-sql)' },
+  python: { label: 'Python', tag: 'PY_', color: 'var(--track-python)' },
+  excel: { label: 'Excel', tag: 'XL_', color: 'var(--track-excel)' },
+  biz: { label: 'Business Case', tag: 'BIZ_', color: 'var(--track-biz)' },
 } as const
 
 export type Track = keyof typeof TRACKS

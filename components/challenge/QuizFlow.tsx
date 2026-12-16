@@ -1,10 +1,9 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { TRACKS } from '@/lib/constants'
 
-interface Challenge {
+export interface Challenge {
   id: string
   track: string
   difficulty: string
@@ -12,198 +11,285 @@ interface Challenge {
   question: string
   code_snippet?: string | null
   options: { label: string; text: string }[]
+  tags?: string[] | null
 }
 
-interface SubmitResult {
+export interface SubmitResult {
   is_correct: boolean
   xp_earned: number
   correct_option: number | null
   explanation: string | null
+  current_streak?: number
   already_attempted?: boolean
 }
 
-type Step = 'answering' | 'result' | 'explaining'
+type Submit = (selected: number, timeTakenMs: number) => Promise<SubmitResult>
+type Explain = (selected: number, onChunk: (text: string) => void) => Promise<void>
+
+interface Props {
+  challenge: Challenge
+  onResult?: (result: SubmitResult) => void
+  /** Overridable for the design preview. Grading always happens on the server in the app. */
+  submit?: Submit
+  explain?: Explain
+}
+
+const FILE_NAMES: Record<string, string> = {
+  sql: 'query.sql', python: 'analysis.py', excel: 'formula.xlsx', biz: 'case.md',
+}
+
+// Tags that describe the question rather than what to look at.
+const GENERIC_TAGS = new Set(['basics', 'advanced', 'interview', 'intermediate', 'beginner'])
 
 const now = () => Date.now()
 
-export function QuizFlow({ challenge }: { challenge: Challenge }) {
-  const [step, setStep] = useState<Step>('answering')
-  const [selected, setSelected] = useState<number | null>(null)
-  const [result, setResult] = useState<SubmitResult | null>(null)
-  const [submitError, setSubmitError] = useState('')
-  const [aiExplanation, setAiExplanation] = useState('')
-  const [loadingExplain, setLoadingExplain] = useState(false)
-  const [timeLeft, setTimeLeft] = useState(90)
-  const startTime = useRef(0)
-  const timerRef = useRef<NodeJS.Timeout | undefined>(undefined)
+async function submitToServer(challengeId: string, selected: number, timeTakenMs: number): Promise<SubmitResult> {
+  const res = await fetch('/api/challenge/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      challenge_id: challengeId,
+      selected_option: selected,
+      time_taken_ms: timeTakenMs,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok || !data) throw new Error('submit failed')
+  return data
+}
 
-  const track = TRACKS[challenge.track as keyof typeof TRACKS]
+async function explainFromServer(challengeId: string, selected: number, onChunk: (t: string) => void) {
+  const res = await fetch('/api/explain', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ challenge_id: challengeId, selected_option: selected }),
+  })
+  if (!res.ok || !res.body) throw new Error('explain failed')
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    onChunk(decoder.decode(value))
+  }
+}
+
+export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
+  const [selected, setSelected] = useState<number | null>(null)
+  const [checking, setChecking] = useState(false)
+  const [result, setResult] = useState<SubmitResult | null>(null)
+  const [error, setError] = useState('')
+  const [showHint, setShowHint] = useState(false)
+  const [aiText, setAiText] = useState('')
+  const [aiState, setAiState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+  const startTime = useRef(0)
 
   useEffect(() => {
     startTime.current = now()
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
   }, [])
 
-  async function selectOption(i: number) {
-    if (selected !== null) return
-    clearInterval(timerRef.current)
-    setSelected(i)
-    const timeTaken = now() - startTime.current
+  const track = TRACKS[challenge.track as keyof typeof TRACKS]
+  const hintTags = (challenge.tags ?? []).filter(t => !GENERIC_TAGS.has(t)).map(t => t.replace(/-/g, ' '))
+  const hint = hintTags.length
+    ? `Look closely at ${hintTags.join(' and ')}. Read the code line by line before you pick.`
+    : 'Read the code line by line and ask what each part really does.'
 
-    const res = await fetch('/api/challenge/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        challenge_id: challenge.id,
-        selected_option: i,
-        time_taken_ms: timeTaken,
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      }),
-    })
-    const data = await res.json().catch(() => null)
-    if (!res.ok || !data) {
-      setSelected(null)
-      setSubmitError('Could not save your answer. Please try again.')
-      return
-    }
-    setSubmitError('')
-    setResult(data)
-    setStep('result')
-  }
-
-  async function explainMistake() {
-    setStep('explaining')
-    setLoadingExplain(true)
-    setAiExplanation('')
-
-    const res = await fetch('/api/explain', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ challenge_id: challenge.id, selected_option: selected }),
-    })
-
-    setLoadingExplain(false)
-    const reader = res.body?.getReader()
-    const decoder = new TextDecoder()
-    if (!reader) return
-
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      setAiExplanation(prev => prev + decoder.decode(value))
+  async function check() {
+    if (selected === null || checking) return
+    setChecking(true)
+    setError('')
+    try {
+      const timeTaken = now() - startTime.current
+      const data = submit
+        ? await submit(selected, timeTaken)
+        : await submitToServer(challenge.id, selected, timeTaken)
+      setResult(data)
+      onResult?.(data)
+    } catch {
+      setError('We could not save your answer. Please try again.')
+    } finally {
+      setChecking(false)
     }
   }
 
-  const isCorrect = result?.is_correct ?? false
-  const xpEarned = result?.xp_earned ?? 0
-  const correctOpt = result?.correct_option != null ? challenge.options[result.correct_option] : null
-  const timerPct = (timeLeft / 90) * 100
-  const timerColor = timeLeft > 30 ? 'var(--color-correct)' : timeLeft > 10 ? 'var(--color-gold)' : 'var(--color-wrong)'
+  async function nudge() {
+    if (selected === null) return
+    setAiState('loading')
+    setAiText('')
+    try {
+      const onChunk = (t: string) => setAiText(prev => prev + t)
+      if (explain) await explain(selected, onChunk)
+      else await explainFromServer(challenge.id, selected, onChunk)
+      setAiState('done')
+    } catch {
+      setAiState('error')
+    }
+  }
+
+  const answered = result !== null
+  const correctIx = result?.correct_option ?? null
+  const correctOpt = correctIx !== null ? challenge.options[correctIx] : null
 
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto' }}>
-      {/* Progress timer */}
-      <div style={{ background: 'var(--color-border)', borderRadius: 4, height: 4, marginBottom: 24, overflow: 'hidden' }}>
-        <div style={{ background: timerColor, width: `${timerPct}%`, height: '100%', transition: 'width 1s linear, background 0.5s' }} />
-      </div>
-
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Badge color={track?.color}>{track?.label ?? challenge.track}</Badge>
-          <Badge>{challenge.difficulty}</Badge>
+    <div className="flex flex-col gap-4">
+      {/* Challenge card */}
+      <section className="rounded-card border border-border bg-card p-5 shadow-card sm:p-6" aria-labelledby="challenge-title">
+        <div className="mb-3 flex flex-wrap gap-2">
+          <span className="rounded-full bg-chip-bg px-3 py-1 text-[12px] font-semibold text-chip-text">
+            {track?.label ?? challenge.track}
+          </span>
+          <span className="rounded-full bg-chip-bg px-3 py-1 text-[12px] font-semibold text-chip-text capitalize">
+            {challenge.difficulty}
+          </span>
         </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: timeLeft <= 10 ? 'var(--color-wrong)' : 'var(--color-text-muted)' }}>
-          {timeLeft}s
-        </span>
-      </div>
+        <h2 id="challenge-title" className="font-display text-[24px] leading-snug font-semibold text-text">
+          {challenge.title}
+        </h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-text">{challenge.question}</p>
 
-      {/* Question */}
-      <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 20, lineHeight: 1.5, marginBottom: 20 }}>
-        {challenge.question}
-      </h2>
-
-      {/* Code snippet */}
-      {challenge.code_snippet && (
-        <pre style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderRadius: 8, padding: 16, fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.65, overflowX: 'auto', marginBottom: 24, whiteSpace: 'pre-wrap' }}>
-          <code>{challenge.code_snippet}</code>
-        </pre>
-      )}
-
-      {/* Options */}
-      {step === 'answering' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }} className="max-sm:grid-cols-1">
-          {challenge.options.map((opt, i) => (
-            <button key={i} onClick={() => selectOption(i)} disabled={selected !== null}
-              style={{
-                textAlign: 'left', padding: '14px 16px', background: 'var(--color-bg-elevated)',
-                border: `1px solid ${selected === i ? 'var(--color-gold)' : 'var(--color-border)'}`,
-                borderRadius: 8, cursor: selected !== null ? 'default' : 'pointer',
-                color: 'var(--color-text)',
-                opacity: selected !== null && selected !== i ? 0.45 : 1,
-                transition: 'all 0.25s', fontSize: 13, fontFamily: 'var(--font-sans)',
-              }}
-            >
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-muted)', marginRight: 8 }}>{opt.label}.</span>
-              {opt.text}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {submitError && (
-        <p role="alert" style={{ marginTop: 12, fontSize: 13, color: 'var(--color-wrong)' }}>✗ {submitError}</p>
-      )}
-
-      {/* Result */}
-      {(step === 'result' || step === 'explaining') && (
-        <div style={{ marginTop: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20, padding: 16, borderRadius: 10, background: isCorrect ? 'rgba(110,175,138,0.1)' : 'rgba(175,110,110,0.1)', border: `1px solid ${isCorrect ? '#6EAF8A44' : '#AF6E6E44'}` }}>
-            <span style={{ fontSize: 20 }}>{isCorrect ? '✓' : '✗'}</span>
-            <div>
-              <p style={{ fontWeight: 500, color: isCorrect ? 'var(--color-correct)' : 'var(--color-wrong)', fontSize: 15 }}>
-                {isCorrect ? `Correct! +${xpEarned} XP` : 'Not quite.'}
-                {result?.already_attempted && ' (already answered, no new XP)'}
-              </p>
-              {!isCorrect && <p style={{ fontSize: 13, color: 'var(--color-text-muted)', marginTop: 2 }}>
-                Correct: {correctOpt?.label}. {correctOpt?.text}
-              </p>}
+        {/* Query editor panel. Read only in Phase 0: the learner reviews this code. */}
+        {challenge.code_snippet && (
+          <div className="mt-4 overflow-hidden rounded-2xl border border-border">
+            <div className="flex items-center justify-between bg-panel-header px-4 py-2">
+              <span className="font-mono text-[12px] font-semibold text-text">
+                {FILE_NAMES[challenge.track] ?? 'code'}
+              </span>
+              <span className="text-[12px] text-muted">Read only</span>
             </div>
+            <pre className="overflow-x-auto bg-bg py-3 font-mono text-[13px] leading-[1.7] text-text">
+              <code className="grid grid-cols-[auto_1fr]">
+                {challenge.code_snippet.split('\n').map((line, i) => (
+                  <span key={i} className="contents">
+                    <span className="select-none pr-4 pl-4 text-right text-muted" aria-hidden="true">{i + 1}</span>
+                    <span className="pr-4 whitespace-pre">{line || ' '}</span>
+                  </span>
+                ))}
+              </code>
+            </pre>
           </div>
+        )}
 
-          {result?.explanation && (
-            <p style={{ fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.7, marginBottom: 20, padding: '16px 0', borderTop: '1px solid var(--color-border)' }}>
-              {result.explanation}
+        {/* Options */}
+        <fieldset className="mt-5" disabled={answered}>
+          <legend className="mb-2 text-[14px] font-semibold text-text">Your answer</legend>
+          <div className="flex flex-col gap-2">
+            {challenge.options.map((opt, i) => {
+              const isPicked = selected === i
+              const isAnswer = answered && correctIx === i
+              const tone = isAnswer
+                ? 'border-success-text bg-success-bg'
+                : isPicked
+                  ? 'border-accent bg-chip-bg'
+                  : 'border-border bg-card hover:border-accent'
+              return (
+                <label
+                  key={i}
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-[15px] text-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${tone} ${answered ? 'cursor-default' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="answer"
+                    className="sr-only"
+                    checked={isPicked}
+                    onChange={() => setSelected(i)}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${isPicked ? 'border-accent' : 'border-muted'}`}
+                  >
+                    {isPicked && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
+                  </span>
+                  <span className="flex-1">
+                    <span className="mr-1.5 font-mono text-[13px] font-semibold text-muted">{opt.label}.</span>
+                    {opt.text}
+                    {isAnswer && <span className="ml-2 font-semibold text-success-text">✓ Correct answer</span>}
+                    {answered && isPicked && !isAnswer && <span className="ml-2 font-semibold text-muted">Your pick</span>}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+
+        {showHint && !answered && (
+          <p className="anim-fade-in mt-4 rounded-2xl bg-panel-header px-4 py-3 text-[14px] leading-relaxed text-text">
+            <span aria-hidden="true">💡 </span><span className="font-semibold">Nudge:</span> {hint}
+          </p>
+        )}
+
+        {!answered && (
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <Button variant="secondary" size="lg" onClick={() => setShowHint(true)} disabled={showHint} className="sm:flex-1">
+              Need a nudge?
+            </Button>
+            <Button size="lg" onClick={check} disabled={selected === null || checking} className="sm:flex-1">
+              {checking ? 'Checking…' : 'Check answer'}
+            </Button>
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-3 text-[14px] text-text">
+            <span aria-hidden="true">⚠ </span>{error}
+          </p>
+        )}
+      </section>
+
+      {/* Result card */}
+      {result && (
+        <section
+          role="status"
+          className={`anim-fade-in rounded-card border p-5 sm:p-6 ${result.is_correct ? 'border-transparent bg-success-bg' : 'border-border bg-card shadow-card'}`}
+        >
+          {result.is_correct ? (
+            <p className="font-display text-[20px] font-semibold text-success-text">
+              <span aria-hidden="true">✓ </span>Nice work. Clean answer.
+            </p>
+          ) : (
+            <p className="font-display text-[20px] font-semibold text-text">
+              <span aria-hidden="true">↺ </span>Not this one. Good catch to learn from.
             </p>
           )}
 
-          {/* AI Explanation */}
-          {step === 'explaining' && (
-            <div style={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', borderRadius: 10, padding: 16, marginBottom: 20 }}>
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-gold)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.08em' }}>🤖 AI Explanation</p>
-              {loadingExplain ? (
-                <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Thinking…</p>
-              ) : (
-                <p style={{ fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{aiExplanation}</p>
-              )}
+          <p className="mt-1 text-[14px] text-muted">
+            {result.already_attempted
+              ? 'You answered this one before, so no new XP.'
+              : result.xp_earned > 0
+                ? `+${result.xp_earned} XP. Your streak is safe for today.`
+                : 'Your streak is safe for today.'}
+          </p>
+
+          {!result.is_correct && correctOpt && (
+            <p className="mt-3 text-[15px] text-text">
+              The answer is <span className="font-semibold">{correctOpt.label}. {correctOpt.text}</span>
+            </p>
+          )}
+
+          {result.explanation && (
+            <p className="mt-3 text-[15px] leading-relaxed text-text">{result.explanation}</p>
+          )}
+
+          {aiState !== 'idle' && (
+            <div className="anim-fade-in mt-4 rounded-2xl bg-panel-header px-4 py-3">
+              <p className="mb-1 text-[13px] font-semibold text-text">A second explanation</p>
+              {aiState === 'loading' && !aiText && <p className="text-[14px] text-muted">Thinking…</p>}
+              {aiState === 'error' && <p className="text-[14px] text-text">That did not load. Try again in a moment.</p>}
+              {aiText && <p className="text-[14px] leading-relaxed whitespace-pre-wrap text-text">{aiText}</p>}
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            {!isCorrect && step === 'result' && (
-              <Button variant="outline" onClick={explainMistake}>🤖 Explain my mistake</Button>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            {!result.is_correct && aiState === 'idle' && (
+              <Button variant="secondary" size="lg" onClick={nudge} className="sm:flex-1">
+                Need a nudge?
+              </Button>
             )}
-            <a href="/challenge">
-              <Button>Next Challenge →</Button>
+            <a href="/challenge" className="inline-flex h-[50px] items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-on-accent hover:opacity-90 sm:flex-1">
+              Next challenge
             </a>
           </div>
-        </div>
+        </section>
       )}
     </div>
   )
