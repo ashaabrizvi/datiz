@@ -16,7 +16,11 @@ Newest first. One entry per decision: date, decision, why.
 - **Before-answer hint.** It comes from the challenge's own tags (generic ones like "basics" are filtered out). It is deterministic, with no AI.
 - **After-answer nudge.** After a wrong answer, "Need a nudge?" asks the existing server-side explain route for a second explanation. The AI never decides correctness.
 - **Countdown removed.** The visible 90 second countdown is gone: a red timer did not fit "calm". Time taken is still measured and still feeds the speed bonus.
-- **Contrast gaps.** Three Sunrise pairs fall short of the contrast rule (see `docs/DESIGN.md`). The brief's values are kept, with proposed fixes, until the founder decides.
+- **Contrast fixes.** Three Sunrise pairs fell short of the contrast rule. After review, the founder approved the fixes:
+  - Sunrise `--accent` changes from `#D6452B` to `#D4442B`, so labels on it reach 4.51:1.
+  - Done-day dots get a `--streak-pill-text` outline, which reaches 6.96:1 against the page.
+
+  Details are in `docs/DESIGN.md`.
 - **Design preview.** `/preview/challenge` shows the screen with synthetic data for design review. It returns 404 in production.
 
 ## 2026-12-16: Host on Netlify, DNS and email routing on Cloudflare

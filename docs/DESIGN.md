@@ -21,11 +21,11 @@ Every session that touches UI follows this file.
 | `--border` | `#F3DFD0` | `#38365A` | 1px borders (decorative) |
 | `--text` | `#3A2A24` | `#F1ECE6` | Body text |
 | `--muted` | `#7A6258` | `#B3ADC4` | Secondary text, line numbers, inactive nav |
-| `--accent` | `#D6452B` | `#FFB48A` | Primary buttons, active nav, today ring, focus ring, logo |
+| `--accent` | `#D4442B` | `#FFB48A` | Primary buttons, active nav, today ring, focus ring, logo |
 | `--on-accent` | `#FFFFFF` | `#2A1A10` | Text on accent |
 | `--chip-bg` | `#FFE3D6` | `#34325A` | Chips, selected option, active desktop nav link |
 | `--chip-text` | `#9C2E18` | `#C9D3FF` | Text on chips |
-| `--streak` | `#E8A33D` | `#FFC857` | Done days in the streak row |
+| `--streak` | `#E8A33D` | `#FFC857` | Done days in the streak row (with a `--streak-pill-text` outline) |
 | `--on-streak` | `#3A2A24` | `#2A1A10` | Check mark inside done days (added) |
 | `--streak-pill-bg` | `#FFF0D6` | `#4A3A1A` | Streak pill |
 | `--streak-pill-text` | `#7A4A00` | `#FFD98A` | Streak pill text |
@@ -53,7 +53,7 @@ Loaded with `next/font` in `app/layout.tsx`.
 - **Buttons**: pills. Main actions are 50px high (`Button size="lg"`). Primary is `bg-accent text-on-accent`. Secondary is an outlined pill on `bg-card`.
 - **Chips**: `rounded-full bg-chip-bg text-chip-text`, 12px semibold.
 - **Streak row**: a pill ("Day 12. Steady wins.") and seven dots, Monday to Sunday.
-  - Done days use `--streak` with a check mark.
+  - Done days use `--streak` with a 1.5px `--streak-pill-text` outline and a check mark.
   - Today has a 2px `--accent` ring.
   - Other days use `--dot-empty`. Missed days look the same as future days: no shaming.
   - Each dot has a screen reader label: "Wednesday, today, done".
@@ -88,12 +88,12 @@ Loaded with `next/font` in `app/layout.tsx`.
 
 ## Contrast status (checked by tests/theme.test.ts)
 
-Every pair in `lib/design/contrast.ts` passes in Dusk. Three Sunrise pairs fall short and wait for review:
+Every pair in `lib/design/contrast.ts` passes in both themes. Three Sunrise pairs were fixed after review on 2026-12-16:
 
-| Pair | Ratio | Need | Proposed fix |
+| Pair | Before | After | Fix |
 |---|---|---|---|
-| `on-accent` on `accent` (button label, 15px) | 4.43 | 4.5 | Sunrise `--accent` `#D6452B` to `#D4442B`. Looks the same; gives 4.51. |
-| `accent` on `card` (active nav label, 12px) | 4.43 | 4.5 | Fixed by the same change. |
-| `streak` on `bg` (done-day dot edge) | 2.01 | 3 | Keep the amber, and add a 1.5px ring in `--streak-pill-text` around done dots (6.96:1). The check mark inside already passes (6.34:1), so the state is readable today. The alternative, darkening `--streak` to `#BC8431`, turns the dots brown. |
+| `on-accent` on `accent` (button label, 15px) | 4.43 | 4.51 | Sunrise `--accent` from the brief's `#D6452B` to `#D4442B` |
+| `accent` on `card` (active nav label, 12px) | 4.43 | 4.51 | Same change |
+| Done-day dot edge on `bg` | 2.01 | 6.96 | 1.5px `--streak-pill-text` outline on done dots; the amber fill stays |
 
 Borders (`--border` on `--card`, 1.29:1) and empty dots are decorative and carry no meaning on their own, so they sit outside the 3:1 rule.

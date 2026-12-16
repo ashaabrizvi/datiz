@@ -51,7 +51,7 @@ export function StreakRow({ streak, activeTimestamps, doneToday, pulseKey = 0 }:
         {(week ?? DAY_NAMES.map(name => ({ name, isToday: false, done: false }))).map(day => (
           <li key={day.name} className="flex flex-col items-center gap-1">
             <span
-              className={`flex h-[18px] w-[18px] items-center justify-center rounded-full ${day.done ? 'bg-streak text-on-streak' : 'bg-dot-empty'} ${day.isToday ? 'ring-2 ring-accent ring-offset-2 ring-offset-bg' : ''}`}
+              className={`flex h-[18px] w-[18px] items-center justify-center rounded-full ${day.done ? 'border-[1.5px] border-streak-pill-text bg-streak text-on-streak' : 'bg-dot-empty'} ${day.isToday ? 'ring-2 ring-accent ring-offset-2 ring-offset-bg' : ''}`}
             >
               {day.done && (
                 <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

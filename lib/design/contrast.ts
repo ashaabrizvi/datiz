@@ -38,7 +38,7 @@ export const PAIRS: { fg: string; bg: string; min: number; use: string }[] = [
   { fg: 'streak-pill-text', bg: 'streak-pill-bg', min: 4.5, use: 'Streak pill' },
   { fg: 'success-text', bg: 'success-bg', min: 4.5, use: 'Correct result line and label' },
   { fg: 'on-streak', bg: 'streak', min: 3, use: 'Check mark in done dots' },
-  { fg: 'streak', bg: 'bg', min: 3, use: 'Done dots against page' },
+  { fg: 'streak-pill-text', bg: 'bg', min: 3, use: 'Done-day dot outline' },
   { fg: 'track-sql', bg: 'card', min: 4.5, use: 'Track label' },
   { fg: 'track-python', bg: 'card', min: 4.5, use: 'Track label' },
   { fg: 'track-excel', bg: 'card', min: 4.5, use: 'Track label' },

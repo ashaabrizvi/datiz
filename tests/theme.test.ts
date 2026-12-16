@@ -10,9 +10,9 @@ const sunrise = parseTokens(between(':root {', '@media (prefers-color-scheme: da
 const duskAuto = parseTokens(between('@media (prefers-color-scheme: dark)', ':root[data-theme="dark"]'))
 const duskManual = parseTokens(between(':root[data-theme="dark"]', '@theme inline'))
 
-// Pairs that fail today. Each has a proposed fix in docs/DESIGN.md, waiting for review.
-// Remove an entry once its fix lands; the test fails if a listed pair starts passing.
-const KNOWN_GAPS = new Set(['Sunrise:on-accent/accent', 'Sunrise:accent/card', 'Sunrise:streak/bg'])
+// Pairs allowed to fall short, each with a reason in docs/DESIGN.md. Empty means none.
+// The test fails if a listed pair starts passing, so the list stays honest.
+const KNOWN_GAPS = new Set<string>()
 
 describe('theme tokens', () => {
   it('defines the same tokens in Sunrise and Dusk', () => {
