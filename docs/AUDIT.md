@@ -127,3 +127,24 @@ datiz/
 6. Analytics events (proposal: Vercel Web Analytics custom events or Plausible; I will record the pick in DECISIONS.md).
 7. Domain setup on Vercel and a `docs/DOMAIN.md` with your DNS and redirect steps.
 8. Fix the critical data bugs (3 to 6) as a small separate commit, since real users will arrive from the landing page.
+
+## Phase 0 status (updated 2026-12-16)
+
+| Audit item | Status |
+|---|---|
+| 1. Old landing loses emails | Open until the redirect in `docs/DOMAIN.md` step 7. The new landing stores emails. |
+| 2. Supabase paused | Fixed. Restored; free projects pause again after about a week with no traffic. |
+| 3 to 6. XP, cheating, answer leak, repeat submits | Fixed in migration 004 (`record_attempt`), tested in a rolled back transaction. |
+| 7. UTC dates | Fixed for streaks (learner timezone). Daily pick by timezone is Phase 1. |
+| 8. Leaderboard refresh | Fixed: live `leaderboard_week()` function. |
+| 9. Newsletter false success | Fixed: replaced by the early access form, which checks the response. |
+| 10. AI explain limits | Partial: 20 per user per day per server instance. Stored allowance and cache are Phase 1. |
+| 11. Daily challenge by date | Phase 1. |
+| 12 to 16. Copy rules | Fixed in app code. `index.html` is left as is until it becomes the redirect. |
+| 17. Real company in seed question | Fixed in the seed file and the database. |
+| 18. Legal pages, consent | Fixed: `/privacy`, `/terms`, `/contact`, consent checkbox on the form. |
+| 19. Analytics | Fixed: `landing_view`, `first_challenge_started`, `first_challenge_solved`, `waitlist_joined`. |
+| Extra: "no questions" | Root cause was RLS on `challenges` with no read policy. Fixed in 004. |
+| Extra: buttons had no background | Tailwind v4 needs `bg-(--var)`, not `bg-[--var]`. Fixed across components. |
+| Extra: sign up trigger callable via API | Fixed in migration 005. |
+| Lint and tests | Added: ESLint 9, Vitest, `npm run check`. |

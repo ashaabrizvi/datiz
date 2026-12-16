@@ -2,10 +2,50 @@
 
 Newest first. One entry per decision: date, decision, why.
 
+## 2026-12-16: ESLint 9, not 10
+
+`eslint-config-next` 16.2.9 bundles an `eslint-plugin-react` that crashes on ESLint 10 (`getFilename is not a function`). Pinned ESLint 9 until the Next config supports 10. Vitest is the test runner. `npm run check` runs lint, tests and build.
+
+## 2026-12-16: Analytics are first party, stored in Supabase
+
+Events go to `/api/events` and into a Supabase `events` table. No cookies, no third party script, no IP stored. A random id in `sessionStorage` groups one visit. Why: free, privacy friendly, no consent banner needed, and Phase 1 events (day_n_return, streak_length) can be computed with SQL against our own tables. Vercel custom events need a paid plan; Plausible costs money. Revisit if volume grows past what the free Supabase tier handles comfortably.
+
+## 2026-12-16: Waitlist and events write with the server secret key
+
+The anon insert policy on `waitlist` was removed. Only the server, holding `SUPABASE_SECRET_KEY`, can write. Without this, a bot could skip the spam guard by calling the Supabase REST API directly with the public anon key.
+
+## 2026-12-16: Spam guard is honeypot, timing and a soft rate limit
+
+Hidden `company` field, reject submits under 1.5 s after the visitor first focuses the form, and 5 signups per IP per hour per server instance. Bots get a fake success so they do not adapt. The rate limit is in memory, so it is best effort on serverless. Good enough for a waitlist; revisit with a stored limiter if spam shows up.
+
+## 2026-12-16: Waitlist position is counted, not a sequence
+
+The confirmation email says your position and whether you are in the first 100. Position is the count of rows created up to yours, because failed inserts (duplicates) leave gaps in sequences.
+
+## 2026-12-16: Landing CTA is early access, not sign up
+
+The primary actions are "Try today's challenge" (no sign up) and "Join early access". "Sign in" stays in the header for existing accounts. The current signed in app is a prototype that Phase 1 replaces, so we should not push new visitors into it.
+
+## 2026-12-16: Landing first challenge is an AI Review multiple choice item
+
+It shows the positioning ("catch what the AI got wrong") in under 60 seconds. The answer key is in the client bundle; acceptable for a free demo item, and grading is still a fixed check, not a model. Real challenges are graded on the server or by the in-browser result-set grader in Phase 1.
+
+## 2026-12-16: Contact address is hello@datizdaily.com
+
+Used on contact, privacy and terms pages and as the email sender. Needs forwarding set up (see docs/DOMAIN.md). Change `CONTACT_EMAIL` in `lib/site.ts` if you prefer another address.
+
+## 2026-12-16: Legal pages name no person
+
+Privacy and terms describe Datiz as an independent project governed by Indian law, with the contact email. If you register a business or want your name as the data fiduciary, update both pages. These pages are plain language drafts, not legal advice.
+
+## 2026-12-16: Prototype data bugs fixed now, in the database
+
+Grading, XP, streaks and level are written only by the `record_attempt` database function, called by the server. Users can no longer write their own XP, streak or attempts, and cannot read the answer key (`options`); they read `choices` instead. Streak days use the learner's timezone. The streak counts any completed challenge, right or wrong. The leaderboard is a live function instead of a materialized view that was never refreshed. Why now: real users will arrive from the landing page before Phase 1 ships.
+
+## 2026-12-16: Root cause of "no questions"
+
+RLS was enabled on `challenges` with no read policy, so every read returned zero rows even though 26 questions were seeded. Fixed in migration 004.
+
 ## 2026-12-16: CLAUDE.md keeps the AGENTS.md import
 
 CLAUDE.md already contained `@AGENTS.md` (the Next.js 16 warning). The hard rules were added below it, so both load in every session.
-
-## 2026-12-16: Phase 0 commits run build only until lint and tests exist
-
-The repo has no lint or test setup. Until Phase 0 step 3 adds them, each commit runs `next build` (which includes type checking). Adding ESLint and a test runner is proposed in `docs/AUDIT.md`.
