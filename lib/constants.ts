@@ -10,14 +10,7 @@ export type Track = keyof typeof TRACKS
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const
 export type Difficulty = typeof DIFFICULTIES[number]
 
-export const XP = {
-  correct: 10,
-  speedBonus: 5,
-  speedThresholdMs: 30000,
-  hardMultiplier: 1.5,
-  retryXp: 5,
-} as const
-
+// Keep in sync with v_levels in record_attempt() (supabase/migrations/004_phase0_hardening.sql).
 export const LEVELS = [0, 100, 250, 500, 1000, 2000, 4000, 7500, 12000, 20000]
 
 export function getLevel(xp: number): number {

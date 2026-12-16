@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DM_Sans, DM_Serif_Display, DM_Mono } from 'next/font/google'
 import './globals.css'
+import { SITE_NAME, SITE_URL, TAGLINE, TAGLINE_2 } from '@/lib/site'
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -24,13 +25,21 @@ const dmMono = DM_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'DATIZ — Become 1% Better at Data Every Day',
-  description: 'Daily SQL, Python, Excel, and Analytics challenges for data professionals. 5 minutes a day. Interview-ready in weeks.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME}: ${TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: `${TAGLINE} ${TAGLINE_2} One short SQL, Python, Excel or Business Case challenge a day.`,
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'DATIZ — The Duolingo for Data Professionals',
-    description: 'Daily SQL, Python, Excel, and Analytics challenges. 5 minutes a day.',
+    title: `${SITE_NAME}: ${TAGLINE}`,
+    description: TAGLINE_2,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     type: 'website',
   },
+  twitter: { card: 'summary', title: SITE_NAME, description: `${TAGLINE} ${TAGLINE_2}` },
 }
 
 export default function RootLayout({

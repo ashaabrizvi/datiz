@@ -38,7 +38,7 @@ export default function LoginPage() {
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ width: '100%', maxWidth: 400 }}>
         <Link href="/" style={{ fontFamily: 'var(--font-mono)', fontSize: 15, color: 'var(--color-gold)', textDecoration: 'none', display: 'block', marginBottom: 40, letterSpacing: '0.18em' }}>
-          DATIZ
+          Datiz
         </Link>
         <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 28, marginBottom: 8 }}>Welcome back</h1>
         <p style={{ fontSize: 14, color: 'var(--color-text-muted)', marginBottom: 32 }}>Sign in to continue your streak.</p>

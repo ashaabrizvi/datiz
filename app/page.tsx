@@ -1,202 +1,138 @@
-'use client'
-import Link from 'next/link'
-import { TopNav } from '@/components/nav/TopNav'
-import { StreakDemo } from '@/components/landing/StreakDemo'
-import { ChallengePreview } from '@/components/landing/ChallengePreview'
-import { NewsletterForm } from '@/components/landing/NewsletterForm'
-import { useState } from 'react'
+import { SiteFooter, SiteHeader } from '@/components/marketing/SiteChrome'
+import { FirstChallenge } from '@/components/marketing/FirstChallenge'
+import { EarlyAccessForm } from '@/components/marketing/EarlyAccessForm'
+import { LandingView } from '@/components/marketing/LandingView'
+import { EARLY_OFFER_SEATS, TAGLINE, TAGLINE_2 } from '@/lib/site'
 
 const TRACKS = [
-  { tag: 'SQL_', name: 'SQL', desc: 'Window functions, CTEs, optimization, real query scenarios.' },
-  { tag: 'PY_', name: 'Python', desc: 'Pandas, data wrangling, automation, and analytics scripts.' },
-  { tag: 'XL_', name: 'Excel', desc: 'Pivot tables, VLOOKUP, dashboards, and business formulas.' },
-  { tag: 'BIZ_', name: 'Business Case', desc: 'Consulting-style scenarios. Structure your thinking like an analyst.' },
+  { tag: 'SQL', name: 'SQL', desc: 'Joins, aggregates, CTEs and window functions on realistic tables.', color: 'var(--color-track-sql)' },
+  { tag: 'PY', name: 'Python (pandas)', desc: 'Filter, group, merge and reshape DataFrames.', color: 'var(--color-track-python)' },
+  { tag: 'XL', name: 'Excel', desc: 'Lookups, SUMIFS, pivot tables and the formulas analysts use daily.', color: 'var(--color-track-excel)' },
+  { tag: 'BIZ', name: 'Business Case', desc: 'Metrics, sizing and structured reasoning about a business question.', color: 'var(--color-track-biz)' },
 ]
 
-const FEATURES = [
-  { icon: '🔥', title: 'Daily Streaks', desc: "Miss a day and your streak breaks. That's the point. Consistency beats cramming every time." },
-  { icon: '🏆', title: 'Leaderboard', desc: 'See how you rank against other data professionals. Real competition drives real learning.' },
-  { icon: '🎯', title: 'Interview-focused', desc: 'Every question mirrors what top companies actually ask. Bain, McKinsey, Google-level rigor.' },
-  { icon: '⚡', title: '5 minutes daily', desc: 'Not a course. Not a bootcamp. One sharp challenge a day that fits into your morning routine.' },
-  { icon: '🤖', title: 'AI Explanations', desc: 'Wrong answer? Get a plain-English breakdown of exactly why — powered by Claude AI.' },
-  { icon: '📈', title: 'Progress Tracking', desc: 'Watch your accuracy improve over time across SQL, Python, Excel, and Business Cases.' },
+const STEPS = [
+  { n: '01', title: 'One challenge a day', desc: 'About five minutes. Short enough to keep, hard enough to count.' },
+  { n: '02', title: 'Catch what the AI got wrong', desc: 'AI Review challenges show you AI-written work with a subtle flaw. Find it, fix it, explain it.' },
+  { n: '03', title: 'Keep the streak', desc: 'Streaks and XP keep you coming back. Miss a day and a monthly streak freeze has your back.' },
 ]
 
-const AUDIENCE = ['Data Analysts', 'Data Engineers', 'BI Developers', 'Analytics Engineers', 'CS Students', 'MBA Aspirants', 'Consulting Preps', 'SQL Beginners', 'Career Switchers']
+const AUDIENCE = [
+  { who: 'Working analysts and engineers', why: 'Stay sharp on the fundamentals you use every week, and get faster at reviewing AI output.' },
+  { who: 'Career switchers into data', why: 'Build real skill one rep at a time, with clear explanations when you miss.' },
+  { who: 'Job seekers and students', why: 'Practice the kind of questions that show up in data interviews.' },
+]
 
 export default function LandingPage() {
   return (
-    <div style={{ background: 'var(--color-bg)', color: 'var(--color-text)', minHeight: '100vh' }}>
-      <TopNav />
+    <div className="min-h-screen">
+      <LandingView />
+      <SiteHeader />
 
-      {/* Hero */}
-      <section style={{ maxWidth: 860, margin: '0 auto', padding: '100px 24px 80px', textAlign: 'center' }}>
-        {/* Eyebrow */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 28 }}>
-          <span style={{ display: 'block', width: 32, height: 1, background: 'rgba(201,169,110,0.5)' }} />
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.18em', color: 'var(--color-gold)' }}>
-            The Duolingo for Data Professionals
-          </span>
-          <span style={{ display: 'block', width: 32, height: 1, background: 'rgba(201,169,110,0.5)' }} />
-        </div>
-
-        {/* H1 */}
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(36px, 6vw, 64px)', lineHeight: 1.12, letterSpacing: '-0.02em', marginBottom: 20 }}>
-          Become <span style={{ color: 'var(--color-gold)' }}>1% Better</span> at Data Every Day
-        </h1>
-
-        <p style={{ fontSize: 17, color: 'var(--color-text-muted)', maxWidth: 520, margin: '0 auto 40px', lineHeight: 1.7 }}>
-          Daily SQL, Python, Excel, Analytics and AI challenges — designed for data professionals who want to stay sharp, interview-ready, and ahead of the curve.
-        </p>
-
-        {/* Streak */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 48 }}>
-          <StreakDemo />
-        </div>
-
-        {/* CTA buttons */}
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
-          <Link href="/signup" style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            background: 'var(--color-gold)', color: 'var(--color-bg)',
-            fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500,
-            padding: '14px 28px', borderRadius: 12, textDecoration: 'none',
-            transition: 'opacity 0.2s',
-          }}
-            onMouseEnter={e => (e.currentTarget as HTMLElement).style.opacity = '0.85'}
-            onMouseLeave={e => (e.currentTarget as HTMLElement).style.opacity = '1'}
-          >
-            Start for free →
-          </Link>
-          <Link href="/login" style={{
-            display: 'inline-flex', alignItems: 'center',
-            background: 'transparent', color: 'var(--color-text-muted)',
-            fontFamily: 'var(--font-sans)', fontSize: 14,
-            padding: '14px 28px', borderRadius: 12, textDecoration: 'none',
-            border: '1px solid var(--color-border)', transition: 'border-color 0.2s, color 0.2s',
-          }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-gold)'; (e.currentTarget as HTMLElement).style.color = 'var(--color-text)' }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)'; (e.currentTarget as HTMLElement).style.color = 'var(--color-text-muted)' }}
-          >
-            Sign in
-          </Link>
-        </div>
-        <p style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-muted)' }}>
-          Free forever. No credit card required.
-        </p>
-
-        {/* Stats */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 32, flexWrap: 'wrap', marginTop: 56 }}>
-          {[['5 min', 'Daily commitment'], ['4', 'Challenge tracks'], ['∞', 'Career upside']].map(([num, label]) => (
-            <div key={label} style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 28, color: 'var(--color-text)' }}>{num}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-text-muted)', marginTop: 4 }}>{label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div style={{ maxWidth: 860, margin: '0 auto', height: 1, background: 'var(--color-border)' }} />
-
-      {/* Tracks */}
-      <section style={{ maxWidth: 860, margin: '0 auto', padding: '80px 24px' }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(26px, 4vw, 40px)', textAlign: 'center', marginBottom: 40 }}>
-          One challenge. Four tracks. Every single day.
-        </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
-          {TRACKS.map(t => (
-            <div key={t.name}
-              style={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', borderRadius: 12, padding: '24px 20px', transition: 'border-color 0.2s, transform 0.2s' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-gold)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(0)' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-gold)', marginBottom: 10 }}>{t.tag}</div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, marginBottom: 8 }}>{t.name}</div>
-              <p style={{ fontSize: 13, color: 'var(--color-text-muted)', lineHeight: 1.6 }}>{t.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Challenge Preview */}
-      <section style={{ maxWidth: 700, margin: '0 auto', padding: '0 24px 80px' }}>
-        <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--color-text-muted)', textAlign: 'center', marginBottom: 20 }}>
-          Try a sample question
-        </p>
-        <ChallengePreview />
-        <div style={{ textAlign: 'center', marginTop: 24 }}>
-          <Link href="/signup" style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-gold)',
-            textDecoration: 'none', letterSpacing: '0.06em',
-          }}>
-            Get daily challenges like this →
-          </Link>
-        </div>
-      </section>
-
-      <div style={{ maxWidth: 860, margin: '0 auto', height: 1, background: 'var(--color-border)' }} />
-
-      {/* Features */}
-      <section style={{ maxWidth: 960, margin: '0 auto', padding: '80px 24px' }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(26px, 4vw, 40px)', textAlign: 'center', marginBottom: 48 }}>
-          Built for how data professionals actually learn.
-        </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 24 }}>
-          {FEATURES.map(f => (
-            <div key={f.title} style={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', borderRadius: 12, padding: '28px 24px' }}>
-              <div style={{ fontSize: 22, marginBottom: 12 }}>{f.icon}</div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 17, marginBottom: 8 }}>{f.title}</div>
-              <p style={{ fontSize: 13, color: 'var(--color-text-muted)', lineHeight: 1.65 }}>{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Who it's for */}
-      <section style={{ maxWidth: 860, margin: '0 auto', padding: '0 24px 80px', textAlign: 'center' }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(22px, 3.5vw, 34px)', marginBottom: 28 }}>
-          If data is your career, DATIZ is your daily edge.
-        </h2>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginBottom: 40 }}>
-          {AUDIENCE.map(tag => (
-            <span key={tag} style={{ fontFamily: 'var(--font-mono)', fontSize: 12, padding: '8px 16px', borderRadius: 100, border: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
-              {tag}
-            </span>
-          ))}
-        </div>
-        <Link href="/signup" style={{
-          display: 'inline-flex', alignItems: 'center', gap: 8,
-          background: 'var(--color-gold)', color: 'var(--color-bg)',
-          fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 500,
-          padding: '14px 28px', borderRadius: 12, textDecoration: 'none',
-        }}>
-          Start your streak today →
-        </Link>
-      </section>
-
-      {/* Newsletter CTA */}
-      <section style={{ background: 'var(--color-bg-card)', borderTop: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)', padding: '80px 24px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 500, margin: '0 auto' }}>
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--color-gold)', marginBottom: 16 }}>Newsletter</p>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(24px, 4vw, 36px)', marginBottom: 12 }}>
-            One data tip. Every week.
-          </h2>
-          <p style={{ fontSize: 15, color: 'var(--color-text-muted)', marginBottom: 32, lineHeight: 1.6 }}>
-            SQL tricks, Python patterns, career advice for data folks — straight to your inbox. No noise.
+      <main>
+        {/* Hero */}
+        <section className="mx-auto max-w-[860px] px-4 pt-14 pb-10 text-center sm:px-6 sm:pt-20">
+          <p className="mb-5 font-(family-name:--font-mono) text-[11px] uppercase tracking-[0.18em] text-(--color-gold)">
+            Daily practice for data work
           </p>
-          <NewsletterForm />
-        </div>
-      </section>
+          <h1 className="mb-5 font-(family-name:--font-serif) text-[clamp(34px,6vw,60px)] leading-[1.1] tracking-[-0.02em]">
+            {TAGLINE}
+          </h1>
+          <p className="mx-auto mb-8 max-w-[560px] text-[18px] leading-relaxed text-(--color-text-accent)">
+            {TAGLINE_2}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a href="#try" className="rounded-(--radius-card) bg-(--color-gold) px-7 py-3.5 text-[14px] font-medium text-(--color-bg) hover:opacity-85">
+              Try today&apos;s challenge
+            </a>
+            <a href="#early-access" className="rounded-(--radius-card) border border-(--color-border) px-7 py-3.5 text-[14px] text-(--color-text-accent) hover:border-(--color-gold)">
+              Join early access
+            </a>
+          </div>
+          <p className="mt-4 font-(family-name:--font-mono) text-[12px] text-(--color-text-muted)">
+            No sign up needed to try. Free plan forever.
+          </p>
+        </section>
 
-      {/* Footer */}
-      <footer style={{ maxWidth: 860, margin: '0 auto', padding: '32px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--color-gold)' }}>DATIZ</span>
-        <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-          <Link href="/login" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-muted)', textDecoration: 'none' }}>Sign in</Link>
-          <Link href="/signup" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-muted)', textDecoration: 'none' }}>Sign up</Link>
-        </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-muted)' }}>thedataguy.ai · Built for data professionals</span>
-      </footer>
+        {/* First challenge */}
+        <section id="try" className="mx-auto max-w-[720px] scroll-mt-20 px-4 pb-20 sm:px-6">
+          <FirstChallenge />
+        </section>
+
+        {/* How it works */}
+        <section className="border-t border-(--color-border)">
+          <div className="mx-auto max-w-[1000px] px-4 py-20 sm:px-6">
+            <h2 className="mb-12 text-center font-(family-name:--font-serif) text-[clamp(26px,4vw,38px)]">How Datiz works</h2>
+            <div className="grid gap-5 md:grid-cols-3">
+              {STEPS.map(s => (
+                <div key={s.n} className="rounded-(--radius-card) border border-(--color-border) bg-(--color-bg-card) p-6">
+                  <div className="mb-3 font-(family-name:--font-mono) text-[12px] text-(--color-gold)">{s.n}</div>
+                  <h3 className="mb-2 font-(family-name:--font-serif) text-[19px]">{s.title}</h3>
+                  <p className="text-[14px] leading-relaxed text-(--color-text-muted)">{s.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Tracks */}
+        <section className="border-t border-(--color-border)">
+          <div className="mx-auto max-w-[1000px] px-4 py-20 sm:px-6">
+            <h2 className="mb-3 text-center font-(family-name:--font-serif) text-[clamp(26px,4vw,38px)]">Four tracks at launch</h2>
+            <p className="mx-auto mb-12 max-w-[560px] text-center text-[15px] text-(--color-text-muted)">
+              Every track includes AI Review mode. AI writes the query or analysis, you find the flaw.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {TRACKS.map(t => (
+                <div key={t.name} className="rounded-(--radius-card) border border-(--color-border) bg-(--color-bg-card) p-5">
+                  <div className="mb-3 font-(family-name:--font-mono) text-[11px]" style={{ color: t.color }}>{t.tag}_</div>
+                  <h3 className="mb-2 font-(family-name:--font-serif) text-[18px]">{t.name}</h3>
+                  <p className="text-[13px] leading-relaxed text-(--color-text-muted)">{t.desc}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 rounded-(--radius-card) border border-[rgba(201,169,110,0.4)] bg-[rgba(201,169,110,0.06)] p-5 sm:flex sm:items-center sm:gap-6">
+              <div className="mb-2 font-(family-name:--font-mono) text-[11px] whitespace-nowrap text-(--color-gold) sm:mb-0">AI REVIEW</div>
+              <p className="text-[14px] leading-relaxed text-(--color-text-accent)">
+                AI tools write a lot of queries now. The skill that matters is spotting when they are wrong.
+                AI Review challenges train exactly that, in every track.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Audience */}
+        <section className="border-t border-(--color-border)">
+          <div className="mx-auto max-w-[1000px] px-4 py-20 sm:px-6">
+            <h2 className="mb-12 text-center font-(family-name:--font-serif) text-[clamp(26px,4vw,38px)]">Who it is for</h2>
+            <div className="grid gap-5 md:grid-cols-3">
+              {AUDIENCE.map(a => (
+                <div key={a.who} className="border-l-2 border-(--color-gold) pl-5">
+                  <h3 className="mb-2 text-[16px] font-medium">{a.who}</h3>
+                  <p className="text-[14px] leading-relaxed text-(--color-text-muted)">{a.why}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Early access */}
+        <section id="early-access" className="scroll-mt-14 border-t border-(--color-border) bg-(--color-bg-card)">
+          <div className="mx-auto flex max-w-[620px] flex-col items-center px-4 py-20 text-center sm:px-6">
+            <p className="mb-4 font-(family-name:--font-mono) text-[11px] uppercase tracking-[0.14em] text-(--color-gold)">Early access</p>
+            <h2 className="mb-4 font-(family-name:--font-serif) text-[clamp(26px,4vw,38px)] leading-tight">
+              The first {EARLY_OFFER_SEATS} get premium free for 12 months
+            </h2>
+            <p className="mb-8 max-w-[480px] text-[15px] leading-relaxed text-(--color-text-muted)">
+              Join the list and we will email you when Datiz opens. The first {EARLY_OFFER_SEATS} people on the list
+              get every premium feature free for a year from launch. The free plan, with one daily challenge and your streak, stays free forever.
+            </p>
+            <EarlyAccessForm source="landing" />
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
     </div>
   )
 }

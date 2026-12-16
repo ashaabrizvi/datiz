@@ -3,16 +3,23 @@ import { redirect } from 'next/navigation'
 import { TopNav } from '@/components/nav/TopNav'
 import { Card } from '@/components/ui/Card'
 
+interface LeaderboardRow {
+  id: string
+  username: string
+  display_name: string | null
+  level: number
+  weekly_xp: number
+  correct_count: number
+  current_streak: number
+}
+
 export default async function LeaderboardPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: rows } = await supabase
-    .from('leaderboard_weekly')
-    .select('*')
-    .order('weekly_xp', { ascending: false })
-    .limit(50)
+  const { data } = await supabase.rpc('leaderboard_week', { p_limit: 50 })
+  const rows = (data ?? []) as LeaderboardRow[]
 
   const medals = ['🥇', '🥈', '🥉']
 
@@ -39,7 +46,7 @@ export default async function LeaderboardPage() {
                 ))}
               </div>
 
-              {rows.map((row: any, i: number) => {
+              {rows.map((row, i: number) => {
                 const isMe = row.id === user.id
                 return (
                   <div key={row.id} style={{
