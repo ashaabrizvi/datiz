@@ -2,22 +2,24 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'ghost' | 'outline'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'outline'
   size?: 'sm' | 'md' | 'lg'
 }
 
+// Pill buttons. lg is the 50px main action size. See docs/DESIGN.md.
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = 'primary', size = 'md', className = '', children, ...props }, ref) => {
-    const base = 'inline-flex items-center justify-center font-(family-name:--font-sans) font-medium transition-opacity rounded-(--radius-card) cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
+    const base = 'inline-flex items-center justify-center gap-2 rounded-full font-sans font-semibold transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
     const variants = {
-      primary: 'bg-(--color-gold) text-(--color-bg) hover:opacity-85',
-      ghost: 'bg-transparent text-(--color-text-muted) hover:text-(--color-text)',
-      outline: 'bg-transparent border border-(--color-border) text-(--color-text) hover:border-(--color-gold)',
+      primary: 'bg-accent text-on-accent hover:opacity-90',
+      secondary: 'border border-border bg-card text-text hover:border-accent',
+      outline: 'border border-border bg-card text-text hover:border-accent',
+      ghost: 'bg-transparent text-muted hover:text-text',
     }
     const sizes = {
-      sm: 'text-[12px] px-[14px] py-[8px]',
-      md: 'text-[13px] px-[20px] py-[10px]',
-      lg: 'text-[14px] px-[24px] py-[14px]',
+      sm: 'h-9 px-4 text-[13px]',
+      md: 'h-11 px-5 text-[14px]',
+      lg: 'h-[50px] px-6 text-[15px]',
     }
     return (
       <button ref={ref} className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...props}>

@@ -1,89 +1,119 @@
-# Domain move: datizdaily.com
+# Hosting and domain: Netlify + Cloudflare
 
-Goal: the site runs on **datizdaily.com**. dailydatiz.com, www.datizdaily.com and the old ashaabrizvi.com/datiz all redirect there with a permanent (308 or 301) redirect.
+- **Hosting:** Netlify project `datiz` (https://app.netlify.com/projects/datiz), built from the `main` branch of this repo.
+- **DNS and email forwarding:** Cloudflare.
+- **Canonical address:** https://datizdaily.com. dailydatiz.com, www.datizdaily.com and the old ashaabrizvi.com/datiz all send people there.
 
-The code is ready: canonical URLs, sitemap and metadata use `NEXT_PUBLIC_SITE_URL` (default `https://datizdaily.com`), and `next.config.ts` has fallback redirects for the other hosts.
+Until the domain is live, the site runs at https://datiz.netlify.app.
 
-Do the steps in this order. Total time: about 30 minutes plus DNS wait.
+Already done for you: the Netlify project exists, production is public, preview deploys need your Netlify login, and these variables are set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key), `NEXT_PUBLIC_SITE_URL` (`https://datiz.netlify.app` for now), `EMAIL_FROM`.
 
-## 1. Vercel: add the domains
+## Part 1: get the site live on Netlify (about 10 minutes)
 
-1. Vercel, open the Datiz project, **Settings > Domains**.
-2. Add `datizdaily.com`. Vercel will also offer `www.datizdaily.com`; accept it and choose **redirect www to datizdaily.com**.
-3. Add `dailydatiz.com` and set it to **Redirect to `datizdaily.com`** (308). Add `www.dailydatiz.com` the same way.
-4. Vercel shows the DNS records each domain needs. Use those exact values in step 2. They usually look like this:
+### 1.1 Remove Vercel
 
-| Domain | Type | Name | Value |
-|---|---|---|---|
-| datizdaily.com | A | `@` | `76.76.21.21` |
-| datizdaily.com | CNAME | `www` | `cname.vercel-dns.com` |
-| dailydatiz.com | A | `@` | `76.76.21.21` |
-| dailydatiz.com | CNAME | `www` | `cname.vercel-dns.com` |
+1. Delete the Vercel project `datiz`: https://vercel.com/ashaabrizvis-projects/datiz/settings (bottom of the page, Delete Project). If you still see a project called `datiz-u75j` anywhere, delete it too.
+2. Stop Vercel from watching the repo: GitHub > your avatar > **Settings > Applications > Installed GitHub Apps > Vercel > Configure**. Remove `datiz` from the repository list, or uninstall the app if you do not use Vercel for anything else.
 
-If Vercel shows a different IP or a project specific CNAME, use what Vercel shows.
+### 1.2 Connect the repo to Netlify
 
-## 2. DNS at your registrar
+1. Open https://app.netlify.com/projects/datiz.
+2. **Project configuration > Build & deploy > Continuous deployment > Link repository**. Choose GitHub, then `ashaabrizvi/datiz`.
+3. Branch to deploy: `main`. Build settings come from `netlify.toml` in the repo, so leave the fields as detected (`npm run build`, publish `.next`).
 
-For each domain, at the registrar where you bought it:
+### 1.3 Add the secret variables
 
-1. Delete any existing `A` record on `@` and any `CNAME` on `www` (parking pages often add them).
-2. Add the records from the table above.
-3. Wait. Usually 5 to 30 minutes, sometimes a few hours. Vercel's Domains page turns green and issues HTTPS automatically.
+**Project configuration > Environment variables > Add a variable.** For each one, tick **Contains secret values** and leave scopes on All.
 
-Alternative: point the domain's nameservers to Vercel (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). Then Vercel manages DNS for you. Only do this if you do not need email records elsewhere, or you re-create them in Vercel.
+| Name | Where to get it | Needed for |
+|---|---|---|
+| `SUPABASE_SECRET_KEY` | Supabase > Project Settings > API Keys > **Secret keys** (or the legacy `service_role` key) | Waitlist, analytics, answering questions. **Required.** |
+| `ANTHROPIC_API_KEY` | console.anthropic.com > API Keys | "Explain my mistake" button |
+| `RESEND_API_KEY` | resend.com, after Part 3 | Waitlist confirmation email. Optional for now. |
 
-## 3. Vercel: environment variables
+### 1.4 Deploy
 
-**Settings > Environment Variables**, for Production (and Preview if you use it):
+**Deploys > Trigger deploy > Deploy project.** Wait for "Published" (2 to 4 minutes). Open https://datiz.netlify.app.
 
-| Name | Value |
-|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://datizdaily.com` |
-| `NEXT_PUBLIC_SUPABASE_URL` | already set |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | already set |
-| `SUPABASE_SECRET_KEY` | Supabase > Project Settings > API Keys > secret key (or the legacy `service_role` key) |
-| `RESEND_API_KEY` | from resend.com, see step 6 |
-| `EMAIL_FROM` | `Datiz <hello@datizdaily.com>` |
-| `ANTHROPIC_API_KEY` | already set, if you set it earlier |
+Variables only reach the site on the next deploy. Whenever you add or change one, trigger a deploy again.
 
-**Without `SUPABASE_SECRET_KEY` the waitlist form will show "Signups are briefly unavailable".** Set it before you merge. Then redeploy.
-
-## 4. Supabase auth URLs
+### 1.5 Supabase sign in URLs
 
 Supabase > **Authentication > URL Configuration**:
 
-- Site URL: `https://datizdaily.com`
-- Redirect URLs: add `https://datizdaily.com/**`. Keep `https://datiz4data.vercel.app/**` until the move is done, then you can remove it.
+- Site URL: `https://datiz.netlify.app` for now (change to `https://datizdaily.com` in Part 2).
+- Redirect URLs: add `https://datiz.netlify.app/**`. Remove the old `vercel.app` entries.
 
-## 5. Google sign in
+### 1.6 Google sign in
 
 Google Cloud Console > **APIs & Services > Credentials**, your OAuth client:
 
-- Authorized JavaScript origins: add `https://datizdaily.com`.
-- Authorized redirect URIs: no change. It stays `https://xntrkhszdtncdxieivia.supabase.co/auth/v1/callback`.
-- **OAuth consent screen**: set the app name to Datiz, the home page to `https://datizdaily.com`, and the privacy policy link to `https://datizdaily.com/privacy` and terms to `https://datizdaily.com/terms`.
+- Authorized JavaScript origins: add `https://datiz.netlify.app`. Remove the `vercel.app` ones.
+- Authorized redirect URIs: no change (`https://xntrkhszdtncdxieivia.supabase.co/auth/v1/callback`).
 
-## 6. Email: sending and receiving
+### 1.7 Check
 
-**Sending (confirmation emails), Resend:**
+- https://datiz.netlify.app loads. Solve the challenge and join the waitlist with your own email. You should see the success message. Ask Claude to confirm the row and events in Supabase.
+- Sign in with Google, answer one question, and check that your XP goes up on the dashboard.
 
-1. Sign up at resend.com (free tier: 3,000 emails a month).
-2. **Domains > Add domain** `datizdaily.com`. Resend gives you 3 or 4 DNS records (SPF `TXT`, DKIM `TXT` or `CNAME`, and an `MX` on a `send` subdomain). Add them at your registrar.
-3. When the domain shows Verified, create an API key and put it in Vercel as `RESEND_API_KEY`.
+## Part 2: domains on Cloudflare
 
-Until the domain is verified, Resend only delivers to your own account email. Signups are still saved; only the confirmation email is skipped.
+Do this for **datizdaily.com** and **dailydatiz.com**.
 
-**Receiving (hello@datizdaily.com):** the contact page and privacy policy use this address. Set up free forwarding to your personal inbox, for example with ImprovMX or Cloudflare Email Routing. Each gives you two `MX` records and one `TXT` record for the root domain. These do not clash with the Resend records, which live on a subdomain.
+### 2.1 Put both domains on Cloudflare
 
-## 7. Redirect ashaabrizvi.com/datiz
+If you bought them at Cloudflare, skip this. Otherwise: Cloudflare dashboard > **Add a domain**, choose the Free plan, then at your registrar replace the nameservers with the two Cloudflare gives you. It can take up to a few hours to switch.
 
-Do this **only after datizdaily.com is live**, so nobody lands on a dead link.
+### 2.2 Add the domains in Netlify
 
-I could not check from here how ashaabrizvi.com is hosted. Pick the case that matches.
+Netlify > datiz > **Domain management > Add a domain**:
 
-**Case A: GitHub Pages from this repo (most likely).** If ashaabrizvi.com is a custom domain on your GitHub Pages user site, then this repo's Pages output appears at ashaabrizvi.com/datiz, and it is the `index.html` at the root of this repo. To check: GitHub, this repo, **Settings > Pages**. If it says "Your site is live at ashaabrizvi.com/datiz", this is your case.
+1. Add `datizdaily.com`. When Netlify asks, choose **Add domain** (not Netlify DNS, since Cloudflare holds DNS). Set it as the **primary domain**. Netlify adds `www.datizdaily.com` and redirects it to the apex automatically.
+2. Add `dailydatiz.com` as a **domain alias**. Add `www.dailydatiz.com` as an alias too. The app sends both to datizdaily.com with a permanent redirect (`next.config.ts`).
 
-Replace the root `index.html` in this repo with:
+### 2.3 DNS records in Cloudflare
+
+Cloudflare > the domain > **DNS > Records**. Delete any old `A`, `AAAA` or `CNAME` records on `@` and `www` first.
+
+For datizdaily.com:
+
+| Type | Name | Target | Proxy status |
+|---|---|---|---|
+| CNAME | `@` | `datiz.netlify.app` | **DNS only** (grey cloud) |
+| CNAME | `www` | `datiz.netlify.app` | **DNS only** (grey cloud) |
+
+For dailydatiz.com: the same two records, also pointing at `datiz.netlify.app`, also DNS only.
+
+Cloudflare allows a CNAME on `@` (it flattens it). Keep the cloud **grey**: with the orange proxy on, Netlify cannot issue the HTTPS certificate and you get redirect loops. You can revisit the proxy later; it is not needed.
+
+### 2.4 HTTPS
+
+Back in Netlify > **Domain management > HTTPS**. Once DNS resolves (minutes to an hour), click **Verify DNS configuration**, then **Provision certificate** if it has not started on its own.
+
+### 2.5 Switch the site to the new address
+
+1. Netlify variable `NEXT_PUBLIC_SITE_URL` = `https://datizdaily.com`, then trigger a deploy.
+2. Supabase Site URL = `https://datizdaily.com`, and add `https://datizdaily.com/**` to Redirect URLs.
+3. Google: add `https://datizdaily.com` to Authorized JavaScript origins. On the **OAuth consent screen**, set the app name to Datiz, the home page to `https://datizdaily.com`, privacy policy `https://datizdaily.com/privacy`, terms `https://datizdaily.com/terms`.
+
+## Part 3: email with Cloudflare and Resend
+
+### 3.1 Receive mail at hello@datizdaily.com (free)
+
+Cloudflare > datizdaily.com > **Email > Email Routing > Get started**. Create the address `hello@datizdaily.com` and set your personal inbox as the destination. Cloudflare adds the `MX` and `TXT` records for you. Verify the destination email when Cloudflare sends you a link.
+
+### 3.2 Send confirmation emails (Resend, free up to 3,000 a month)
+
+1. resend.com > **Domains > Add domain** > `datizdaily.com`. If Resend offers **Sign in to Cloudflare** for automatic setup, use it. Otherwise copy each record it shows into Cloudflare DNS, all with proxy **DNS only**. They sit on the `send` and `resend._domainkey` names, so they do not clash with Email Routing.
+2. When Resend shows **Verified**, create an API key, add it in Netlify as `RESEND_API_KEY` (secret), and trigger a deploy.
+
+Until this is done, signups are still saved; only the confirmation email is skipped.
+
+## Part 4: redirect ashaabrizvi.com/datiz
+
+Confirmed: ashaabrizvi.com/datiz is GitHub Pages serving `index.html` from the root of this repo. That old page does not save emails.
+
+Once datizdaily.com is live (Part 2 done), ask Claude to replace the root `index.html` with this redirect page:
 
 ```html
 <!doctype html>
@@ -102,31 +132,12 @@ Replace the root `index.html` in this repo with:
 </html>
 ```
 
-GitHub Pages cannot send a real 301, so this is a client side redirect. Search engines treat it as a move when the canonical tag points to the new site. Tell me when you want this and I will make it a separate commit.
+GitHub Pages cannot send a real 301, so this is a client side redirect; the canonical tag tells search engines about the move. The old github.io address follows automatically, since it already redirects to ashaabrizvi.com/datiz.
 
-The old address ashaabrizvi.github.io/datiz will follow automatically, since it already redirects to ashaabrizvi.com/datiz.
-
-**Case B: your personal site is on Vercel or Netlify.** Add a redirect rule in that site's project (not this one):
-
-- Vercel (`vercel.json` in the personal site repo):
-  ```json
-  { "redirects": [
-    { "source": "/datiz", "destination": "https://datizdaily.com/", "permanent": true },
-    { "source": "/datiz/:path*", "destination": "https://datizdaily.com/:path*", "permanent": true }
-  ] }
-  ```
-- Netlify (`_redirects` file):
-  ```
-  /datiz         https://datizdaily.com/        301!
-  /datiz/*       https://datizdaily.com/:splat  301!
-  ```
-
-**Case C: a site builder (Framer, Webflow, Squarespace, WordPress).** Use its redirects setting: from `/datiz` to `https://datizdaily.com`, type 301.
-
-## 8. Check
+## Part 5: final checks
 
 - `https://datizdaily.com` loads with a padlock.
-- `https://dailydatiz.com/privacy` ends up on `https://datizdaily.com/privacy`.
-- `https://www.datizdaily.com` ends up on `https://datizdaily.com`.
-- Join the waitlist with your own email: you see the success message, the row appears in Supabase `waitlist`, and the confirmation email arrives.
-- Sign in with Google works on datizdaily.com.
+- `https://www.datizdaily.com` and `https://dailydatiz.com/privacy` end up on `https://datizdaily.com` (and `/privacy`).
+- Waitlist signup works and the confirmation email arrives.
+- Email to hello@datizdaily.com reaches your inbox.
+- Google sign in works on datizdaily.com.

@@ -2,7 +2,7 @@
 
 Daily reps for people who work with data. Write the query. Then catch what the AI got wrong.
 
-Live at https://datizdaily.com (moving there, see `docs/DOMAIN.md`).
+Hosted on Netlify (https://datiz.netlify.app), moving to https://datizdaily.com. See `docs/DOMAIN.md`.
 
 ## Run locally
 
@@ -18,5 +18,5 @@ npm run check                # lint, tests, build
 - `CLAUDE.md`: rules for every working session
 - `docs/AUDIT.md`: state of the repo
 - `docs/DECISIONS.md`: decisions log
-- `docs/DOMAIN.md`: domain, DNS and email setup
+- `docs/DOMAIN.md`: Netlify, Cloudflare DNS and email setup
 - `supabase/migrations/`: database schema, apply in order

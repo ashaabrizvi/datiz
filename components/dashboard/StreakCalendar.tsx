@@ -30,17 +30,17 @@ export function StreakCalendar({ currentStreak, longestStreak, lastActiveDate }:
   })
 
   return (
-    <div style={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', borderRadius: 12, padding: 24 }}>
+    <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 17 }}>Your Streak</h3>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17 }}>Your Streak</h3>
         <div style={{ display: 'flex', gap: 16 }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, color: 'var(--color-gold)' }}>{currentStreak}</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Current</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--accent)' }}>{currentStreak}</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Current</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22 }}>{longestStreak}</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Best</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 22 }}>{longestStreak}</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Best</div>
           </div>
         </div>
       </div>
@@ -49,9 +49,9 @@ export function StreakCalendar({ currentStreak, longestStreak, lastActiveDate }:
           <div key={i} style={{
             width: 28, height: 28, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 500,
-            ...(day.done ? { background: 'var(--color-gold)', color: 'var(--color-bg)' }
-              : day.isToday ? { background: 'transparent', border: '1.5px solid var(--color-gold)', color: 'var(--color-gold)', boxShadow: '0 0 10px rgba(201,169,110,0.25)' }
-              : { background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text-muted)' })
+            ...(day.done ? { background: 'var(--accent)', color: 'var(--on-accent)' }
+              : day.isToday ? { background: 'transparent', border: '1.5px solid var(--accent)', color: 'var(--accent)' }
+              : { background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--muted)' })
           }}>
             {day.label}
           </div>

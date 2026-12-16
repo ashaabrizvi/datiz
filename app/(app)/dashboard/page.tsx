@@ -11,7 +11,7 @@ const TRACK_LABELS: Record<string, string> = {
   sql: 'SQL', python: 'Python', excel: 'Excel', biz: 'Biz Case',
 }
 const TRACK_COLORS: Record<string, string> = {
-  sql: '#A8C4E0', python: '#B8A9E0', excel: '#A0C878', biz: '#E0C4A0',
+  sql: 'var(--track-sql)', python: 'var(--track-python)', excel: 'var(--track-excel)', biz: 'var(--track-biz)',
 }
 
 export default async function DashboardPage() {
@@ -37,19 +37,19 @@ export default async function DashboardPage() {
   const completedToday = recentAttempts?.some(a => a.attempted_at?.startsWith(todayStr))
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
       <TopNav isAuth />
       <main style={{ maxWidth: 920, margin: '0 auto', padding: '48px 24px' }}>
 
         {/* Header */}
         <div style={{ marginBottom: 36 }}>
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--color-gold)', marginBottom: 8 }}>
+          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--accent)', marginBottom: 8 }}>
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
           </p>
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(24px, 4vw, 34px)', marginBottom: 6 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px, 4vw, 34px)', marginBottom: 6 }}>
             Welcome back, {profile?.display_name ?? profile?.username ?? 'friend'}
           </h1>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>
+          <p style={{ color: 'var(--muted)', fontSize: 14 }}>
             {streak?.current_streak
               ? `🔥 ${streak.current_streak}-day streak. Keep it alive today.`
               : completedToday
@@ -67,31 +67,31 @@ export default async function DashboardPage() {
             { label: 'Best Streak', value: `${streak?.longest_streak ?? 0}d`, accent: false },
           ].map(({ label, value, accent }) => (
             <div key={label} style={{
-              background: 'var(--color-bg-card)', border: '1px solid var(--color-border)',
+              background: 'var(--card)', border: '1px solid var(--border)',
               borderRadius: 12, padding: '20px 16px', textAlign: 'center',
             }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 28, color: accent ? 'var(--color-gold)' : 'var(--color-text)', marginBottom: 4 }}>{value}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-text-muted)' }}>{label}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, color: accent ? 'var(--accent)' : 'var(--text)', marginBottom: 4 }}>{value}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)' }}>{label}</div>
             </div>
           ))}
         </div>
 
         {/* Today's Challenge CTA */}
         <div style={{
-          background: completedToday ? 'var(--color-bg-card)' : 'linear-gradient(135deg, rgba(201,169,110,0.12) 0%, rgba(201,169,110,0.04) 100%)',
-          border: `1px solid ${completedToday ? 'var(--color-border)' : 'rgba(201,169,110,0.4)'}`,
+          background: completedToday ? 'var(--card)' : 'var(--chip-bg)',
+          border: `1px solid ${completedToday ? 'var(--border)' : 'var(--accent)'}`,
           borderRadius: 12, padding: '24px 28px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16,
           marginBottom: 20,
         }}>
           <div>
-            <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-gold)', marginBottom: 8 }}>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--accent)', marginBottom: 8 }}>
               {completedToday ? '✓ Completed' : '⚡ Daily Challenge'}
             </p>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 20, marginBottom: 4 }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 20, marginBottom: 4 }}>
               {completedToday ? "You're done for today!" : "Ready for today's challenge?"}
             </h3>
-            <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+            <p style={{ fontSize: 13, color: 'var(--muted)' }}>
               {completedToday ? 'Come back tomorrow to keep your streak alive.' : '5 minutes. One sharp question. Daily progress.'}
             </p>
           </div>
@@ -111,28 +111,28 @@ export default async function DashboardPage() {
           />
 
           <Card>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 17, marginBottom: 20 }}>Level Progress</h3>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17, marginBottom: 20 }}>Level Progress</h3>
             <div style={{ marginBottom: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-gold)', letterSpacing: '0.06em' }}>Level {xpInfo.level}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-muted)' }}>{xpInfo.current}/{xpInfo.needed} XP</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--accent)', letterSpacing: '0.06em' }}>Level {xpInfo.level}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>{xpInfo.current}/{xpInfo.needed} XP</span>
               </div>
-              <div style={{ background: 'var(--color-bg)', borderRadius: 4, height: 7, overflow: 'hidden' }}>
-                <div style={{ background: 'var(--color-gold)', height: '100%', width: `${Math.min(100, (xpInfo.current / xpInfo.needed) * 100)}%`, transition: 'width 0.5s ease', borderRadius: 4 }} />
+              <div style={{ background: 'var(--bg)', borderRadius: 4, height: 7, overflow: 'hidden' }}>
+                <div style={{ background: 'var(--accent)', height: '100%', width: `${Math.min(100, (xpInfo.current / xpInfo.needed) * 100)}%`, transition: 'width 0.5s ease', borderRadius: 4 }} />
               </div>
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-muted)', marginTop: 8 }}>
+              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', marginTop: 8 }}>
                 {xpInfo.needed - xpInfo.current} XP to Level {xpInfo.level + 1}
               </p>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div style={{ background: 'var(--color-bg)', borderRadius: 8, padding: '12px 14px' }}>
-                <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, color: 'var(--color-gold)' }}>{profile?.xp_total ?? 0}</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Total XP</div>
+              <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '12px 14px' }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--accent)' }}>{profile?.xp_total ?? 0}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Total XP</div>
               </div>
-              <div style={{ background: 'var(--color-bg)', borderRadius: 8, padding: '12px 14px' }}>
-                <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, color: accuracy >= 70 ? 'var(--color-correct)' : 'var(--color-text)' }}>{accuracy}%</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Accuracy</div>
+              <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '12px 14px' }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: accuracy >= 70 ? 'var(--success-text)' : 'var(--text)' }}>{accuracy}%</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Accuracy</div>
               </div>
             </div>
           </Card>
@@ -141,31 +141,31 @@ export default async function DashboardPage() {
         {/* Recent Activity */}
         {recentAttempts && recentAttempts.length > 0 ? (
           <Card>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 17, marginBottom: 20 }}>Recent Activity</h3>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17, marginBottom: 20 }}>Recent Activity</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
               {recentAttempts.map((attempt, i: number) => (
                 <div key={attempt.id} style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   padding: '12px 0',
-                  borderBottom: i < recentAttempts.length - 1 ? '1px solid var(--color-border)' : 'none',
+                  borderBottom: i < recentAttempts.length - 1 ? '1px solid var(--border)' : 'none',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <span style={{
                       display: 'inline-block', width: 6, height: 6, borderRadius: '50%', flexShrink: 0,
-                      background: attempt.is_correct ? 'var(--color-correct)' : 'var(--color-wrong)',
+                      background: attempt.is_correct ? 'var(--success-text)' : 'var(--muted)',
                     }} />
                     <div>
                       <p style={{ fontSize: 14, marginBottom: 2 }}>{attempt.challenges?.title ?? 'Challenge'}</p>
-                      <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: TRACK_COLORS[attempt.challenges?.track] ?? 'var(--color-text-muted)' }}>
+                      <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: TRACK_COLORS[attempt.challenges?.track] ?? 'var(--muted)' }}>
                         {TRACK_LABELS[attempt.challenges?.track] ?? attempt.challenges?.track} · {attempt.challenges?.difficulty}
                       </p>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     {attempt.xp_earned > 0 && (
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-gold)' }}>+{attempt.xp_earned} XP</span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--accent)' }}>+{attempt.xp_earned} XP</span>
                     )}
-                    <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-muted)', marginTop: 2 }}>
+                    <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted)', marginTop: 2 }}>
                       {new Date(attempt.attempted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                     </p>
                   </div>
@@ -176,8 +176,8 @@ export default async function DashboardPage() {
         ) : (
           <Card style={{ textAlign: 'center', padding: '48px 24px' }}>
             <div style={{ fontSize: 36, marginBottom: 12 }}>🎯</div>
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: 18, marginBottom: 8 }}>No challenges yet</p>
-            <p style={{ fontSize: 14, color: 'var(--color-text-muted)', marginBottom: 24, maxWidth: 300, margin: '0 auto 24px' }}>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 18, marginBottom: 8 }}>No challenges yet</p>
+            <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 24, maxWidth: 300, margin: '0 auto 24px' }}>
               Complete your first challenge to start building your streak and XP.
             </p>
             <Link href="/challenge">

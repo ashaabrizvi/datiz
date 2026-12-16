@@ -1,26 +1,160 @@
 @import "tailwindcss";
 
+/*
+  Datiz design tokens. Spec and rules: docs/DESIGN.md.
+  Every color, shadow and font in the app comes from here. Components use the
+  Tailwind names below (bg-card, text-muted, ...) or var(--token). No hex
+  values anywhere else.
+
+  Themes:
+  - Sunrise (light) is the base.
+  - Dusk (dark) applies when the device prefers dark and the user has not
+    picked Light, or when the user picked Dark. The two Dusk blocks below must
+    stay identical; tests/theme.test.ts checks that.
+  - The user choice is written to <html data-theme> by the inline script in
+    app/layout.tsx before first paint. No attribute means Auto.
+*/
+
+:root {
+  color-scheme: light;
+
+  /* Sunrise */
+  --bg: #FFF5EE;
+  --card: #FFFFFF;
+  --border: #F3DFD0;
+  --text: #3A2A24;
+  --muted: #7A6258;
+  --accent: #D4442B;
+  --on-accent: #FFFFFF;
+  --chip-bg: #FFE3D6;
+  --chip-text: #9C2E18;
+  --streak: #E8A33D;
+  --on-streak: #3A2A24;
+  --streak-pill-bg: #FFF0D6;
+  --streak-pill-text: #7A4A00;
+  --success-bg: #E6F3E8;
+  --success-text: #1E6B3A;
+  --panel-header: #FBEADD;
+  --dot-empty: #F6E5D8;
+  --track-sql: #2F5D8A;
+  --track-python: #5B4A9E;
+  --track-excel: #3D6B22;
+  --track-biz: #8A5A1F;
+  --scrim: rgb(58 42 36 / 0.4);
+  --card-shadow: 0 1px 2px rgb(58 42 36 / 0.04), 0 8px 24px rgb(58 42 36 / 0.06);
+
+  /* Shape and type (same in both themes) */
+  --radius-card: 20px;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Dusk */
+    --bg: #1C1B2E;
+    --card: #272540;
+    --border: #38365A;
+    --text: #F1ECE6;
+    --muted: #B3ADC4;
+    --accent: #FFB48A;
+    --on-accent: #2A1A10;
+    --chip-bg: #34325A;
+    --chip-text: #C9D3FF;
+    --streak: #FFC857;
+    --on-streak: #2A1A10;
+    --streak-pill-bg: #4A3A1A;
+    --streak-pill-text: #FFD98A;
+    --success-bg: #1F3B31;
+    --success-text: #8FE0B5;
+    --panel-header: #201F38;
+    --dot-empty: #38365A;
+    --track-sql: #A8C4E0;
+    --track-python: #B8A9E0;
+    --track-excel: #A0C878;
+    --track-biz: #E0C4A0;
+    --scrim: rgb(10 9 20 / 0.6);
+    --card-shadow: none;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Dusk */
+  --bg: #1C1B2E;
+  --card: #272540;
+  --border: #38365A;
+  --text: #F1ECE6;
+  --muted: #B3ADC4;
+  --accent: #FFB48A;
+  --on-accent: #2A1A10;
+  --chip-bg: #34325A;
+  --chip-text: #C9D3FF;
+  --streak: #FFC857;
+  --on-streak: #2A1A10;
+  --streak-pill-bg: #4A3A1A;
+  --streak-pill-text: #FFD98A;
+  --success-bg: #1F3B31;
+  --success-text: #8FE0B5;
+  --panel-header: #201F38;
+  --dot-empty: #38365A;
+  --track-sql: #A8C4E0;
+  --track-python: #B8A9E0;
+  --track-excel: #A0C878;
+  --track-biz: #E0C4A0;
+  --scrim: rgb(10 9 20 / 0.6);
+  --card-shadow: none;
+}
+
+/* Tailwind names for the tokens: bg-card, text-muted, border-border, ... */
 @theme inline {
-  --color-bg: #1C1C1C;
-  --color-bg-card: #242424;
-  --color-bg-elevated: #2A2A2A;
-  --color-text: #F5F2EE;
-  --color-text-muted: #8A8480;
-  --color-text-accent: #E8E0D5;
-  --color-gold: #C9A96E;
-  --color-border: #333333;
-  --color-correct: #6EAF8A;
-  --color-wrong: #AF6E6E;
-  --color-track-sql: #A8C4E0;
-  --color-track-python: #B8A9E0;
-  --color-track-excel: #A0C878;
-  --color-track-biz: #E0C4A0;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-chip-bg: var(--chip-bg);
+  --color-chip-text: var(--chip-text);
+  --color-streak: var(--streak);
+  --color-on-streak: var(--on-streak);
+  --color-streak-pill-bg: var(--streak-pill-bg);
+  --color-streak-pill-text: var(--streak-pill-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-panel-header: var(--panel-header);
+  --color-dot-empty: var(--dot-empty);
+  --color-scrim: var(--scrim);
+  --shadow-card: var(--card-shadow);
+  --radius-card: var(--radius-card);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
 
-  --font-sans: 'DM Sans', sans-serif;
-  --font-serif: 'DM Serif Display', serif;
-  --font-mono: 'DM Mono', monospace;
+@keyframes datiz-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes datiz-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+.anim-fade-in { animation: datiz-fade-in 240ms ease-out both; }
+.anim-pulse { animation: datiz-pulse 600ms ease-in-out 1; }
 
-  --radius-card: 12px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 * {
@@ -32,15 +166,20 @@ html {
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 ::selection {
-  background: rgba(201, 169, 110, 0.25);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 ::-webkit-scrollbar {
@@ -48,12 +187,12 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--border);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
+  background: var(--muted);
 }

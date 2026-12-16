@@ -56,7 +56,7 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
 
   if (status === 'done') {
     return (
-      <p role="status" className="font-(family-name:--font-mono) text-[14px] text-(--color-gold)">
+      <p role="status" className="font-(family-name:--font-mono) text-[14px] text-(--accent)">
         ✓ {message}
       </p>
     )
@@ -77,12 +77,12 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
           value={email}
           onChange={e => setEmail(e.target.value)}
           disabled={status === 'loading'}
-          className="w-full flex-1 rounded-(--radius-card) border border-(--color-border) bg-(--color-bg-card) px-4 py-3 text-[14px] outline-none placeholder:text-(--color-text-muted) focus:border-(--color-gold)"
+          className="w-full flex-1 rounded-(--radius-card) border border-(--border) bg-(--card) px-4 py-3 text-[14px] outline-none placeholder:text-(--muted) focus:border-(--accent)"
         />
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="rounded-(--radius-card) bg-(--color-gold) px-6 py-3 text-[14px] font-medium whitespace-nowrap text-(--color-bg) transition-opacity hover:opacity-85 disabled:opacity-50"
+          className="rounded-full bg-(--accent) px-6 py-3 text-[14px] font-medium whitespace-nowrap text-(--on-accent) transition-opacity hover:opacity-85 disabled:opacity-50"
         >
           {status === 'loading' ? 'Joining...' : 'Join early access'}
         </button>
@@ -96,21 +96,21 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
         </label>
       </div>
 
-      <label className="flex items-start gap-2 text-[12px] leading-relaxed text-(--color-text-muted)">
+      <label className="flex items-start gap-2 text-[12px] leading-relaxed text-(--muted)">
         <input
           type="checkbox"
           checked={consent}
           onChange={e => setConsent(e.target.checked)}
-          className="mt-0.5 accent-(--color-gold)"
+          className="mt-0.5 accent-(--accent)"
         />
         <span>
           Email me about Datiz early access and launch. Unsubscribe any time. See the{' '}
-          <Link href="/privacy" className="text-(--color-text) underline underline-offset-2">privacy policy</Link>.
+          <Link href="/privacy" className="text-(--text) underline underline-offset-2">privacy policy</Link>.
         </span>
       </label>
 
       {status === 'error' && (
-        <p role="alert" className="text-[13px] text-(--color-wrong)">
+        <p role="alert" className="text-[13px] text-(--muted)">
           ✗ {message}
         </p>
       )}

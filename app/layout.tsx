@@ -1,28 +1,38 @@
-import type { Metadata } from 'next'
-import { DM_Sans, DM_Serif_Display, DM_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Fraunces, DM_Sans, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 import { SITE_NAME, SITE_URL, TAGLINE, TAGLINE_2 } from '@/lib/site'
+import { THEME_INIT_SCRIPT } from '@/lib/theme'
+
+// Font roles: Fraunces for greetings and titles, DM Sans for UI, IBM Plex Mono
+// for code and tables. globals.css maps these to --font-display/-sans/-mono.
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-fraunces',
+  display: 'swap',
+})
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
-  variable: '--font-sans',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-dm-sans',
   display: 'swap',
 })
 
-const dmSerif = DM_Serif_Display({
+const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: '400',
-  variable: '--font-serif',
+  weight: ['400', '600'],
+  variable: '--font-plex-mono',
   display: 'swap',
 })
 
-const dmMono = DM_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-})
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFF5EE' },
+    { media: '(prefers-color-scheme: dark)', color: '#1C1B2E' },
+  ],
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -48,7 +58,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmSerif.variable} ${dmMono.variable}`}>
+    // data-theme is set by the script below before paint, so React must not
+    // complain that the server HTML had no attribute.
+    <html lang="en" className={`${fraunces.variable} ${dmSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   )

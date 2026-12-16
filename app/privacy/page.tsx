@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 const H = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="pt-4 font-(family-name:--font-serif) text-[22px] text-(--color-text)">{children}</h2>
+  <h2 className="pt-4 font-(family-name:--font-display) text-[22px] text-(--text)">{children}</h2>
 )
 
 export default function PrivacyPage() {
@@ -43,7 +43,8 @@ export default function PrivacyPage() {
       <p>We use a small number of service providers to run Datiz:</p>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>Supabase</strong> for the database and sign in.</li>
-        <li><strong>Vercel</strong> for hosting the website.</li>
+        <li><strong>Netlify</strong> for hosting the website.</li>
+        <li><strong>Cloudflare</strong> for our domain name and email forwarding.</li>
         <li><strong>Resend</strong> for sending emails.</li>
         <li><strong>Google</strong>, only if you choose to sign in with Google.</li>
         <li>

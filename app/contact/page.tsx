@@ -17,12 +17,12 @@ export default function ContactPage() {
       <p>
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="inline-block rounded-(--radius-card) bg-(--color-gold) px-6 py-3 text-[14px] font-medium text-(--color-bg) hover:opacity-85"
+          className="inline-block rounded-full bg-(--accent) px-6 py-3 text-[14px] font-medium text-(--on-accent) hover:opacity-85"
         >
           {CONTACT_EMAIL}
         </a>
       </p>
-      <p className="text-(--color-text-muted)">
+      <p className="text-(--muted)">
         For a privacy request, such as deleting your data, put &quot;Privacy&quot; in the subject line. We reply within 30 days, usually much sooner.
       </p>
     </LegalPage>

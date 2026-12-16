@@ -41,13 +41,13 @@ export default function SignupPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--color-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ width: '100%', maxWidth: 400 }}>
-        <Link href="/" style={{ fontFamily: 'var(--font-mono)', fontSize: 15, color: 'var(--color-gold)', textDecoration: 'none', display: 'block', marginBottom: 40, letterSpacing: '0.18em' }}>
+        <Link href="/" style={{ fontFamily: 'var(--font-mono)', fontSize: 15, color: 'var(--accent)', textDecoration: 'none', display: 'block', marginBottom: 40, letterSpacing: '0.18em' }}>
           Datiz
         </Link>
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 28, marginBottom: 8 }}>Start your streak</h1>
-        <p style={{ fontSize: 14, color: 'var(--color-text-muted)', marginBottom: 32 }}>Create an account. It&apos;s free, forever.</p>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, marginBottom: 8 }}>Start your streak</h1>
+        <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 32 }}>Create an account. It&apos;s free, forever.</p>
 
         {/* Google OAuth */}
         <button
@@ -55,13 +55,13 @@ export default function SignupPage() {
           disabled={googleLoading}
           style={{
             width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-            padding: '12px 20px', borderRadius: 12, border: '1px solid var(--color-border)',
-            background: 'var(--color-bg-card)', color: 'var(--color-text)', fontSize: 14,
+            padding: '12px 20px', borderRadius: 12, border: '1px solid var(--border)',
+            background: 'var(--card)', color: 'var(--text)', fontSize: 14,
             fontFamily: 'var(--font-sans)', cursor: 'pointer', transition: 'border-color 0.2s',
             marginBottom: 20, opacity: googleLoading ? 0.6 : 1,
           }}
-          onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--color-gold)')}
-          onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--color-border)')}
+          onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--accent)')}
+          onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--border)')}
         >
           <GoogleIcon />
           {googleLoading ? 'Redirecting…' : 'Continue with Google'}
@@ -69,33 +69,33 @@ export default function SignupPage() {
 
         {/* Divider */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-          <span style={{ flex: 1, height: 1, background: 'var(--color-border)' }} />
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>or</span>
-          <span style={{ flex: 1, height: 1, background: 'var(--color-border)' }} />
+          <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>or</span>
+          <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
         </div>
 
         <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-text-muted)', display: 'block', marginBottom: 8 }}>Username</label>
+            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)', display: 'block', marginBottom: 8 }}>Username</label>
             <Input value={username} onChange={e => setUsername(e.target.value)} placeholder="datasniper" required minLength={3} maxLength={20} />
           </div>
           <div>
-            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-text-muted)', display: 'block', marginBottom: 8 }}>Email</label>
+            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)', display: 'block', marginBottom: 8 }}>Email</label>
             <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
           </div>
           <div>
-            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-text-muted)', display: 'block', marginBottom: 8 }}>Password</label>
+            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)', display: 'block', marginBottom: 8 }}>Password</label>
             <Input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="min 8 characters" required minLength={8} />
           </div>
-          {error && <p style={{ fontSize: 13, color: 'var(--color-wrong)' }}>{error}</p>}
+          {error && <p style={{ fontSize: 13, color: 'var(--muted)' }}>{error}</p>}
           <Button type="submit" size="lg" disabled={loading} className="w-full mt-2">
             {loading ? 'Creating account…' : 'Create account →'}
           </Button>
         </form>
 
-        <p style={{ marginTop: 24, fontSize: 14, color: 'var(--color-text-muted)', textAlign: 'center' }}>
+        <p style={{ marginTop: 24, fontSize: 14, color: 'var(--muted)', textAlign: 'center' }}>
           Already have one?{' '}
-          <Link href="/login" style={{ color: 'var(--color-gold)', textDecoration: 'none' }}>Sign in</Link>
+          <Link href="/login" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Sign in</Link>
         </p>
       </div>
     </div>

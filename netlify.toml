@@ -1,0 +1,13 @@
+# Netlify builds this Next.js app with its Next.js runtime (plugin declared below).
+# Secrets are set in the Netlify UI, never in this file.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Declared explicitly so uploads from the CLI get the Next.js runtime too.
+# Git-linked builds would add it on their own.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
