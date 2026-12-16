@@ -1,0 +1,8 @@
+# Netlify builds this Next.js app with its Next.js runtime (added automatically).
+# Secrets are set in the Netlify UI, never in this file.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

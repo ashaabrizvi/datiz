@@ -43,7 +43,8 @@ export default function PrivacyPage() {
       <p>We use a small number of service providers to run Datiz:</p>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>Supabase</strong> for the database and sign in.</li>
-        <li><strong>Vercel</strong> for hosting the website.</li>
+        <li><strong>Netlify</strong> for hosting the website.</li>
+        <li><strong>Cloudflare</strong> for our domain name and email forwarding.</li>
         <li><strong>Resend</strong> for sending emails.</li>
         <li><strong>Google</strong>, only if you choose to sign in with Google.</li>
         <li>

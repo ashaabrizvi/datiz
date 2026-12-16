@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: date, decision, why.
 
+## 2026-12-16: Host on Netlify, DNS and email routing on Cloudflare
+
+Founder's call: two Vercel projects building the same repo were confusing. Netlify project `datiz` replaces Vercel; Cloudflare holds DNS and forwards hello@datizdaily.com. Cloudflare DNS records for Netlify are **DNS only** (grey cloud) so Netlify can issue certificates. Extra domains are Netlify aliases and the app redirects them to datizdaily.com (`next.config.ts`), which keeps redirects in code and works the same on any host. Analytics stay first party (Netlify's own analytics are paid). The Netlify variable uses the Supabase **publishable** key (`sb_publishable_...`), not the legacy anon JWT; same role, independently rotatable.
+
 ## 2026-12-16: ESLint 9, not 10
 
 `eslint-config-next` 16.2.9 bundles an `eslint-plugin-react` that crashes on ESLint 10 (`getFilename is not a function`). Pinned ESLint 9 until the Next config supports 10. Vitest is the test runner. `npm run check` runs lint, tests and build.
