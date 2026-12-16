@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next'
+import type { Metadata } from 'next'
 import { Fraunces, DM_Sans, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 import { SITE_NAME, SITE_URL, TAGLINE, TAGLINE_2 } from '@/lib/site'
@@ -27,13 +27,6 @@ const plexMono = IBM_Plex_Mono({
   display: 'swap',
 })
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFF5EE' },
-    { media: '(prefers-color-scheme: dark)', color: '#1C1B2E' },
-  ],
-}
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -61,10 +54,12 @@ export default function RootLayout({
     // data-theme is set by the script below before paint, so React must not
     // complain that the server HTML had no attribute.
     <html lang="en" className={`${fraunces.variable} ${dmSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
-      <head>
+      <body>
+        {/* First thing in <body>: it runs before any content paints. Not in <head>,
+            because Netlify injects a comment there that breaks React hydration. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
-      <body>{children}</body>
+        {children}
+      </body>
     </html>
   )
 }

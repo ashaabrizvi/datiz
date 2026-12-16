@@ -33,12 +33,6 @@ describe('theme tokens', () => {
       })
     }
   }
-
-  it('uses the --bg tokens as the browser theme color', () => {
-    const layout = readFileSync('app/layout.tsx', 'utf8')
-    expect(layout).toContain(`color: '${sunrise.bg}'`)
-    expect(layout).toContain(`color: '${duskManual.bg}'`)
-  })
 })
 
 describe('no hard-coded colors in components', () => {
@@ -57,8 +51,8 @@ describe('no hard-coded colors in components', () => {
     const offenders = files.flatMap(f =>
       readFileSync(f, 'utf8').split('\n')
         .map((line, i) => ({ f, i: i + 1, line }))
-        // Google's logo keeps its brand colors; layout.tsx theme colors are checked above.
-        .filter(({ f, line }) => !line.includes('fill="#') && !f.endsWith('layout.tsx'))
+        // Google's logo keeps its brand colors.
+        .filter(({ line }) => !line.includes('fill="#'))
         .filter(({ line }) => /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|rgba?\(/.test(line)),
     )
     expect(offenders.map(o => `${o.f}:${o.i}`)).toEqual([])

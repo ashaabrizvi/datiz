@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: date, decision, why.
 
+## 2026-12-16: No theme-color meta tags; theme script at the start of body
+
+Netlify adds an HTML comment to every page's `<head>`. Together with the light and dark `theme-color` meta tags, it made React log hydration error #418 on every page. React then rebuilds the page on the client, which costs load time.
+
+I reproduced it locally with the same injected comment. Removing the `theme-color` tags fixed it. They only tinted the phone browser bar, so dropping them costs little.
+
+The no-flash script also moved from `<head>` to the first line of `<body>`, so nothing of ours sits next to the injected comment. It still runs before any content paints; this was tested with a stored Dark choice on a light device.
+
 ## 2026-12-16: Theme system (Sunrise and Dusk)
 
 - **Tokens.** They live in `app/globals.css`, named as in the brief (`--bg`, `--card`, ...). Tailwind v4 has no `tailwind.config`, so `@theme inline` maps them to utilities.

@@ -6,7 +6,7 @@ Every session that touches UI follows this file.
 ## Where things live
 
 - Tokens: `app/globals.css`. This is the only place hex values are allowed.
-  The one exception is `themeColor` in `app/layout.tsx`, which browsers need as a literal; a test checks it matches `--bg`.
+- No `theme-color` meta tags: with Netlify's injected head comment they break React hydration (see `docs/DECISIONS.md`).
 - Tailwind names: the `@theme inline` block in `globals.css` maps each token to a utility, for example `bg-card`, `text-muted`, `border-border`, `bg-accent`, `text-on-accent`, `shadow-card`, `rounded-card`, `font-display`.
   Tailwind v4 has no `tailwind.config` file; the theme block is the config.
 - Theme logic: `lib/theme.ts`, `components/theme/`.
@@ -71,7 +71,7 @@ Loaded with `next/font` in `app/layout.tsx`.
 - Default is **Auto** (follows `prefers-color-scheme`).
 - Settings has Auto / Light / Dark. The choice is saved in `localStorage` (`datiz-theme`) and, when signed in, in `profiles.theme_pref`.
 - The sun/moon button flips between Light and Dark.
-- **No flash**: an inline script in `<head>` sets `<html data-theme>` from localStorage before paint. With no attribute, CSS follows the device, so Auto works even without JavaScript.
+- **No flash**: an inline script at the very start of `<body>` sets `<html data-theme>` from localStorage before paint. With no attribute, CSS follows the device, so Auto works even without JavaScript.
 - On signed-in pages, `ThemeSync` applies the profile value if this device differs, for example on a new device.
 
 ## Rules
