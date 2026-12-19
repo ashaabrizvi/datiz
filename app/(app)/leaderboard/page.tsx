@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { TopNav } from '@/components/nav/TopNav'
+import Link from 'next/link'
 import { Card } from '@/components/ui/Card'
+import { buttonClass } from '@/components/ui/Button'
 
 interface LeaderboardRow {
   id: string
@@ -21,55 +23,58 @@ export default async function LeaderboardPage() {
   const { data } = await supabase.rpc('leaderboard_week', { p_limit: 50 })
   const rows = (data ?? []) as LeaderboardRow[]
 
-  const medals = ['🥇', '🥈', '🥉']
-
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+    <div className="min-h-screen bg-bg">
       <TopNav isAuth />
-      <main style={{ maxWidth: 760, margin: '0 auto', padding: '48px 24px' }}>
-        <div style={{ marginBottom: 40 }}>
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--muted)', marginBottom: 8 }}>This week</p>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 32 }}>Leaderboard</h1>
+      <main className="mx-auto w-full max-w-[760px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 md:pb-16">
+        <div className="mb-6">
+          <p className="mb-1 text-[14px] text-muted">This week</p>
+          <h1 className="font-display text-[30px] font-semibold text-text sm:text-[34px]">Leaderboard</h1>
         </div>
 
-        <Card>
+        <Card className="p-0 sm:p-0">
           {!rows?.length ? (
-            <p style={{ textAlign: 'center', color: 'var(--muted)', padding: '40px 0', fontFamily: 'var(--font-mono)', fontSize: 13 }}>
-              No activity yet this week. Be the first!
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-              {/* Header */}
-              <div style={{ display: 'grid', gridTemplateColumns: '48px 1fr 80px 80px 72px', gap: 12, padding: '0 0 12px', borderBottom: '1px solid var(--border)', marginBottom: 4 }}>
-                {['#', 'Player', 'XP', 'Correct', 'Streak'].map(h => (
-                  <span key={h} style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)' }}>{h}</span>
-                ))}
-              </div>
-
-              {rows.map((row, i: number) => {
-                const isMe = row.id === user.id
-                return (
-                  <div key={row.id} style={{
-                    display: 'grid', gridTemplateColumns: '48px 1fr 80px 80px 72px', gap: 12,
-                    padding: '14px 0', borderBottom: '1px solid var(--border)',
-                    background: isMe ? 'var(--chip-bg)' : 'transparent',
-                    borderRadius: isMe ? 6 : 0,
-                  }}>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: i < 3 ? 'var(--text)' : 'var(--muted)' }}>
-                      {medals[i] ?? `${i + 1}`}
-                    </span>
-                    <div>
-                      <span style={{ fontSize: 14, fontWeight: isMe ? 500 : 400 }}>{row.display_name ?? row.username}</span>
-                      {isMe && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--accent)', marginLeft: 8 }}>you</span>}
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted)', marginTop: 2 }}>Lv.{row.level}</div>
-                    </div>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--accent)' }}>{row.weekly_xp}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--success-text)' }}>{row.correct_count}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14 }}>🔥 {row.current_streak}</span>
-                  </div>
-                )
-              })}
+            <div className="px-6 py-10 text-center">
+              <h2 className="font-display text-[20px] font-semibold text-text">No scores yet this week</h2>
+              <p className="mx-auto mt-2 mb-6 max-w-[36ch] text-[15px] text-muted">
+                Answer today&apos;s challenge and your name goes on the board.
+              </p>
+              <Link href="/challenge" className={buttonClass({ size: 'lg' })}>Start today&apos;s challenge</Link>
             </div>
+          ) : (
+            <table className="w-full border-collapse text-left">
+              <caption className="sr-only">Weekly XP leaderboard</caption>
+              <thead>
+                <tr className="border-b border-border text-[13px] text-muted">
+                  <th scope="col" className="w-12 px-4 py-3 font-medium sm:px-6">#</th>
+                  <th scope="col" className="px-2 py-3 font-medium">Player</th>
+                  <th scope="col" className="px-2 py-3 text-right font-medium">XP</th>
+                  <th scope="col" className="hidden px-2 py-3 text-right font-medium sm:table-cell">Correct</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium sm:px-6">Streak</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, i) => {
+                  const isMe = row.id === user.id
+                  return (
+                    <tr key={row.id} className="border-b border-border text-[15px] last:border-b-0" aria-current={isMe ? 'true' : undefined}>
+                      <td className="px-4 py-3 font-mono text-muted sm:px-6">{i + 1}</td>
+                      <td className="px-2 py-3">
+                        <span className={isMe ? 'font-semibold text-text' : 'text-text'}>{row.display_name ?? row.username}</span>
+                        {isMe && <span className="ml-2 rounded-control border border-control px-1.5 text-[12px] font-semibold text-chip">You</span>}
+                        <div className="text-[13px] text-muted">Level {row.level}</div>
+                      </td>
+                      <td className="px-2 py-3 text-right font-mono text-text">{row.weekly_xp}</td>
+                      <td className="hidden px-2 py-3 text-right font-mono text-text sm:table-cell">{row.correct_count}</td>
+                      <td className="px-4 py-3 text-right font-mono sm:px-6">
+                        <span className="text-streak">{row.current_streak}</span>
+                        <span className="sr-only"> days</span>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           )}
         </Card>
       </main>

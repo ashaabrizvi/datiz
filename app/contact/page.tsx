@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { LegalPage } from '@/components/marketing/SiteChrome'
 import { CONTACT_EMAIL } from '@/lib/site'
+import { buttonClass } from '@/components/ui/Button'
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -17,12 +18,12 @@ export default function ContactPage() {
       <p>
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="inline-block rounded-full bg-(--accent) px-6 py-3 text-[14px] font-medium text-(--on-accent) hover:opacity-85"
+          className={buttonClass({ size: 'lg' })}
         >
           {CONTACT_EMAIL}
         </a>
       </p>
-      <p className="text-(--muted)">
+      <p className="text-muted">
         For a privacy request, such as deleting your data, put &quot;Privacy&quot; in the subject line. We reply within 30 days, usually much sooner.
       </p>
     </LegalPage>

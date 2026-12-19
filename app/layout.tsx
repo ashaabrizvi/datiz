@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     type: 'website',
   },
-  twitter: { card: 'summary', title: SITE_NAME, description: `${TAGLINE} ${TAGLINE_2}` },
+  twitter: { card: 'summary_large_image', title: SITE_NAME, description: `${TAGLINE} ${TAGLINE_2}` },
 }
 
 export default function RootLayout({
@@ -55,8 +55,9 @@ export default function RootLayout({
     // complain that the server HTML had no attribute.
     <html lang="en" className={`${fraunces.variable} ${dmSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <body>
-        {/* First thing in <body>: it runs before any content paints. Not in <head>,
-            because Netlify injects a comment there that breaks React hydration. */}
+        {/* First thing in <body>: it runs before any content paints. It also adds the
+            theme-color meta from the stylesheet. Not in <head>: injected head content
+            has broken React hydration before (docs/DECISIONS.md). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {children}
       </body>

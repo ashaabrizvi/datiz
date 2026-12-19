@@ -17,3 +17,16 @@ describe('first challenge', () => {
     expect(FIRST_CHALLENGE.fixedQuery).not.toMatch(/\bOR\b/)
   })
 })
+
+describe('first challenge feedback', () => {
+  it('explains every wrong option', () => {
+    for (const o of FIRST_CHALLENGE.options) {
+      if (checkFirstChallenge(o.id)) continue
+      expect('why' in o && o.why, `option ${o.id} needs a why`).toBeTruthy()
+    }
+  })
+
+  it('labels the sample as multiple choice', () => {
+    expect(FIRST_CHALLENGE.format).toBe('Multiple choice')
+  })
+})
