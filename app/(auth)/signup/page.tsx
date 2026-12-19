@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Input } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonClass } from '@/components/ui/Button'
+import { AlertIcon } from '@/components/ui/Icons'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -41,70 +42,68 @@ export default function SignupPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ width: '100%', maxWidth: 400 }}>
-        <Link href="/" style={{ fontFamily: 'var(--font-mono)', fontSize: 15, color: 'var(--accent)', textDecoration: 'none', display: 'block', marginBottom: 40, letterSpacing: '0.18em' }}>
+    <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
+      <main className="w-full max-w-[400px]">
+        <Link href="/" className="mb-8 inline-flex min-h-12 items-center font-display text-[22px] font-bold text-text">
           Datiz
         </Link>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, marginBottom: 8 }}>Start your streak</h1>
-        <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 32 }}>Create an account. It&apos;s free, forever.</p>
+        <h1 className="mb-2 font-display text-[28px] font-semibold text-text">Start your streak</h1>
+        <p className="mb-8 text-[15px] text-muted">Create an account. It&apos;s free, forever.</p>
 
         {/* Google OAuth */}
         <button
+          type="button"
           onClick={signInWithGoogle}
           disabled={googleLoading}
-          style={{
-            width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-            padding: '12px 20px', borderRadius: 12, border: '1px solid var(--border)',
-            background: 'var(--card)', color: 'var(--text)', fontSize: 14,
-            fontFamily: 'var(--font-sans)', cursor: 'pointer', transition: 'border-color 0.2s',
-            marginBottom: 20, opacity: googleLoading ? 0.6 : 1,
-          }}
-          onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--accent)')}
-          onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--border)')}
+          className={buttonClass({ variant: 'outline', size: 'lg', className: 'mb-5 w-full' })}
         >
           <GoogleIcon />
           {googleLoading ? 'Redirecting…' : 'Continue with Google'}
         </button>
 
         {/* Divider */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-          <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>or</span>
-          <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+        <div className="mb-5 flex items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-[13px] text-muted">or</span>
+          <span className="h-px flex-1 bg-border" />
         </div>
 
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <form onSubmit={submit} className="flex flex-col gap-4">
           <div>
-            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)', display: 'block', marginBottom: 8 }}>Username</label>
-            <Input value={username} onChange={e => setUsername(e.target.value)} placeholder="datasniper" required minLength={3} maxLength={20} />
+            <label htmlFor="username" className="mb-1.5 block text-[14px] font-semibold text-text">Username</label>
+            <Input id="username" name="username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="datasniper" required minLength={3} maxLength={20} />
           </div>
           <div>
-            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)', display: 'block', marginBottom: 8 }}>Email</label>
-            <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
+            <label htmlFor="email" className="mb-1.5 block text-[14px] font-semibold text-text">Email</label>
+            <Input id="email" name="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
           </div>
           <div>
-            <label style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)', display: 'block', marginBottom: 8 }}>Password</label>
-            <Input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="min 8 characters" required minLength={8} />
+            <label htmlFor="password" className="mb-1.5 block text-[14px] font-semibold text-text">Password</label>
+            <Input id="password" name="password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="min 8 characters" required minLength={8} />
           </div>
-          {error && <p style={{ fontSize: 13, color: 'var(--muted)' }}>{error}</p>}
+          {error && (
+            <p role="alert" className="flex items-start gap-2 text-[14px] text-error">
+              <AlertIcon className="mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </p>
+          )}
           <Button type="submit" size="lg" disabled={loading} className="w-full mt-2">
-            {loading ? 'Creating account…' : 'Create account →'}
+            {loading ? 'Creating account…' : 'Create account'}
           </Button>
         </form>
 
-        <p style={{ marginTop: 24, fontSize: 14, color: 'var(--muted)', textAlign: 'center' }}>
+        <p className="mt-6 text-center text-[15px] text-muted">
           Already have one?{' '}
-          <Link href="/login" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Sign in</Link>
+          <Link href="/login" className="font-semibold text-accent underline underline-offset-2">Sign in</Link>
         </p>
-      </div>
+      </main>
     </div>
   )
 }
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
       <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
       <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
       <path d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/>

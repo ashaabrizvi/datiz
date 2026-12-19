@@ -1,5 +1,7 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
+import { buttonClass } from '@/components/ui/Button'
 import { Greeting } from './Greeting'
 import { StreakRow } from './StreakRow'
 import { QuizFlow, type Challenge, type SubmitResult } from './QuizFlow'
@@ -40,9 +42,14 @@ export function ChallengeScreen({ name, streak: initialStreak, activeTimestamps,
       {challenge ? (
         <QuizFlow challenge={challenge} onResult={onResult} submit={submit} explain={explain} />
       ) : (
-        <section className="rounded-card border border-border bg-card p-8 text-center shadow-card">
-          <p className="font-display text-[22px] font-semibold text-text">No challenge today yet</p>
-          <p className="mt-2 text-[15px] text-muted">New ones are on the way. Check back soon.</p>
+        <section className="rounded-card border border-border bg-card p-8 text-center">
+          <h2 className="font-display text-[22px] font-semibold text-text">No challenge today yet</h2>
+          <p className="mx-auto mt-2 max-w-[40ch] text-[15px] text-muted">
+            Today&apos;s challenge is still being written. Your streak is safe. Come back later today.
+          </p>
+          <Link href="/dashboard" className={buttonClass({ variant: 'outline', className: 'mt-5' })}>
+            See your progress
+          </Link>
         </section>
       )}
     </main>

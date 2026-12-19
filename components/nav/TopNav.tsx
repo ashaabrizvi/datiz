@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
+import { buttonClass } from '@/components/ui/Button'
+import { CrossIcon } from '@/components/ui/Icons'
 
 const APP_LINKS = [
   { href: '/challenge', label: 'Today' },
@@ -18,9 +20,9 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between px-4 sm:px-6">
-          <Link href={isAuth ? '/challenge' : '/'} className="font-display text-[22px] font-bold text-accent">
+      <header className="sticky top-0 z-50 border-b border-border bg-bg">
+        <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4 sm:px-6">
+          <Link href={isAuth ? '/challenge' : '/'} className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-text">
             Datiz
           </Link>
 
@@ -34,7 +36,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
             ) : (
               <nav aria-label="Main" className="hidden items-center gap-2 md:flex">
                 <NavLink href="/login">Sign in</NavLink>
-                <Link href="/signup" className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-[14px] font-semibold text-on-accent hover:opacity-90">
+                <Link href="/signup" className={buttonClass({ size: 'sm' })}>
                   Start for free
                 </Link>
               </nav>
@@ -45,7 +47,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
             {/* Signed-in phones use the bottom nav. Visitors get a menu. */}
             {!isAuth && (
               <button
-                className="flex h-10 w-10 items-center justify-center rounded-full text-text md:hidden"
+                className="flex h-12 w-12 items-center justify-center rounded-control text-text md:hidden"
                 onClick={() => setOpen(true)}
                 aria-label="Open menu"
               >
@@ -62,9 +64,9 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
         <div className="fixed inset-0 z-[100] flex">
           <div className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
           <nav aria-label="Menu" className="relative ml-auto flex h-full w-[300px] flex-col border-l border-border bg-card">
-            <div className="flex h-14 items-center justify-between border-b border-border px-6">
-              <span className="font-display text-[20px] font-bold text-accent">Datiz</span>
-              <button onClick={() => setOpen(false)} aria-label="Close menu" className="text-[18px] text-muted hover:text-text">✕</button>
+            <div className="flex h-16 items-center justify-between border-b border-border px-6">
+              <span className="font-display text-[20px] font-bold text-text">Datiz</span>
+              <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-12 w-12 items-center justify-center rounded-control text-muted hover:text-text"><CrossIcon size={20} /></button>
             </div>
             <div className="flex flex-1 flex-col gap-1 p-6">
               <DrawerLink href="/login" onClick={() => setOpen(false)}>Sign in</DrawerLink>
@@ -85,7 +87,7 @@ function NavLink({ href, active, children }: { href: string; active?: boolean; c
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`rounded-full px-3 py-2 text-[14px] ${active ? 'bg-chip-bg font-semibold text-chip-text' : 'font-medium text-muted hover:bg-panel-header hover:text-text'}`}
+      className={`inline-flex min-h-12 items-center border-b-2 px-3 text-[15px] ${active ? 'border-accent font-semibold text-text' : 'border-transparent font-medium text-muted hover:text-text'}`}
     >
       {children}
     </Link>
@@ -94,7 +96,7 @@ function NavLink({ href, active, children }: { href: string; active?: boolean; c
 
 function DrawerLink({ href, onClick, children }: { href: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <Link href={href} onClick={onClick} className="rounded-2xl px-4 py-3 text-[15px] text-text hover:bg-panel-header">
+    <Link href={href} onClick={onClick} className="flex min-h-12 items-center rounded-control px-4 text-[16px] text-text hover:underline">
       {children}
     </Link>
   )

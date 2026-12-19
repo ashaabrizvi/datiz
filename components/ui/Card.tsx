@@ -1,16 +1,9 @@
 import { HTMLAttributes } from 'react'
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  elevated?: boolean
-}
-
-// 20px radius, 1px border, soft shadow in Sunrise only (the token is none in Dusk).
-export function Card({ elevated, className = '', children, ...props }: CardProps) {
+// 14px radius, 1px soft border, solid card fill. No shadow, no tint.
+export function Card({ className = '', children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={`rounded-card border border-border p-6 shadow-card ${elevated ? 'bg-panel-header' : 'bg-card'} ${className}`}
-      {...props}
-    >
+    <div className={`rounded-card border border-border bg-card p-5 sm:p-6 ${className}`} {...props}>
       {children}
     </div>
   )

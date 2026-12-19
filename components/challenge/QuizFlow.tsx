@@ -1,6 +1,9 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonClass } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
+import { AlertIcon, ArrowIcon, StatusLine } from '@/components/ui/Icons'
+import { OptionButton, type OptionState } from './OptionButton'
 import { TRACKS } from '@/lib/constants'
 
 export interface Challenge {
@@ -84,10 +87,16 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
   const [aiText, setAiText] = useState('')
   const [aiState, setAiState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const startTime = useRef(0)
+  const resultRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     startTime.current = now()
   }, [])
+
+  // Move focus to the result so keyboard and screen reader users land on the feedback.
+  useEffect(() => {
+    if (result) resultRef.current?.focus()
+  }, [result])
 
   const track = TRACKS[challenge.track as keyof typeof TRACKS]
   const hintTags = (challenge.tags ?? []).filter(t => !GENERIC_TAGS.has(t)).map(t => t.replace(/-/g, ' '))
@@ -95,19 +104,21 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
     ? `Look closely at ${hintTags.join(' and ')}. Read the code line by line before you pick.`
     : 'Read the code line by line and ask what each part really does.'
 
-  async function check() {
-    if (selected === null || checking) return
+  // One tap answers. If saving fails, the pick stays on screen and can be sent again.
+  async function answer(i: number) {
+    if (checking || result) return
+    setSelected(i)
     setChecking(true)
     setError('')
     try {
       const timeTaken = now() - startTime.current
       const data = submit
-        ? await submit(selected, timeTaken)
-        : await submitToServer(challenge.id, selected, timeTaken)
+        ? await submit(i, timeTaken)
+        : await submitToServer(challenge.id, i, timeTaken)
       setResult(data)
       onResult?.(data)
     } catch {
-      setError('We could not save your answer. Please try again.')
+      setError('Your answer is still selected, but we could not save it. Check your connection and try again.')
     } finally {
       setChecking(false)
     }
@@ -130,34 +141,31 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
   const answered = result !== null
   const correctIx = result?.correct_option ?? null
   const correctOpt = correctIx !== null ? challenge.options[correctIx] : null
+  const pickedOpt = selected !== null ? challenge.options[selected] : null
 
   return (
     <div className="flex flex-col gap-4">
       {/* Challenge card */}
-      <section className="rounded-card border border-border bg-card p-5 shadow-card sm:p-6" aria-labelledby="challenge-title">
+      <section className="rounded-card border border-border bg-card p-5 sm:p-6" aria-labelledby="challenge-title">
         <div className="mb-3 flex flex-wrap gap-2">
-          <span className="rounded-full bg-chip-bg px-3 py-1 text-[12px] font-semibold text-chip-text">
-            {track?.label ?? challenge.track}
-          </span>
-          <span className="rounded-full bg-chip-bg px-3 py-1 text-[12px] font-semibold text-chip-text capitalize">
-            {challenge.difficulty}
-          </span>
+          <Badge>{track?.label ?? challenge.track}</Badge>
+          <Badge className="capitalize">{challenge.difficulty}</Badge>
         </div>
         <h2 id="challenge-title" className="font-display text-[24px] leading-snug font-semibold text-text">
           {challenge.title}
         </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-text">{challenge.question}</p>
+        <p className="mt-2 text-[16px] leading-relaxed text-text">{challenge.question}</p>
 
-        {/* Query editor panel. Read only in Phase 0: the learner reviews this code. */}
+        {/* Read only code the learner reviews. */}
         {challenge.code_snippet && (
-          <div className="mt-4 overflow-hidden rounded-2xl border border-border">
-            <div className="flex items-center justify-between bg-panel-header px-4 py-2">
+          <div className="mt-4 overflow-hidden rounded-control border border-border">
+            <div className="flex items-center justify-between border-b border-border px-4 py-2">
               <span className="font-mono text-[12px] font-semibold text-text">
                 {FILE_NAMES[challenge.track] ?? 'code'}
               </span>
               <span className="text-[12px] text-muted">Read only</span>
             </div>
-            <pre className="overflow-x-auto bg-bg py-3 font-mono text-[13px] leading-[1.7] text-text">
+            <pre className="overflow-x-auto bg-bg py-3 font-mono text-[13px] leading-[1.7] text-text" tabIndex={0} aria-label="Code to review">
               <code className="grid grid-cols-[auto_1fr]">
                 {challenge.code_snippet.split('\n').map((line, i) => (
                   <span key={i} className="contents">
@@ -170,87 +178,67 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
           </div>
         )}
 
-        {/* Options */}
-        <fieldset className="mt-5" disabled={answered}>
-          <legend className="mb-2 text-[14px] font-semibold text-text">Your answer</legend>
-          <div className="flex flex-col gap-2">
-            {challenge.options.map((opt, i) => {
-              const isPicked = selected === i
-              const isAnswer = answered && correctIx === i
-              const tone = isAnswer
-                ? 'border-success-text bg-success-bg'
-                : isPicked
-                  ? 'border-accent bg-chip-bg'
-                  : 'border-border bg-card hover:border-accent'
-              return (
-                <label
-                  key={i}
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-[15px] text-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${tone} ${answered ? 'cursor-default' : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="answer"
-                    className="sr-only"
-                    checked={isPicked}
-                    onChange={() => setSelected(i)}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${isPicked ? 'border-accent' : 'border-muted'}`}
-                  >
-                    {isPicked && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
-                  </span>
-                  <span className="flex-1">
-                    <span className="mr-1.5 font-mono text-[13px] font-semibold text-muted">{opt.label}.</span>
-                    {opt.text}
-                    {isAnswer && <span className="ml-2 font-semibold text-success-text">✓ Correct answer</span>}
-                    {answered && isPicked && !isAnswer && <span className="ml-2 font-semibold text-muted">Your pick</span>}
-                  </span>
-                </label>
-              )
-            })}
-          </div>
-        </fieldset>
-
-        {showHint && !answered && (
-          <p className="anim-fade-in mt-4 rounded-2xl bg-panel-header px-4 py-3 text-[14px] leading-relaxed text-text">
-            <span aria-hidden="true">💡 </span><span className="font-semibold">Nudge:</span> {hint}
+        {/* Options. A tap answers straight away. */}
+        <div className="mt-5" role="group" aria-labelledby="answer-label">
+          <p id="answer-label" className="mb-2 text-[14px] font-semibold text-text">
+            {answered ? 'Your answer' : 'Tap the answer you think is right'}
           </p>
+          <div className="flex flex-col gap-2">
+            {challenge.options.map((opt, i) => (
+              <OptionButton
+                key={i}
+                label={opt.label}
+                text={opt.text}
+                state={optionState(i, { selected, answered, correctIx, checking })}
+                disabled={answered || checking}
+                onClick={() => answer(i)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <p className="sr-only" aria-live="polite">{checking ? 'Checking your answer' : ''}</p>
+
+        {error && (
+          <div role="alert" className="mt-4 flex flex-col gap-3 rounded-control border border-error p-4 sm:flex-row sm:items-center">
+            <p className="flex flex-1 items-start gap-2 text-[15px] text-text">
+              <AlertIcon className="mt-0.5 shrink-0 text-error" />
+              {error}
+            </p>
+            {selected !== null && (
+              <Button variant="outline" onClick={() => answer(selected)} disabled={checking}>
+                Try again
+              </Button>
+            )}
+          </div>
         )}
 
         {!answered && (
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <Button variant="secondary" size="lg" onClick={() => setShowHint(true)} disabled={showHint} className="sm:flex-1">
+          showHint ? (
+            <p className="anim-fade-in mt-4 rounded-control border border-border px-4 py-3 text-[15px] leading-relaxed text-text">
+              <span className="font-semibold">Nudge:</span> {hint}
+            </p>
+          ) : (
+            <Button variant="ghost" onClick={() => setShowHint(true)} className="mt-3 -ml-2">
               Need a nudge?
             </Button>
-            <Button size="lg" onClick={check} disabled={selected === null || checking} className="sm:flex-1">
-              {checking ? 'Checking…' : 'Check answer'}
-            </Button>
-          </div>
-        )}
-
-        {error && (
-          <p role="alert" className="mt-3 text-[14px] text-text">
-            <span aria-hidden="true">⚠ </span>{error}
-          </p>
+          )
         )}
       </section>
 
-      {/* Result card */}
+      {/* Result */}
       {result && (
         <section
-          role="status"
-          className={`anim-fade-in rounded-card border p-5 sm:p-6 ${result.is_correct ? 'border-transparent bg-success-bg' : 'border-border bg-card shadow-card'}`}
+          ref={resultRef}
+          tabIndex={-1}
+          aria-labelledby="result-title"
+          className="anim-fade-in rounded-card border border-border bg-card p-5 outline-none sm:p-6"
         >
-          {result.is_correct ? (
-            <p className="font-display text-[20px] font-semibold text-success-text">
-              <span aria-hidden="true">✓ </span>Nice work. Clean answer.
-            </p>
-          ) : (
-            <p className="font-display text-[20px] font-semibold text-text">
-              <span aria-hidden="true">↺ </span>Not this one. Good catch to learn from.
-            </p>
-          )}
+          <h3 id="result-title" className="font-display text-[22px] font-semibold">
+            <StatusLine ok={result.is_correct}>
+              {result.is_correct ? 'Correct' : 'Not quite'}
+            </StatusLine>
+          </h3>
 
           <p className="mt-1 text-[14px] text-muted">
             {result.already_attempted
@@ -260,33 +248,49 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
                 : 'Your streak is safe for today.'}
           </p>
 
+          {!result.is_correct && pickedOpt && (
+            <p className="mt-4 text-[15px] leading-relaxed text-text">
+              You picked <span className="font-semibold">{pickedOpt.label}. {pickedOpt.text}</span>
+            </p>
+          )}
           {!result.is_correct && correctOpt && (
-            <p className="mt-3 text-[15px] text-text">
-              The answer is <span className="font-semibold">{correctOpt.label}. {correctOpt.text}</span>
+            <p className="mt-2 text-[15px] leading-relaxed text-text">
+              The fix: <span className="font-semibold">{correctOpt.label}. {correctOpt.text}</span>
             </p>
           )}
 
           {result.explanation && (
-            <p className="mt-3 text-[15px] leading-relaxed text-text">{result.explanation}</p>
+            <p className="mt-3 text-[15px] leading-relaxed text-text">
+              {!result.is_correct && <span className="font-semibold">Why: </span>}
+              {result.explanation}
+            </p>
           )}
 
           {aiState !== 'idle' && (
-            <div className="anim-fade-in mt-4 rounded-2xl bg-panel-header px-4 py-3">
-              <p className="mb-1 text-[13px] font-semibold text-text">A second explanation</p>
-              {aiState === 'loading' && !aiText && <p className="text-[14px] text-muted">Thinking…</p>}
-              {aiState === 'error' && <p className="text-[14px] text-text">That did not load. Try again in a moment.</p>}
-              {aiText && <p className="text-[14px] leading-relaxed whitespace-pre-wrap text-text">{aiText}</p>}
+            <div className="anim-fade-in mt-4 rounded-control border border-border px-4 py-3" aria-live="polite">
+              <p className="mb-1 text-[13px] font-semibold text-text">Another way to see it</p>
+              {aiState === 'loading' && !aiText && <p className="text-[14px] text-muted">Writing an explanation…</p>}
+              {aiState === 'error' && (
+                <p className="flex items-start gap-2 text-[14px] text-text">
+                  <AlertIcon className="mt-0.5 shrink-0 text-error" />
+                  That did not load. Your result is saved. Try again in a moment.
+                </p>
+              )}
+              {aiText && <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-text">{aiText}</p>}
             </div>
           )}
 
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            {!result.is_correct && aiState === 'idle' && (
-              <Button variant="secondary" size="lg" onClick={nudge} className="sm:flex-1">
-                Need a nudge?
-              </Button>
-            )}
-            <a href="/challenge" className="inline-flex h-[50px] items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-on-accent hover:opacity-90 sm:flex-1">
+          {!result.is_correct && (aiState === 'idle' || aiState === 'error') && (
+            <Button variant="outline" onClick={nudge} className="mt-4 w-full sm:w-auto">
+              Explain it another way
+            </Button>
+          )}
+
+          {/* Main action. Pinned above the phone nav, inline on wider screens. */}
+          <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-5 md:static">
+            <a href="/challenge" className={buttonClass({ size: 'lg', className: 'w-full' })}>
               Next challenge
+              <ArrowIcon />
             </a>
           </div>
         </section>
@@ -294,3 +298,17 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
     </div>
   )
 }
+
+function optionState(
+  i: number,
+  { selected, answered, correctIx, checking }: { selected: number | null; answered: boolean; correctIx: number | null; checking: boolean },
+): OptionState {
+  if (answered) {
+    if (i === correctIx) return 'correct'
+    if (i === selected) return 'wrong'
+    return 'dim'
+  }
+  if (i === selected) return checking ? 'checking' : 'selected'
+  return 'idle'
+}
+

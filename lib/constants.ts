@@ -1,8 +1,9 @@
+// Tracks carry no color of their own: one accent across the app. See docs/DESIGN.md.
 export const TRACKS = {
-  sql: { label: 'SQL', tag: 'SQL_', color: 'var(--track-sql)' },
-  python: { label: 'Python', tag: 'PY_', color: 'var(--track-python)' },
-  excel: { label: 'Excel', tag: 'XL_', color: 'var(--track-excel)' },
-  biz: { label: 'Business Case', tag: 'BIZ_', color: 'var(--track-biz)' },
+  sql: { label: 'SQL', tag: 'SQL_' },
+  python: { label: 'Python', tag: 'PY_' },
+  excel: { label: 'Excel', tag: 'XL_' },
+  biz: { label: 'Business Case', tag: 'BIZ_' },
 } as const
 
 export type Track = keyof typeof TRACKS

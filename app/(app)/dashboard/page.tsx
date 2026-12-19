@@ -1,18 +1,7 @@
+import { xpToNextLevel } from '@/lib/constants'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import { StreakCalendar } from '@/components/dashboard/StreakCalendar'
-import { TopNav } from '@/components/nav/TopNav'
-import { Card } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
-import { xpToNextLevel } from '@/lib/constants'
-
-const TRACK_LABELS: Record<string, string> = {
-  sql: 'SQL', python: 'Python', excel: 'Excel', biz: 'Biz Case',
-}
-const TRACK_COLORS: Record<string, string> = {
-  sql: 'var(--track-sql)', python: 'var(--track-python)', excel: 'var(--track-excel)', biz: 'var(--track-biz)',
-}
+import { DashboardView } from '@/components/dashboard/DashboardView'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -37,155 +26,24 @@ export default async function DashboardPage() {
   const completedToday = recentAttempts?.some(a => a.attempted_at?.startsWith(todayStr))
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
-      <TopNav isAuth />
-      <main style={{ maxWidth: 920, margin: '0 auto', padding: '48px 24px' }}>
-
-        {/* Header */}
-        <div style={{ marginBottom: 36 }}>
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--accent)', marginBottom: 8 }}>
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-          </p>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px, 4vw, 34px)', marginBottom: 6 }}>
-            Welcome back, {profile?.display_name ?? profile?.username ?? 'friend'}
-          </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>
-            {streak?.current_streak
-              ? `🔥 ${streak.current_streak}-day streak. Keep it alive today.`
-              : completedToday
-              ? '✓ Challenge done for today. See you tomorrow!'
-              : "Complete today's challenge to start your streak."}
-          </p>
-        </div>
-
-        {/* Quick Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }} className="max-md:grid-cols-2">
-          {[
-            { label: 'Total XP', value: (profile?.xp_total ?? 0).toLocaleString(), accent: true },
-            { label: 'Level', value: `${xpInfo.level}`, accent: false },
-            { label: 'Accuracy', value: `${accuracy}%`, accent: false },
-            { label: 'Best Streak', value: `${streak?.longest_streak ?? 0}d`, accent: false },
-          ].map(({ label, value, accent }) => (
-            <div key={label} style={{
-              background: 'var(--card)', border: '1px solid var(--border)',
-              borderRadius: 12, padding: '20px 16px', textAlign: 'center',
-            }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, color: accent ? 'var(--accent)' : 'var(--text)', marginBottom: 4 }}>{value}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)' }}>{label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Today's Challenge CTA */}
-        <div style={{
-          background: completedToday ? 'var(--card)' : 'var(--chip-bg)',
-          border: `1px solid ${completedToday ? 'var(--border)' : 'var(--accent)'}`,
-          borderRadius: 12, padding: '24px 28px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16,
-          marginBottom: 20,
-        }}>
-          <div>
-            <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--accent)', marginBottom: 8 }}>
-              {completedToday ? '✓ Completed' : '⚡ Daily Challenge'}
-            </p>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 20, marginBottom: 4 }}>
-              {completedToday ? "You're done for today!" : "Ready for today's challenge?"}
-            </h3>
-            <p style={{ fontSize: 13, color: 'var(--muted)' }}>
-              {completedToday ? 'Come back tomorrow to keep your streak alive.' : '5 minutes. One sharp question. Daily progress.'}
-            </p>
-          </div>
-          <Link href="/challenge">
-            <Button size="lg" variant={completedToday ? 'outline' : 'primary'}>
-              {completedToday ? 'Review Challenge' : 'Start Challenge →'}
-            </Button>
-          </Link>
-        </div>
-
-        {/* Streak Calendar + Level Progress */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }} className="max-md:grid-cols-1">
-          <StreakCalendar
-            currentStreak={streak?.current_streak ?? 0}
-            longestStreak={streak?.longest_streak ?? 0}
-            lastActiveDate={streak?.last_active_date ?? null}
-          />
-
-          <Card>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17, marginBottom: 20 }}>Level Progress</h3>
-            <div style={{ marginBottom: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--accent)', letterSpacing: '0.06em' }}>Level {xpInfo.level}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>{xpInfo.current}/{xpInfo.needed} XP</span>
-              </div>
-              <div style={{ background: 'var(--bg)', borderRadius: 4, height: 7, overflow: 'hidden' }}>
-                <div style={{ background: 'var(--accent)', height: '100%', width: `${Math.min(100, (xpInfo.current / xpInfo.needed) * 100)}%`, transition: 'width 0.5s ease', borderRadius: 4 }} />
-              </div>
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', marginTop: 8 }}>
-                {xpInfo.needed - xpInfo.current} XP to Level {xpInfo.level + 1}
-              </p>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '12px 14px' }}>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--accent)' }}>{profile?.xp_total ?? 0}</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Total XP</div>
-              </div>
-              <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '12px 14px' }}>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: accuracy >= 70 ? 'var(--success-text)' : 'var(--text)' }}>{accuracy}%</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Accuracy</div>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Recent Activity */}
-        {recentAttempts && recentAttempts.length > 0 ? (
-          <Card>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17, marginBottom: 20 }}>Recent Activity</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-              {recentAttempts.map((attempt, i: number) => (
-                <div key={attempt.id} style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  padding: '12px 0',
-                  borderBottom: i < recentAttempts.length - 1 ? '1px solid var(--border)' : 'none',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span style={{
-                      display: 'inline-block', width: 6, height: 6, borderRadius: '50%', flexShrink: 0,
-                      background: attempt.is_correct ? 'var(--success-text)' : 'var(--muted)',
-                    }} />
-                    <div>
-                      <p style={{ fontSize: 14, marginBottom: 2 }}>{attempt.challenges?.title ?? 'Challenge'}</p>
-                      <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: TRACK_COLORS[attempt.challenges?.track] ?? 'var(--muted)' }}>
-                        {TRACK_LABELS[attempt.challenges?.track] ?? attempt.challenges?.track} · {attempt.challenges?.difficulty}
-                      </p>
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    {attempt.xp_earned > 0 && (
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--accent)' }}>+{attempt.xp_earned} XP</span>
-                    )}
-                    <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted)', marginTop: 2 }}>
-                      {new Date(attempt.attempted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-        ) : (
-          <Card style={{ textAlign: 'center', padding: '48px 24px' }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🎯</div>
-            <p style={{ fontFamily: 'var(--font-display)', fontSize: 18, marginBottom: 8 }}>No challenges yet</p>
-            <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 24, maxWidth: 300, margin: '0 auto 24px' }}>
-              Complete your first challenge to start building your streak and XP.
-            </p>
-            <Link href="/challenge">
-              <Button size="lg">Start Today&apos;s Challenge →</Button>
-            </Link>
-          </Card>
-        )}
-      </main>
-    </div>
+    <DashboardView
+      name={profile?.display_name ?? profile?.username ?? 'friend'}
+      xpTotal={profile?.xp_total ?? 0}
+      xpInfo={xpInfo}
+      accuracy={accuracy}
+      currentStreak={streak?.current_streak ?? 0}
+      longestStreak={streak?.longest_streak ?? 0}
+      lastActiveDate={streak?.last_active_date ?? null}
+      completedToday={Boolean(completedToday)}
+      attempts={(recentAttempts ?? []).map(a => ({
+        id: a.id,
+        title: a.challenges?.title ?? 'Challenge',
+        track: a.challenges?.track ?? '',
+        difficulty: a.challenges?.difficulty ?? '',
+        isCorrect: Boolean(a.is_correct),
+        xpEarned: a.xp_earned ?? 0,
+        attemptedAt: a.attempted_at,
+      }))}
+    />
   )
 }
