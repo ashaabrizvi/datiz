@@ -164,3 +164,7 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   (`008_puzzle_seed_1_to_10`, `_11_to_20`, `_21_to_30`); every row's checksum matches the repo.
   Checked after: anon sees 0 puzzles (all drafts), and anon and authenticated both get
   "permission denied" on `options` and `fixed_query`.
+- Puzzle review tooling: a skill (`.claude/skills/datiz-puzzle-review`, also uploadable to
+  claude.ai as a zip), a read only Claude Code subagent (`.claude/agents/puzzle-reviewer.md`) and
+  a generated packet `docs/PUZZLE_REVIEW.md` (`npm run puzzles:review`, kept in sync by a test).
+  The reviewer only advises; the owner approves puzzles.
