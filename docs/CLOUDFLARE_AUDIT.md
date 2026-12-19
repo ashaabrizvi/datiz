@@ -52,6 +52,10 @@ Server only, read at **runtime** (must be Worker secrets):
 - `RESEND_API_KEY` (optional, no email is sent without it)
 - `EMAIL_FROM` (optional, plain variable is fine)
 
+Server only, optional plain variable (type Text in the dashboard):
+
+- `AI_MODEL`: the Claude model for AI explanations. Unset means `claude-haiku-5-5`. Deploys use `--keep-vars` so a dashboard value survives each push.
+
 Set automatically: `NODE_ENV`.
 
 ## What breaks on Workers and the fix

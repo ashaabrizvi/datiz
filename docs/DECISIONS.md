@@ -98,3 +98,7 @@ The incremental cache uses static assets instead of R2, so the free plan covers 
 ## 2026-12-19: Workers Builds setup for datiz
 
 The `datiz` Worker deploys through Workers Builds from GitHub (`ashaabrizvi/datiz`). Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`. It reuses the account's existing build token (named "witstreak build token"). For the first deploy the trigger watches the branch `claude/sharp-hypatia-lxzx4m`. After the merge it must watch `main`. Build variables hold only public values: the Supabase URL, the publishable key, `NEXT_PUBLIC_SITE_URL` and `NODE_VERSION`. Server secrets are added by the owner as Worker secrets.
+
+## 2026-12-19: AI model is one setting, default Claude Haiku 5.5
+
+The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previous Haiku generation. The current Haiku on the Anthropic models page is Claude Haiku 5.5 (`claude-haiku-5-5`), and it is cheaper ($0.10 / $0.50 per million tokens against $1 / $5). The model now comes from `AI_MODEL`, with `claude-haiku-5-5` as the default. To go back, set `AI_MODEL=claude-haiku-4-5-20251001` in the Worker settings. Haiku 5.5 thinks before answering by default and that counts toward the output cap, so `max_tokens` went from 400 to 2000. The prompt still asks for at most 3 short paragraphs, and only answer text reaches the learner. The key stays only in the `ANTHROPIC_API_KEY` Worker secret. Deploys run with `--keep-vars` so a dashboard value for `AI_MODEL` is not wiped by the next push.
