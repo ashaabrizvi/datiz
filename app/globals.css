@@ -2,17 +2,21 @@
 
 /*
   Datiz design tokens. Spec and rules: docs/DESIGN.md.
-  Every color, shadow and font in the app comes from here. Components use the
-  Tailwind names below (bg-card, text-muted, ...) or var(--token). No hex
-  values anywhere else.
+  Every color, radius and font in the app comes from here. Components use the
+  Tailwind names below (bg-card, text-muted, border-control, ...) or
+  var(--token). No hex values anywhere else.
 
   Themes:
   - Sunrise (light) is the base.
-  - Dusk (dark) applies when the device prefers dark and the user has not
-    picked Light, or when the user picked Dark. The two Dusk blocks below must
+  - Ink (dark) applies when the device prefers dark and the user has not
+    picked Light, or when the user picked Dark. The two Ink blocks below must
     stay identical; tests/theme.test.ts checks that.
   - The user choice is written to <html data-theme> by the inline script in
     app/layout.tsx before first paint. No attribute means Auto.
+
+  Borders: --control is for things you press or type in (options, inputs,
+  outline buttons) and passes 3:1. --border is decorative (card edges,
+  dividers) and does not need to.
 */
 
 :root {
@@ -21,30 +25,22 @@
   /* Sunrise */
   --bg: #FFF5EE;
   --card: #FFFFFF;
-  --border: #F3DFD0;
-  --text: #3A2A24;
-  --muted: #7A6258;
-  --accent: #D4442B;
+  --text: #2B1D17;
+  --muted: #6B5448;
+  --accent: #C93C22;
   --on-accent: #FFFFFF;
-  --chip-bg: #FFE3D6;
-  --chip-text: #9C2E18;
-  --streak: #E8A33D;
-  --on-streak: #3A2A24;
-  --streak-pill-bg: #FFF0D6;
-  --streak-pill-text: #7A4A00;
-  --success-bg: #E6F3E8;
-  --success-text: #1E6B3A;
-  --panel-header: #FBEADD;
-  --dot-empty: #F6E5D8;
-  --track-sql: #2F5D8A;
-  --track-python: #5B4A9E;
-  --track-excel: #3D6B22;
-  --track-biz: #8A5A1F;
-  --scrim: rgb(58 42 36 / 0.4);
-  --card-shadow: 0 1px 2px rgb(58 42 36 / 0.04), 0 8px 24px rgb(58 42 36 / 0.06);
+  --control: #8F7466;
+  --border: #E8D5C6;
+  --success: #1E6B3D;
+  --error: #B3261E;
+  --streak: #8A5200;
+  --focus: #2F4FBF;
+  --chip: #9C2E18;
+  --scrim: rgb(43 29 23 / 0.45);
 
   /* Shape and type (same in both themes) */
-  --radius-card: 20px;
+  --radius-control: 10px;
+  --radius-card: 14px;
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
@@ -54,83 +50,61 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    /* Dusk */
-    --bg: #1C1B2E;
-    --card: #272540;
-    --border: #38365A;
-    --text: #F1ECE6;
-    --muted: #B3ADC4;
-    --accent: #FFB48A;
-    --on-accent: #2A1A10;
-    --chip-bg: #34325A;
-    --chip-text: #C9D3FF;
-    --streak: #FFC857;
-    --on-streak: #2A1A10;
-    --streak-pill-bg: #4A3A1A;
-    --streak-pill-text: #FFD98A;
-    --success-bg: #1F3B31;
-    --success-text: #8FE0B5;
-    --panel-header: #201F38;
-    --dot-empty: #38365A;
-    --track-sql: #A8C4E0;
-    --track-python: #B8A9E0;
-    --track-excel: #A0C878;
-    --track-biz: #E0C4A0;
-    --scrim: rgb(10 9 20 / 0.6);
-    --card-shadow: none;
+    /* Ink */
+    --bg: #0E1117;
+    --card: #161B22;
+    --text: #E6EDF3;
+    --muted: #9BA7B4;
+    --accent: #6EA8FE;
+    --on-accent: #0A1628;
+    --control: #6B7787;
+    --border: #30363D;
+    --success: #7EE2A8;
+    --error: #FFA198;
+    --streak: #F2C46D;
+    --focus: #9EC5FF;
+    --chip: #E6EDF3;
+    --scrim: rgb(1 4 9 / 0.7);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Dusk */
-  --bg: #1C1B2E;
-  --card: #272540;
-  --border: #38365A;
-  --text: #F1ECE6;
-  --muted: #B3ADC4;
-  --accent: #FFB48A;
-  --on-accent: #2A1A10;
-  --chip-bg: #34325A;
-  --chip-text: #C9D3FF;
-  --streak: #FFC857;
-  --on-streak: #2A1A10;
-  --streak-pill-bg: #4A3A1A;
-  --streak-pill-text: #FFD98A;
-  --success-bg: #1F3B31;
-  --success-text: #8FE0B5;
-  --panel-header: #201F38;
-  --dot-empty: #38365A;
-  --track-sql: #A8C4E0;
-  --track-python: #B8A9E0;
-  --track-excel: #A0C878;
-  --track-biz: #E0C4A0;
-  --scrim: rgb(10 9 20 / 0.6);
-  --card-shadow: none;
+  /* Ink */
+  --bg: #0E1117;
+  --card: #161B22;
+  --text: #E6EDF3;
+  --muted: #9BA7B4;
+  --accent: #6EA8FE;
+  --on-accent: #0A1628;
+  --control: #6B7787;
+  --border: #30363D;
+  --success: #7EE2A8;
+  --error: #FFA198;
+  --streak: #F2C46D;
+  --focus: #9EC5FF;
+  --chip: #E6EDF3;
+  --scrim: rgb(1 4 9 / 0.7);
 }
 
-/* Tailwind names for the tokens: bg-card, text-muted, border-border, ... */
+/* Tailwind names for the tokens: bg-card, text-muted, border-control, ... */
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
-  --color-border: var(--border);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-chip-bg: var(--chip-bg);
-  --color-chip-text: var(--chip-text);
+  --color-control: var(--control);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-error: var(--error);
   --color-streak: var(--streak);
-  --color-on-streak: var(--on-streak);
-  --color-streak-pill-bg: var(--streak-pill-bg);
-  --color-streak-pill-text: var(--streak-pill-text);
-  --color-success-bg: var(--success-bg);
-  --color-success-text: var(--success-text);
-  --color-panel-header: var(--panel-header);
-  --color-dot-empty: var(--dot-empty);
+  --color-focus: var(--focus);
+  --color-chip: var(--chip);
   --color-scrim: var(--scrim);
-  --shadow-card: var(--card-shadow);
+  --radius-control: var(--radius-control);
   --radius-card: var(--radius-card);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
@@ -143,10 +117,13 @@
 }
 @keyframes datiz-pulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.18); }
+  50% { transform: scale(1.15); }
 }
+/* Motion stays under 0.5s and is only used for a check, the streak pulse or a result. */
 .anim-fade-in { animation: datiz-fade-in 240ms ease-out both; }
-.anim-pulse { animation: datiz-pulse 600ms ease-in-out 1; }
+.anim-pulse { animation: datiz-pulse 400ms ease-in-out 1; }
+/* Loading placeholders. Static on purpose: motion is kept for results. */
+.skeleton { background: var(--border); border-radius: var(--radius-control); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -165,6 +142,10 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -174,7 +155,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
