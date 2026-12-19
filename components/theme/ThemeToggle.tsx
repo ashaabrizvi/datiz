@@ -13,7 +13,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       onClick={() => setPref(next)}
       aria-label={label}
       title={label}
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-text hover:border-accent ${className}`}
+      className={`inline-flex h-12 w-12 items-center justify-center rounded-control border border-control bg-card text-text hover:border-text ${className}`}
     >
       {resolved === 'dark' ? <SunIcon /> : resolved === 'light' ? <MoonIcon /> : <span className="h-[18px] w-[18px]" />}
     </button>

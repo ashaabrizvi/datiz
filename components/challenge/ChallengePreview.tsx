@@ -26,7 +26,7 @@ function earlierThisWeek(): string[] {
   return [1, 2, 3].filter(n => n <= back).map(n => new Date(d.getTime() - n * 86400000).toISOString())
 }
 
-export function ChallengePreview() {
+export function ChallengePreview({ empty = false, fail = false }: { empty?: boolean; fail?: boolean }) {
   return (
     <div className="min-h-screen bg-bg">
       <TopNav isAuth />
@@ -35,14 +35,17 @@ export function ChallengePreview() {
         streak={11}
         activeTimestamps={earlierThisWeek()}
         doneToday={false}
-        challenge={challenge}
-        submit={async selected => ({
-          is_correct: checkFirstChallenge(ids[selected]),
-          xp_earned: checkFirstChallenge(ids[selected]) ? 15 : 5,
-          correct_option: answerIx,
-          explanation: FIRST_CHALLENGE.explanation,
-          current_streak: 12,
-        })}
+        challenge={empty ? null : challenge}
+        submit={async selected => {
+          if (fail) throw new Error('preview failure')
+          return {
+            is_correct: checkFirstChallenge(ids[selected]),
+            xp_earned: checkFirstChallenge(ids[selected]) ? 15 : 5,
+            correct_option: answerIx,
+            explanation: FIRST_CHALLENGE.explanation,
+            current_streak: 12,
+          }
+        }}
         explain={async (_selected, onChunk) => {
           onChunk('Read the WHERE clause the way SQL does: AND binds first, so the date filter only sticks to shipped orders.')
         }}

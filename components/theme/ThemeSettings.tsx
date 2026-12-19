@@ -1,11 +1,12 @@
 'use client'
 import { THEME_PREFS, type ThemePref } from '@/lib/theme'
 import { useTheme } from './useTheme'
+import { CheckIcon } from '@/components/ui/Icons'
 
 const LABELS: Record<ThemePref, { title: string; note: string }> = {
   auto: { title: 'Auto', note: 'Follows your device' },
   light: { title: 'Light', note: 'Sunrise' },
-  dark: { title: 'Dark', note: 'Dusk' },
+  dark: { title: 'Dark', note: 'Ink' },
 }
 
 /** Auto / Light / Dark picker for the Settings page. */
@@ -21,7 +22,7 @@ export function ThemeSettings() {
           return (
             <label
               key={p}
-              className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border px-3 py-3 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${checked ? 'border-accent bg-chip-bg' : 'border-border bg-card hover:border-accent'}`}
+              className={`flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1 rounded-control bg-card px-3 py-3 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${checked ? 'border-2 border-accent' : 'border border-control hover:border-text'}`}
             >
               <input
                 type="radio"
@@ -31,8 +32,8 @@ export function ThemeSettings() {
                 onChange={() => setPref(p)}
                 className="sr-only"
               />
-              <span className={`text-[14px] font-semibold ${checked ? 'text-chip-text' : 'text-text'}`}>
-                {checked && <span aria-hidden="true">✓ </span>}
+              <span className="inline-flex items-center gap-1 text-[14px] font-semibold text-text">
+                {checked && <CheckIcon />}
                 {LABELS[p].title}
               </span>
               <span className="text-[12px] text-muted">{LABELS[p].note}</span>

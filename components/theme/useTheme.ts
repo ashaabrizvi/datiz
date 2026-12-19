@@ -1,6 +1,6 @@
 'use client'
-import { useCallback, useSyncExternalStore } from 'react'
-import { applyThemePref, readThemePref, resolvedTheme, THEME_EVENT, type ThemePref } from '@/lib/theme'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { applyThemePref, readThemePref, resolvedTheme, syncThemeColor, THEME_EVENT, type ThemePref } from '@/lib/theme'
 import { createClient } from '@/lib/supabase/client'
 
 function subscribe(onChange: () => void) {
@@ -22,6 +22,11 @@ function subscribe(onChange: () => void) {
 export function useTheme() {
   const pref = useSyncExternalStore<ThemePref | null>(subscribe, readThemePref, () => null)
   const resolved = useSyncExternalStore<'light' | 'dark' | null>(subscribe, resolvedTheme, () => null)
+
+  // Auto can flip when the device switches to dark at night; keep the browser bar in step.
+  useEffect(() => {
+    if (resolved) syncThemeColor()
+  }, [resolved])
 
   const setPref = useCallback((next: ThemePref) => {
     applyThemePref(next)
