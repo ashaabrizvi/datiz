@@ -1,3 +1,5 @@
+> **Out of date.** Datiz no longer runs on Netlify or Vercel; it runs on Cloudflare Workers (see `docs/CLOUDFLARE_AUDIT.md`). The Netlify and Vercel steps below no longer apply. The domain steps will be rewritten for Workers in `docs/DOMAIN_SWITCH.md`. Kept for history.
+
 # Hosting and domain: Netlify + Cloudflare
 
 - **Hosting:** Netlify project `datiz` (https://app.netlify.com/projects/datiz), built from the `main` branch of this repo.

@@ -1,16 +1,18 @@
 import type { NextConfig } from 'next'
 
-// Canonical host is datizdaily.com. The other domains are added to the
-// Netlify project as aliases, and these redirects send them to the canonical
-// host with a permanent redirect (see docs/DOMAIN.md).
-const OTHER_HOSTS = ['dailydatiz.com', 'www.dailydatiz.com', 'www.datizdaily.com']
+// The canonical address is NEXT_PUBLIC_SITE_URL (one variable, set at build).
+// When the custom domains are attached to the Worker, requests that reach it
+// on one of these other hosts get a permanent redirect to the canonical host.
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://datizdaily.com').replace(/\/$/, '')
+const OTHER_HOSTS = ['dailydatiz.com', 'www.dailydatiz.com', 'www.datizdaily.com', 'datizdaily.com']
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return OTHER_HOSTS.map(host => ({
+    const canonicalHost = new URL(SITE_URL).host
+    return OTHER_HOSTS.filter(host => host !== canonicalHost).map(host => ({
       source: '/:path*',
       has: [{ type: 'host' as const, value: host }],
-      destination: 'https://datizdaily.com/:path*',
+      destination: `${SITE_URL}/:path*`,
       permanent: true,
     }))
   },

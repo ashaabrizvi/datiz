@@ -1,6 +1,6 @@
 import 'server-only'
 import { Resend } from 'resend'
-import { EARLY_OFFER_SEATS } from '@/lib/site'
+import { EARLY_OFFER_SEATS, SITE_URL } from '@/lib/site'
 
 export async function sendWaitlistConfirmation(email: string, position: number | null): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
@@ -23,7 +23,7 @@ export async function sendWaitlistConfirmation(email: string, position: number |
     'We will email you when it opens. No spam, and you can unsubscribe any time by replying "unsubscribe".',
     '',
     'Datiz',
-    'https://datizdaily.com',
+    SITE_URL,
   ].join('\n')
 
   try {

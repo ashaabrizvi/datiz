@@ -112,3 +112,23 @@ RLS was enabled on `challenges` with no read policy, so every read returned zero
 ## 2026-12-16: CLAUDE.md keeps the AGENTS.md import
 
 CLAUDE.md already contained `@AGENTS.md` (the Next.js 16 warning). The hard rules were added below it, so both load in every session.
+
+## 2026-12-19: Host on Cloudflare Workers with OpenNext
+
+Cloudflare Workers is the only host. The app is built with the OpenNext adapter (`@opennextjs/cloudflare`) and deployed by Workers Builds, the same flow WitStreak uses. vinext was not chosen: it is beta and rebuilds Next.js on Vite, which risks behavior changes in a move that should change only the host. Supabase stays as the database and auth. Audit: `docs/CLOUDFLARE_AUDIT.md`.
+
+## 2026-12-19: Next.js 16.2.9 to 16.5.3
+
+Every adapter release that supports `proxy.ts` requires Next.js 16.3.3 or later, and the latest one requires 16.5.2 or later. We moved to 16.5.3, the latest 16.x. Build, lint, tests and the browser checks pass with no visual change.
+
+## 2026-12-19: No R2 bucket
+
+The incremental cache uses static assets instead of R2, so the free plan covers hosting and no billing setup is needed. Datiz does not use ISR, so nothing is lost.
+
+## 2026-12-19: Workers Builds setup for datiz
+
+The `datiz` Worker deploys through Workers Builds from GitHub (`ashaabrizvi/datiz`). Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`. It reuses the account's existing build token (named "witstreak build token"). For the first deploy the trigger watches the branch `claude/sharp-hypatia-lxzx4m`. After the merge it must watch `main`. Build variables hold only public values: the Supabase URL, the publishable key, `NEXT_PUBLIC_SITE_URL` and `NODE_VERSION`. Server secrets are added by the owner as Worker secrets.
+
+## 2026-12-19: AI model is one setting, default Claude Haiku 5.5
+
+The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previous Haiku generation. The current Haiku on the Anthropic models page is Claude Haiku 5.5 (`claude-haiku-5-5`), and it is cheaper ($0.10 / $0.50 per million tokens against $1 / $5). The model now comes from `AI_MODEL`, with `claude-haiku-5-5` as the default. To go back, set `AI_MODEL=claude-haiku-4-5-20251001` in the Worker settings. Haiku 5.5 thinks before answering by default and that counts toward the output cap, so `max_tokens` went from 400 to 2000. The prompt still asks for at most 3 short paragraphs, and only answer text reaches the learner. The key stays only in the `ANTHROPIC_API_KEY` Worker secret. Deploys run with `--keep-vars` so a dashboard value for `AI_MODEL` is not wiped by the next push.
