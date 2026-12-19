@@ -31,9 +31,9 @@ WHERE active = 1 AND stock <= 5 AND category = 'indoor' OR category = 'succulent
     },
     {
       id: 'c',
-      text: "active = 1 should be active = 'true', since the flag is a yes or no value.",
+      text: 'The category checks should come first, since WHERE is read from top to bottom.',
       sql: `SELECT product_id, name FROM products
-WHERE active = 'true' AND stock < 5 AND category = 'indoor' OR category = 'succulent';`,
+WHERE category = 'indoor' OR category = 'succulent' AND active = 1 AND stock < 5;`,
     },
     {
       id: 'd',

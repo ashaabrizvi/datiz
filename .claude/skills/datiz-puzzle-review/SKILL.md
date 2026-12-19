@@ -50,6 +50,28 @@ script cannot see: wording, fairness and teaching value.
    things a Postgres user would find wrong or confusing.
 8. **Difficulty label fits.** easy: one clause, visible to a careful reader. medium: needs thought
    about data shape. hard: interplay of joins, windows or NULLs.
+9. **No hidden data.** Learners never see the sample rows. Options and explanations must not
+   mention specific rows, ties, counts or customer numbers from them.
+10. **Not a repeat.** Compare against the other puzzles in the set. Flag a puzzle that tests the
+    same bug in the same way as another one, and check its difficulty label matches.
+
+## Review the whole set in one pass
+
+Review every puzzle you are given in one pass, so repeats across puzzles are caught. Do not split
+the set between reviewers.
+
+## Check every fix before you suggest it
+
+A suggested fix is new wording, and it can break a check that passed before. Before writing any
+Fix line, run checks 1 to 9 on the puzzle as it would read after the change. In particular:
+
+- Adding a fact to the prompt must not make a wrong option contradict the prompt (then it tempts
+  no one) or make it arguably correct.
+- Rewording a wrong option must not turn it into a true statement about the query.
+- The new text must not make the right option the longest, and must read only one way.
+- Never bring back wording an earlier review removed.
+
+Whoever applies the fixes runs the same check on the final text, so a second review is not needed.
 
 ## House rules (any breach is at least an Edit)
 

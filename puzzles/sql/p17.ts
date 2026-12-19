@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Coffee sold by origin',
   prompt:
-    'A coffee roaster wants total kilograms sold per origin country. The AI wrote this query.',
+    'A coffee roaster wants total kilograms sold per origin country. Countries with no sales can be left out. The AI wrote this query.',
   tables: [
     { name: 'products', columns: ['product_id', 'product_name', 'origin'] },
     { name: 'sales', columns: ['sale_id', 'product_id', 'kg'] },
@@ -43,7 +43,7 @@ ORDER BY p.origin;`,
     },
     {
       id: 'd',
-      text: 'It groups by product too, so a country with two blends gets two rows.',
+      text: 'It groups by product too, so a country with two products gets two rows.',
       correct: true,
     },
   ],

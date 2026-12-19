@@ -171,7 +171,7 @@ GROUP BY trainer;$p$,
   'window_frame_default',
   'draft',
   $p$Latest order per cafe$p$,
-  $p$The bakery chain wants every wholesale order listed next to that cafe's most recent order size, to spot cafes that are cutting back. The AI wrote this query.$p$,
+  $p$The bakery chain wants every wholesale order listed next to that cafe's most recent order size, to spot cafes that are cutting back. Each cafe places at most one order a day. The AI wrote this query.$p$,
   $p$[{"name":"wholesale_orders","columns":["order_id","cafe_id","order_date","loaves"]}]$p$::jsonb,
   $p$SELECT order_id,
        cafe_id,
@@ -181,8 +181,8 @@ GROUP BY trainer;$p$,
          ORDER BY order_date
        ) AS latest_loaves
 FROM   wholesale_orders;$p$,
-  $p$[{"label":"A","text":"ORDER BY order_date should be DESC, so the latest order lands last in the window.","is_correct":false},{"label":"B","text":"LAST_VALUE should be MAX, since the latest order has the highest date.","is_correct":false},{"label":"C","text":"With ORDER BY, the default frame stops at the current date, so it never sees later orders.","is_correct":true},{"label":"D","text":"ORDER BY needs order_id as a tie breaker, or LAST_VALUE picks a random row.","is_correct":false}]$p$::jsonb,
-  $p$When a window has ORDER BY and no frame, the frame runs from the start of the partition to the current row and any rows with the same order_date. LAST_VALUE then returns the current order (or its last same-day peer), so each order is compared with itself instead of the cafe's latest order. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING lets it see the whole partition and return the true latest order.$p$,
+  $p$[{"label":"A","text":"ORDER BY order_date should be DESC, so the latest order lands last in the window.","is_correct":false},{"label":"B","text":"LAST_VALUE should be MAX, since the latest order has the highest date.","is_correct":false},{"label":"C","text":"With ORDER BY, the frame stops at the current row's date and misses later orders.","is_correct":true},{"label":"D","text":"ORDER BY needs order_id as a tie breaker, or LAST_VALUE picks a random row.","is_correct":false}]$p$::jsonb,
+  $p$When a window has ORDER BY and no frame, the frame runs from the start of the partition to the current row and any rows with the same order_date. LAST_VALUE then returns the current order, so each order is compared with itself instead of the cafe's latest order. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING lets it see the whole partition and return the true latest order.$p$,
   $p$SELECT order_id,
        cafe_id,
        loaves,
@@ -281,7 +281,7 @@ WHERE  created_at_utc >= '2026-12-01 05:00:00'
   $p$SELECT SUM(amount) AS total
 FROM   print_jobs
 WHERE  status <> 'refunded';$p$,
-  $p$[{"label":"A","text":"Jobs in progress have a NULL status, and the <> check drops NULL rows.","is_correct":true},{"label":"B","text":"The check should use != instead of <>, which some databases reject.","is_correct":false},{"label":"C","text":"SUM(amount) should be SUM(COALESCE(amount, 0)) so blanks count as zero.","is_correct":false},{"label":"D","text":"The check should be NOT LIKE 'refund%' to catch other spellings.","is_correct":false}]$p$::jsonb,
+  $p$[{"label":"A","text":"Jobs in progress have a NULL status, and the <> check drops NULL rows.","is_correct":true},{"label":"B","text":"The check should use != instead, since some databases reject <>.","is_correct":false},{"label":"C","text":"SUM(amount) should be SUM(COALESCE(amount, 0)) so blanks count as zero.","is_correct":false},{"label":"D","text":"The check should be NOT LIKE 'refund%' to catch other spellings.","is_correct":false}]$p$::jsonb,
   $p$Jobs that are still in progress have no status yet, so status is NULL. NULL <> 'refunded' is unknown, not true, and WHERE keeps only rows where the condition is true. Adding OR status IS NULL brings those jobs back.$p$,
   $p$SELECT SUM(amount) AS total
 FROM   print_jobs
@@ -397,7 +397,7 @@ WHERE  active = 1
   AND  stock < 5
   AND  category = 'indoor'
    OR  category = 'succulent';$p$,
-  $p$[{"label":"A","text":"AND binds before OR, so any succulent passes, whatever its stock or status.","is_correct":true},{"label":"B","text":"stock < 5 misses items with exactly 5 left, which also need reordering.","is_correct":false},{"label":"C","text":"active = 1 should be active = 'true', since the flag is a yes or no value.","is_correct":false},{"label":"D","text":"The category checks need UPPER() on both sides to match reliably.","is_correct":false}]$p$::jsonb,
+  $p$[{"label":"A","text":"AND binds before OR, so any succulent passes, whatever its stock or status.","is_correct":true},{"label":"B","text":"stock < 5 misses items with exactly 5 left, which also need reordering.","is_correct":false},{"label":"C","text":"The category checks should come first, since WHERE is read from top to bottom.","is_correct":false},{"label":"D","text":"The category checks need UPPER() on both sides to match reliably.","is_correct":false}]$p$::jsonb,
   $p$SQL groups A AND B AND C OR D as (A AND B AND C) OR D. The active and stock checks only apply to indoor plants, so a well stocked or inactive succulent still lands on the list. Put the category check in parentheses, or use IN, so all conditions apply to both categories.$p$,
   $p$SELECT product_id,
        name
@@ -437,14 +437,14 @@ GROUP BY tutor_id;$p$,
   'wrong_group_by_column',
   'draft',
   $p$Coffee sold by origin$p$,
-  $p$A coffee roaster wants total kilograms sold per origin country. The AI wrote this query.$p$,
+  $p$A coffee roaster wants total kilograms sold per origin country. Countries with no sales can be left out. The AI wrote this query.$p$,
   $p$[{"name":"products","columns":["product_id","product_name","origin"]},{"name":"sales","columns":["sale_id","product_id","kg"]}]$p$::jsonb,
   $p$SELECT p.origin,
        SUM(s.kg) AS total_kg
 FROM   sales s
 JOIN   products p ON p.product_id = s.product_id
 GROUP BY p.product_id, p.origin;$p$,
-  $p$[{"label":"A","text":"SUM(s.kg) should be COUNT(s.kg) to measure how much each origin sold.","is_correct":false},{"label":"B","text":"Products with no sales are dropped, so their country goes missing.","is_correct":false},{"label":"C","text":"It needs ORDER BY origin, or rows for one country end up apart.","is_correct":false},{"label":"D","text":"It groups by product too, so a country with two blends gets two rows.","is_correct":true}]$p$::jsonb,
+  $p$[{"label":"A","text":"SUM(s.kg) should be COUNT(s.kg) to measure how much each origin sold.","is_correct":false},{"label":"B","text":"Products with no sales are dropped, so their country goes missing.","is_correct":false},{"label":"C","text":"It needs ORDER BY origin, or rows for one country end up apart.","is_correct":false},{"label":"D","text":"It groups by product too, so a country with two products gets two rows.","is_correct":true}]$p$::jsonb,
   $p$GROUP BY decides what one output row means. Grouping by product_id makes one row per product, so a country with two products shows up twice with partial totals. Group by origin alone to get one total per country.$p$,
   $p$SELECT p.origin,
        SUM(s.kg) AS total_kg
@@ -582,7 +582,7 @@ GROUP BY g.groomer_id, g.groomer_name;$p$,
        SUM(price + shipping_fee) AS total_billed
 FROM   orders
 GROUP BY customer_id;$p$,
-  $p$[{"label":"A","text":"Pickup orders should be filtered out with WHERE shipping_fee IS NOT NULL.","is_correct":false},{"label":"B","text":"It needs SUM(price) + SUM(shipping_fee), as SUM should not take an expression.","is_correct":false},{"label":"C","text":"price + shipping_fee is NULL when the fee is NULL, so SUM skips the whole order, price and all.","is_correct":true},{"label":"D","text":"Nothing. SUM skips NULLs, so a missing fee simply counts as zero.","is_correct":false}]$p$::jsonb,
+  $p$[{"label":"A","text":"Pickup orders should be filtered out with WHERE shipping_fee IS NOT NULL.","is_correct":false},{"label":"B","text":"It needs SUM(price) + SUM(shipping_fee), as SUM should not take an expression.","is_correct":false},{"label":"C","text":"price + shipping_fee is NULL for pickup orders, so SUM drops their price too.","is_correct":true},{"label":"D","text":"Nothing. SUM skips NULLs, so a missing fee simply counts as zero.","is_correct":false}]$p$::jsonb,
   $p$Any arithmetic with NULL gives NULL, so price + shipping_fee is NULL for every pickup order. SUM then ignores those rows entirely, dropping the item price too. A customer with only pickup orders gets NULL instead of a total. Wrapping the fee in COALESCE(shipping_fee, 0) keeps the price in the sum.$p$,
   $p$SELECT customer_id,
        SUM(price + COALESCE(shipping_fee, 0)) AS total_billed
@@ -594,7 +594,7 @@ GROUP BY customer_id;$p$,
   'sql',
   23,
   '2027-01-23',
-  'hard',
+  'medium',
   'timezone_cutoff',
   'draft',
   $p$Revenue per store on 1 December$p$,

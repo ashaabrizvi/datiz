@@ -21,7 +21,7 @@ WHERE  status <> 'refunded';`,
     },
     {
       id: 'b',
-      text: 'The check should use != instead of <>, which some databases reject.',
+      text: 'The check should use != instead, since some databases reject <>.',
       sql: `SELECT SUM(amount) AS total FROM print_jobs WHERE status != 'refunded';`,
     },
     {

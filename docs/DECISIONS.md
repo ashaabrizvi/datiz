@@ -178,3 +178,11 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - The owner approved puzzles 2, 5, 6, 13, 19, 20, 21 and 24 on 2026-12-19 (migration 010).
   The other 22 stay drafts until they are approved. On a date whose puzzle is still a draft,
   /today shows "The first puzzle is on its way".
+- Second review pass (2026-12-19): 16 of the 22 edited puzzles passed. Five of the six issues it
+  found came from first-pass edits that were only checked with the SQL verifier, and one (puzzle
+  23 repeating puzzle 10) was missed because the set was split across reviewers. The six were fixed
+  and checked by hand against the review checklist, puzzle 23 moved from hard to medium (mix now
+  11 easy, 15 medium, 4 hard), and the owner approved all 22 the same day (migration 011). All 30
+  puzzles are now approved, one per day from 1 to 30 Jan 2027.
+- Review process from now on: one reviewer sees the whole set, and every fix is checked against
+  the full checklist before it is applied. No repeat review rounds. The skill says this.

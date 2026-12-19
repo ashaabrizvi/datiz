@@ -3,7 +3,7 @@ import type { PuzzleSource } from '@/lib/puzzles/types'
 const puzzle: PuzzleSource = {
   number: 23,
   publishDate: '2027-01-23',
-  difficulty: 'hard',
+  difficulty: 'medium',
   bugType: 'timezone_cutoff',
   status: 'draft',
   title: 'Revenue per store on 1 December',

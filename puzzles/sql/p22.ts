@@ -30,7 +30,7 @@ GROUP BY customer_id;`,
     },
     {
       id: 'c',
-      text: 'price + shipping_fee is NULL when the fee is NULL, so SUM skips the whole order, price and all.',
+      text: 'price + shipping_fee is NULL for pickup orders, so SUM drops their price too.',
       correct: true,
     },
     {
