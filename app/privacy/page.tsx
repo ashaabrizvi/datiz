@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { LegalPage } from '@/components/marketing/SiteChrome'
-import { CONTACT_EMAIL } from '@/lib/site'
+import { CONTACT_EMAIL_OR_NULL as EMAIL } from '@/lib/contact'
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
@@ -64,8 +64,12 @@ export default function PrivacyPage() {
       <H>Your choices and rights</H>
       <p>
         You can unsubscribe from emails at any time by replying &quot;unsubscribe&quot; or writing to us. You can ask to
-        see, correct or delete the personal data we hold about you. Email{' '}
-        <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we will reply within 30 days.
+        see, correct or delete the personal data we hold about you.{' '}
+        {EMAIL ? (
+          <>Email <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a> and we will reply within 30 days.</>
+        ) : (
+          <>We will reply within 30 days. The contact address for these requests goes live with the Datiz domain.</>
+        )}
         These rights apply wherever you live, including under India&apos;s Digital Personal Data Protection Act and the
         EU and UK GDPR.
       </p>
@@ -76,10 +80,14 @@ export default function PrivacyPage() {
       <H>Changes</H>
       <p>If we change this policy in a way that matters, we will update the date above and tell subscribers by email.</p>
 
-      <H>Contact</H>
-      <p>
-        Questions about privacy: <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-      </p>
+      {EMAIL && (
+        <>
+          <H>Contact</H>
+          <p>
+            Questions about privacy: <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+          </p>
+        </>
+      )}
     </LegalPage>
   )
 }

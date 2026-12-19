@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: date, decision, why.
 
+## 2026-12-19: Contact email hidden on every page until the domain is bought
+
+The footer already hid it. Contact, privacy and terms now hide it too, behind `CONTACT_EMAIL_LIVE` in `lib/contact.ts`. The contact page says the address goes live with the domain; the Contact sections on privacy and terms are left out. When mail to the address works, set the flag to true and the address returns everywhere. A test fails if a page shows the address without the flag.
+
 ## 2026-12-19: Sunrise and Ink palette, restrained styling
 
 Dusk is replaced by Ink (dark). Sunrise keeps its name with new values. One accent, used only for the main action, links and the selected answer. Track colours, tinted panels, the streak pill and shadows are gone. Cards are 14px, controls 10px. Full spec: `docs/DESIGN.md`.
