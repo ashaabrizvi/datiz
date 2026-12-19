@@ -19,5 +19,5 @@ npm run check                # lint, tests, build
 - `docs/AUDIT.md`: state of the repo
 - `docs/DECISIONS.md`: decisions log
 - `docs/CLOUDFLARE_AUDIT.md`: how hosting works on Cloudflare
-- `docs/DOMAIN.md`: domain and email plan (being rewritten for Cloudflare)
+- `docs/DOMAIN_SWITCH.md`: moving to datizdaily.com and turning on email
 - `supabase/migrations/`: database schema, apply in order
