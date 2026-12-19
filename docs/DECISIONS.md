@@ -132,3 +132,30 @@ The `datiz` Worker deploys through Workers Builds from GitHub (`ashaabrizvi/dati
 ## 2026-12-19: AI model is one setting, default Claude Haiku 5.5
 
 The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previous Haiku generation. The current Haiku on the Anthropic models page is Claude Haiku 5.5 (`claude-haiku-5-5`), and it is cheaper ($0.10 / $0.50 per million tokens against $1 / $5). The model now comes from `AI_MODEL`, with `claude-haiku-5-5` as the default. To go back, set `AI_MODEL=claude-haiku-4-5-20251001` in the Worker settings. Haiku 5.5 thinks before answering by default and that counts toward the output cap, so `max_tokens` went from 400 to 2000. The prompt still asks for at most 3 short paragraphs, and only answer text reaches the learner. The key stays only in the `ANTHROPIC_API_KEY` Worker secret. Deploys run with `--keep-vars` so a dashboard value for `AI_MODEL` is not wiped by the next push.
+
+## Daily "Spot the bug" puzzle (feat/daily-puzzle)
+
+- Puzzles are rows in `challenges` with `kind = 'puzzle'`, not a new table. That keeps one write
+  path: signed in answers go through `record_attempt()`, and `UNIQUE (user_id, challenge_id)`
+  gives one scored attempt per puzzle. `published_at` is the publish_date. See docs/PUZZLE_AUDIT.md.
+- The browser-measured time is untrusted, so signed in puzzle answers pass `p_time_ms = NULL`.
+  No speed bonus XP for puzzles; the time is used only in the share text.
+- A repeat answer by a signed in learner returns their first scored answer, not the new pick.
+- `bug_type` is never readable by client roles: it names the bug, so it would spoil the puzzle.
+- The learner's time zone reaches the server through a `datiz_tz` cookie set on first view.
+  Without it the server uses UTC, and the page refreshes once if the learner's date differs.
+  The privacy page now mentions this cookie and the local storage used by anonymous play.
+- 30 puzzles with each listed bug type at most twice is impossible with 14 types (max 28).
+  Added two types: `null_not_equal` (`<>` silently drops NULL rows) and `null_arithmetic`
+  (`a + NULL` is NULL). Every listed type is used exactly twice, the two new ones once.
+- Puzzle SQL is portable (runs on SQLite for the verifier, reads as Postgres for learners):
+  text dates, no `DATE '...'` literals, no casts, explicit UTC bounds for time zone puzzles.
+- The verifier uses Node's built in `node:sqlite` (Node 22.5+), so no new dependency. Each
+  wrong option carries the query you would get by acting on it. Limit: it proves queries, not
+  wording. A human still has to check that each option's text matches its query.
+- Publish dates are proposals: puzzle 1 on 2027-01-01, one a day. Shift them before approving.
+- The landing preview fetches today's puzzle in the browser so the landing page stays static.
+- The static landing sample (`FirstChallenge`) is gone; `lib/firstChallenge.ts` stays because
+  the dev challenge preview uses it.
+- Dev only: `DATIZ_LOCAL_PUZZLES=1 npm run dev` serves the repo puzzles (drafts included, puzzle
+  14 is today) so /today works without the database. Ignored in production builds.

@@ -25,7 +25,7 @@ export function OptionButton({ label, text, state, disabled, onClick }: {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={`${label}. ${text}${state === 'correct' ? '. Correct answer' : state === 'wrong' ? '. Your answer, not correct' : state === 'selected' ? '. Your answer, not saved yet' : ''}`}
+      aria-label={`${label}. ${text.replace(/\.$/, "")}${state === 'correct' ? '. Correct answer' : state === 'wrong' ? '. Your answer, not correct' : state === 'selected' ? '. Your answer, not saved yet' : ''}`}
       className={`flex min-h-12 w-full items-start gap-3 rounded-control bg-card text-left text-[16px] disabled:cursor-default ${ring} ${pad} ${state === 'dim' ? 'text-muted' : 'text-text'}`}
     >
       <span aria-hidden="true" className="mt-px font-mono text-[14px] font-semibold text-muted">{label}.</span>

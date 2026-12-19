@@ -19,7 +19,7 @@ export default async function ChallengePage() {
     supabase.from('profiles').select('display_name, username').eq('id', user.id).maybeSingle(),
     supabase.from('streaks').select('current_streak').eq('user_id', user.id).maybeSingle(),
     supabase.from('user_attempts').select('challenge_id, attempted_at').eq('user_id', user.id).gte('attempted_at', weekAgo),
-    supabase.from('challenges').select(COLUMNS).eq('published_at', today).maybeSingle(),
+    supabase.from('challenges').select(COLUMNS).eq('kind', 'practice').eq('published_at', today).maybeSingle(),
   ])
 
   let challenge = todays
@@ -27,7 +27,7 @@ export default async function ChallengePage() {
   if (!challenge) {
     const [{ data: attempted }, { data: all }] = await Promise.all([
       supabase.from('user_attempts').select('challenge_id').eq('user_id', user.id),
-      supabase.from('challenges').select(COLUMNS).order('published_at', { ascending: true }).limit(50),
+      supabase.from('challenges').select(COLUMNS).eq('kind', 'practice').order('published_at', { ascending: true }).limit(50),
     ])
     const done = new Set(attempted?.map(a => a.challenge_id))
     challenge = all?.find(c => !done.has(c.id)) ?? all?.[0] ?? null
