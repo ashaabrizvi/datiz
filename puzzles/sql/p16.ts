@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Students per tutor',
   prompt:
-    'A tutoring service wants to know how many different students each tutor taught in November. The AI wrote this query.',
+    'A tutoring service wants to know how many different students each tutor has taught. The AI wrote this query.',
   tables: [{ name: 'sessions', columns: ['session_id', 'tutor_id', 'student_id', 'session_date'] }],
   aiQuery: `SELECT tutor_id,
        COUNT(*) AS students
@@ -17,7 +17,7 @@ GROUP BY tutor_id;`,
   options: [
     {
       id: 'a',
-      text: 'COUNT(*) should be COUNT(student_id), so empty rows are skipped.',
+      text: 'COUNT(*) also counts rows with an empty student_id, so totals run high.',
       sql: `SELECT tutor_id, COUNT(student_id) AS students FROM sessions GROUP BY tutor_id;`,
     },
     {

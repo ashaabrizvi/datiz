@@ -18,19 +18,19 @@ GROUP BY member_id;`,
   options: [
     {
       id: 'a',
-      text: 'The range ends at midnight on 30 Nov, so later check-ins that day are lost.',
+      text: 'The range stops at 00:00 on 30 Nov, so later check-ins that day are lost.',
       correct: true,
     },
     {
       id: 'b',
-      text: "The range should end at '2026-12-01 00:00:00' to take in all of 30 Nov.",
+      text: "The dates need an explicit time, like '2026-11-01 00:00:00', to compare with timestamps.",
       sql: `SELECT member_id, COUNT(*) AS checkins FROM checkins
-WHERE checkin_at BETWEEN '2026-11-01 00:00:00' AND '2026-12-01 00:00:00'
+WHERE checkin_at BETWEEN '2026-11-01 00:00:00' AND '2026-11-30 00:00:00'
 GROUP BY member_id;`,
     },
     {
       id: 'c',
-      text: 'COUNT(*) should be COUNT(DISTINCT checkin_at) to avoid double counts.',
+      text: 'Two check-ins at the same moment are counted twice, so totals run high.',
       sql: `SELECT member_id, COUNT(DISTINCT checkin_at) AS checkins FROM checkins
 WHERE checkin_at BETWEEN '2026-11-01' AND '2026-11-30'
 GROUP BY member_id;`,
@@ -41,7 +41,7 @@ GROUP BY member_id;`,
     },
   ],
   explanation:
-    "A date with no time means midnight, so the range stops at 30 Nov 00:00 and drops every check-in later that day. Ending BETWEEN at 1 Dec 00:00 overshoots the other way, since BETWEEN includes its end. Use checkin_at >= '2026-11-01' AND checkin_at < '2026-12-01'.",
+    "A date with no time means midnight, so the range stops at 30 Nov 00:00 and drops every check-in later that day. Use checkin_at >= '2026-11-01' AND checkin_at < '2026-12-01'.",
   fixedQuery: `SELECT member_id,
        COUNT(*) AS checkins
 FROM   checkins

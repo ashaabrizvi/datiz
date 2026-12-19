@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Late returns by station',
   prompt:
-    'The bike rental team wants the percentage of rentals returned late at each station, rounded to one decimal place. The AI wrote this query.',
+    'The bike rental team wants the percentage of rentals returned late at each station, rounded to one decimal place. is_late is 1 for a late return and 0 otherwise. The AI wrote this query.',
   tables: [{ name: 'rentals', columns: ['rental_id', 'station', 'bike_id', 'is_late'] }],
   aiQuery: `SELECT station,
        ROUND(100 * SUM(is_late) / COUNT(*), 1) AS late_pct
@@ -35,7 +35,7 @@ FROM rentals GROUP BY station, is_late;`,
     },
     {
       id: 'd',
-      text: 'Both sides of the division are integers, so the result is cut to a whole number.',
+      text: 'Integer division drops the fraction before ROUND ever runs.',
       correct: true,
     },
   ],

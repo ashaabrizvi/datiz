@@ -47,7 +47,7 @@ GROUP BY st.store_id;`,
     },
     {
       id: 'd',
-      text: 'COALESCE belongs inside SUM, as SUM(COALESCE(w.cost, 0)), to treat gaps as 0.',
+      text: 'COALESCE sits outside SUM, so blank rows turn the whole total into NULL.',
       sql: `SELECT st.store_id, SUM(COALESCE(s.amount, 0)) AS total_sales, SUM(COALESCE(w.cost, 0)) AS total_waste
 FROM stores st
 LEFT JOIN sales s ON s.store_id = st.store_id

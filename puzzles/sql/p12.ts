@@ -28,12 +28,12 @@ GROUP BY r.station;`,
     },
     {
       id: 'b',
-      text: 'A rental with several extras matches several rows, so its fee is summed twice.',
+      text: 'A rental with several extras matches several rows, so its fee is summed once per extra.',
       correct: true,
     },
     {
       id: 'c',
-      text: 'It should filter WHERE e.extra IS NOT NULL to skip blank extras.',
+      text: 'Blank extras still match the join, so those rentals are counted by mistake.',
       sql: `SELECT r.station, SUM(r.fee) AS total_fees FROM rentals r
 JOIN rental_extras e ON e.rental_id = r.rental_id
 WHERE e.extra IS NOT NULL

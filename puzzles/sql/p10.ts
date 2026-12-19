@@ -30,7 +30,7 @@ WHERE created_at_utc >= '2026-11-30 19:00:00' AND created_at_utc < '2026-12-01 1
     },
     {
       id: 'c',
-      text: 'The bounds are UTC midnights, but the New York day runs 05:00 to 05:00 UTC.',
+      text: 'The bounds are UTC midnights, not New York midnights.',
       correct: true,
     },
     {

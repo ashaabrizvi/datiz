@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Customers with no grooming visits',
   prompt:
-    'The dog grooming salon wants a list of registered customers who have never booked an appointment, for a welcome offer. The AI wrote this query.',
+    'The dog grooming salon wants a list of registered customers who have never booked an appointment, for a welcome offer. Walk-in appointments are saved with no customer_id. The AI wrote this query.',
   tables: [
     { name: 'customers', columns: ['customer_id', 'name'] },
     { name: 'appointments', columns: ['appointment_id', 'customer_id', 'pet_name', 'appt_date'] },
@@ -23,9 +23,9 @@ WHERE  customer_id NOT IN (
   options: [
     {
       id: 'a',
-      text: 'NOT IN should be IN, because the subquery lists customers without bookings.',
+      text: 'NOT IN compares only the first matching row, so repeat customers slip through.',
       sql: `SELECT customer_id, name FROM customers
-WHERE customer_id IN (SELECT customer_id FROM appointments);`,
+WHERE customer_id NOT IN (SELECT customer_id FROM appointments);`,
     },
     {
       id: 'b',
@@ -41,7 +41,7 @@ JOIN appointments a ON a.customer_id = c.customer_id;`,
     },
     {
       id: 'd',
-      text: 'Walk-in bookings have a NULL customer_id, so NOT IN matches no one.',
+      text: 'The subquery can return NULL, so every NOT IN check fails.',
       correct: true,
     },
   ],

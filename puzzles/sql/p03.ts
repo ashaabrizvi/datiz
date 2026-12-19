@@ -48,7 +48,7 @@ GROUP BY t.tutor_id, t.tutor_name;`,
     },
   ],
   explanation:
-    'For a tutor with no December sessions, the LEFT JOIN fills the session columns with NULL. The WHERE clause then tests NULL dates, which is never true, so those tutors are dropped and the join acts like an INNER JOIN. Moving the date conditions into the ON clause keeps every tutor and still counts only December sessions.',
+    'WHERE runs after the join. A tutor with no sessions at all gets NULL session columns, and a tutor whose sessions all fall outside December keeps only non-December dates. Both fail the date test, so those tutors are dropped and the LEFT JOIN acts like an INNER JOIN. Moving the date conditions into the ON clause keeps every tutor and still counts only December sessions.',
   fixedQuery: `SELECT t.tutor_name,
        COUNT(s.session_id) AS sessions
 FROM   tutors t

@@ -3,12 +3,12 @@ import type { PuzzleSource } from '@/lib/puzzles/types'
 const puzzle: PuzzleSource = {
   number: 30,
   publishDate: '2027-01-30',
-  difficulty: 'hard',
+  difficulty: 'easy',
   bugType: 'wrong_group_by_column',
   status: 'draft',
-  title: 'Tea house spend by home city',
+  title: 'Tea house spend for local mailings',
   prompt:
-    'The tea house chain wants total spend grouped by the city where each customer lives, to plan local mailings. Customers often buy in shops outside their own city. The AI wrote this query.',
+    'The tea house chain wants total spend grouped by the city where each customer lives, to plan local mailings. The AI wrote this query.',
   tables: [
     { name: 'customers', columns: ['customer_id', 'city'] },
     { name: 'shops', columns: ['shop_id', 'city'] },
@@ -44,11 +44,11 @@ GROUP BY s.city, c.city;`,
     },
     {
       id: 'd',
-      text: 'The customers join should be a LEFT JOIN, or guest orders are lost.',
+      text: 'It should group by s.shop_id too, or shops in the same city merge.',
       sql: `SELECT s.city, SUM(o.amount) AS total_spend FROM orders o
-LEFT JOIN customers c ON c.customer_id = o.customer_id
+JOIN customers c ON c.customer_id = o.customer_id
 JOIN shops s ON s.shop_id = o.shop_id
-GROUP BY s.city;`,
+GROUP BY s.city, s.shop_id;`,
     },
   ],
   explanation:

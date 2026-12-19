@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Revenue from dispatched orders',
   prompt:
-    'The flower delivery shop wants revenue per customer from orders that have gone out for delivery at least once. An order can have several delivery attempts. The AI wrote this query.',
+    'The flower delivery shop wants revenue per customer from orders that have gone out for delivery at least once. Each row in deliveries is one attempt, whatever its status, and an order can have several. The AI wrote this query.',
   tables: [
     { name: 'orders', columns: ['order_id', 'customer_id', 'amount'] },
     { name: 'deliveries', columns: ['delivery_id', 'order_id', 'status'] },
@@ -33,9 +33,10 @@ GROUP BY o.customer_id;`,
     },
     {
       id: 'c',
-      text: 'It needs a LEFT JOIN, so orders with no attempts still count.',
+      text: "It should keep only deliveries with status 'delivered' before summing.",
       sql: `SELECT o.customer_id, SUM(DISTINCT o.amount) AS revenue FROM orders o
-LEFT JOIN deliveries d ON d.order_id = o.order_id
+JOIN deliveries d ON d.order_id = o.order_id
+WHERE d.status = 'delivered'
 GROUP BY o.customer_id;`,
     },
     {
@@ -44,7 +45,7 @@ GROUP BY o.customer_id;`,
     },
   ],
   explanation:
-    'The join repeats an order once per delivery attempt, and SUM(DISTINCT) was added to hide that. But DISTINCT works on amounts, not orders, so two different orders of the same value count once. Customer 10 loses a whole 25 order. Checking for a delivery with EXISTS keeps one row per order and a plain SUM.',
+    'The join repeats an order once per delivery attempt, and SUM(DISTINCT) hides that. But DISTINCT works on amounts, not orders, so two different orders of the same value for one customer count once. Checking for a delivery with EXISTS keeps one row per order and a plain SUM.',
   fixedQuery: `SELECT o.customer_id,
        SUM(o.amount) AS revenue
 FROM   orders o

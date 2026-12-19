@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Payments from active gym members',
   prompt:
-    'A gym wants total payments per member, but only for members who came to at least one class in December 2026. The AI wrote this query.',
+    'A gym wants the total amount each member has paid (all payments, any date), but only for members who came to at least one class in December 2026. The AI wrote this query.',
   tables: [
     { name: 'payments', columns: ['payment_id', 'member_id', 'paid_on', 'amount'] },
     { name: 'class_visits', columns: ['visit_id', 'member_id', 'visit_date'] },
@@ -26,7 +26,7 @@ GROUP BY member_id;`,
   options: [
     {
       id: 'a',
-      text: 'DISTINCT is not needed; the join already gives one row per payment.',
+      text: 'The join already gives one row per payment, so DISTINCT only hides real rows.',
       sql: `SELECT member_id, SUM(amount) AS total_paid
 FROM (
   SELECT p.member_id, p.amount
@@ -64,7 +64,7 @@ GROUP BY member_id;`,
     },
   ],
   explanation:
-    'The join repeats each payment once per December visit, and DISTINCT was added to undo that. But DISTINCT works on member_id and amount only, so two separate 40 payments from the same member collapse into one. Filter members with EXISTS instead, so payments are never repeated and never merged.',
+    'The join repeats each payment once per December visit, and DISTINCT was added to undo that. But DISTINCT works on member_id and amount only, so a member who paid 40 twice is counted as paying 40 once. Filter members with EXISTS instead, so payments are never repeated and never merged.',
   fixedQuery: `SELECT p.member_id,
        SUM(p.amount) AS total_paid
 FROM   payments p

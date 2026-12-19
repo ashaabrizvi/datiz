@@ -33,10 +33,10 @@ SELECT coffee, bags_sold FROM r WHERE rn <= 3;`,
     },
     {
       id: 'b',
-      text: 'DESC puts the smallest totals first here; the sort should be ASC.',
+      text: 'Add coffee to ORDER BY as a tiebreaker so the top three are stable.',
       sql: `SELECT coffee, SUM(bags) AS bags_sold FROM sales
 WHERE sale_date >= '2026-11-01' AND sale_date < '2026-12-01'
-GROUP BY coffee ORDER BY bags_sold ASC LIMIT 3;`,
+GROUP BY coffee ORDER BY bags_sold DESC, coffee LIMIT 3;`,
     },
     {
       id: 'c',
@@ -44,12 +44,12 @@ GROUP BY coffee ORDER BY bags_sold ASC LIMIT 3;`,
     },
     {
       id: 'd',
-      text: 'LIMIT 3 drops one of two coffees tied for third; use RANK() <= 3.',
+      text: 'LIMIT 3 cuts off any coffee tied with the third one; use RANK() <= 3.',
       correct: true,
     },
   ],
   explanation:
-    'Two coffees tie for third place with 28 bags each. LIMIT 3 keeps exactly three rows, so one of the tied coffees is cut, and which one depends on the database. Ranking with RANK() and keeping rank 3 or better returns every tied coffee.',
+    'LIMIT 3 keeps exactly three rows. If a fourth coffee has the same total as the third, it is cut, and which one goes depends on the database. Ranking with RANK() and keeping rank 3 or better returns every tied coffee.',
   fixedQuery: `WITH totals AS (
   SELECT coffee,
          SUM(bags) AS bags_sold

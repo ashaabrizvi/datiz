@@ -168,3 +168,10 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   claude.ai as a zip), a read only Claude Code subagent (`.claude/agents/puzzle-reviewer.md`) and
   a generated packet `docs/PUZZLE_REVIEW.md` (`npm run puzzles:review`, kept in sync by a test).
   The reviewer only advises; the owner approves puzzles.
+- First review pass (2026-12-19): 8 puzzles passed as written, 22 got wording fixes. The main
+  themes were facts the answer depends on that only appeared in the right option (now stated in
+  the prompt), explanations that cited sample rows the learner never sees, and right options that
+  stood out by being the only one describing a consequence. Puzzle 30 moved from hard to easy, so
+  the mix is now 11 easy, 14 medium, 5 hard. Migration 009 updates the already loaded drafts;
+  on a fresh database 008 loads the new text and 009 changes nothing. Applied to the live
+  database the same day and checked by hash against the repo. All 30 remain drafts.

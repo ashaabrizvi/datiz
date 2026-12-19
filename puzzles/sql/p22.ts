@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Total billed per plant shop customer',
   prompt:
-    'The plant shop wants the total billed per customer: item price plus shipping. Orders picked up in store have no shipping fee recorded. The AI wrote this query.',
+    'The plant shop wants the total billed per customer: item price plus shipping. Orders picked up in store have shipping_fee left empty (NULL). The AI wrote this query.',
   tables: [{ name: 'orders', columns: ['order_id', 'customer_id', 'price', 'shipping_fee'] }],
   aiQuery: `SELECT customer_id,
        SUM(price + shipping_fee) AS total_billed
@@ -30,7 +30,7 @@ GROUP BY customer_id;`,
     },
     {
       id: 'c',
-      text: 'price + shipping_fee is NULL when the fee is NULL, so pickup orders vanish.',
+      text: 'price + shipping_fee is NULL when the fee is NULL, so SUM skips the whole order, price and all.',
       correct: true,
     },
     {

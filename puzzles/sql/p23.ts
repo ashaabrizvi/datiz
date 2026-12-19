@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Revenue per store on 1 December',
   prompt:
-    'A coffee roaster with cafes in Tokyo (UTC+9) wants revenue per store for the business day 1 Dec 2026, Tokyo time. Timestamps are stored in UTC. The AI wrote this query.',
+    'A coffee roaster with cafes in Tokyo (UTC+9) wants revenue per store for 1 Dec 2026 as a Tokyo calendar day (midnight to midnight, Tokyo time). Timestamps are stored in UTC. The AI wrote this query.',
   tables: [{ name: 'orders', columns: ['order_id', 'store_id', 'created_at_utc', 'amount'] }],
   aiQuery: `SELECT store_id,
        SUM(amount) AS revenue
@@ -42,7 +42,7 @@ GROUP BY store_id;`,
     },
   ],
   explanation:
-    'The filter selects the UTC calendar day, but the business day is in Tokyo time. Midnight in Tokyo is 15:00 UTC the day before, so the local day 1 Dec is 30 Nov 15:00 to 1 Dec 15:00 in UTC. The AI query misses early morning Tokyo orders and picks up orders from the next local day.',
+    'The filter selects the UTC calendar day, but the request is for the Tokyo calendar day. Midnight in Tokyo is 15:00 UTC the day before, so the local day 1 Dec is 30 Nov 15:00 to 1 Dec 15:00 in UTC. The AI query misses early morning Tokyo orders and picks up orders from the next local day.',
   fixedQuery: `SELECT store_id,
        SUM(amount) AS revenue
 FROM   orders

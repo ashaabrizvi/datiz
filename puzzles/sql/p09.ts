@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'November class revenue',
   prompt:
-    'The yoga studio wants total revenue from class bookings made in November 2026. The AI wrote this query.',
+    'The yoga studio wants total revenue from class bookings made in November 2026. booked_at stores the date and time of each booking. The AI wrote this query.',
   tables: [{ name: 'bookings', columns: ['booking_id', 'member_id', 'booked_at', 'price'] }],
   aiQuery: `SELECT SUM(price) AS revenue
 FROM   bookings
@@ -22,7 +22,7 @@ WHERE booked_at BETWEEN '2026-10-31' AND '2026-11-30';`,
     },
     {
       id: 'b',
-      text: 'booked_at has a time, so the end bound stops at midnight on 30 Nov.',
+      text: "The end bound '2026-11-30' means 00:00 that day, so later 30 Nov bookings are lost.",
       correct: true,
     },
     {

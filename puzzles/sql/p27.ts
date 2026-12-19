@@ -34,7 +34,7 @@ FROM rides;`,
     },
     {
       id: 'c',
-      text: "The default frame stops at the current row, so it returns each ride's own date.",
+      text: "The default frame stops at the current ride's date, so it returns that ride's own date.",
       correct: true,
     },
     {
@@ -43,7 +43,7 @@ FROM rides;`,
     },
   ],
   explanation:
-    'With ORDER BY and no frame clause, the window frame runs from the start of the partition to the current row. LAST_VALUE therefore returns the current ride date, not the latest one for the member. Stating ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING makes the frame cover the whole partition.',
+    'With ORDER BY and no frame clause, the window frame runs from the start of the partition to the current row (plus any rows with the same ride_date). LAST_VALUE therefore returns the current ride\'s date, not the member\'s latest. Stating ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING makes the frame cover the whole partition.',
   fixedQuery: `SELECT ride_id,
        member_id,
        LAST_VALUE(ride_date) OVER (

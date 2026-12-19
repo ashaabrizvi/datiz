@@ -20,9 +20,9 @@ WHERE  student_id NOT IN (SELECT student_id FROM bookings);`,
   options: [
     {
       id: 'a',
-      text: 'NOT IN should be IN, since the offer goes to students with bookings.',
+      text: 'The subquery should skip rows with no booked_on date, as those are not real bookings.',
       sql: `SELECT student_id, name FROM students
-WHERE student_id IN (SELECT student_id FROM bookings);`,
+WHERE student_id NOT IN (SELECT student_id FROM bookings WHERE booked_on IS NOT NULL);`,
     },
     {
       id: 'b',
@@ -41,7 +41,7 @@ WHERE student_id NOT IN (SELECT DISTINCT student_id FROM bookings);`,
     },
   ],
   explanation:
-    'x NOT IN (list) means x differs from every value in the list. When the list holds a NULL, the comparison with that NULL is unknown, so the whole condition is never true and no student is returned. NOT EXISTS, or filtering NULLs out of the subquery, gives the right list.',
+    'x NOT IN (list) means x differs from every value in the list. When the list holds a NULL, x <> NULL is unknown, so the condition is never true for any student and no one is returned. NOT EXISTS, or filtering NULLs out of the subquery, gives the right list.',
   fixedQuery: `SELECT s.student_id,
        s.name
 FROM   students s

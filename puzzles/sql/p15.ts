@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Plants to reorder',
   prompt:
-    'A plant shop wants a reorder list: active products in the indoor or succulent category with fewer than 5 units in stock. The AI wrote this query.',
+    'A plant shop wants a reorder list: active products in the indoor or succulent category with fewer than 5 units in stock. active is 1 for active and 0 for inactive. The AI wrote this query.',
   tables: [{ name: 'products', columns: ['product_id', 'name', 'category', 'stock', 'active'] }],
   aiQuery: `SELECT product_id,
        name
@@ -20,12 +20,12 @@ WHERE  active = 1
   options: [
     {
       id: 'a',
-      text: 'The ANDs bind before OR, so any succulent passes, whatever its stock or status.',
+      text: 'AND binds before OR, so any succulent passes, whatever its stock or status.',
       correct: true,
     },
     {
       id: 'b',
-      text: 'stock < 5 should be stock <= 5, or items at the limit are missed.',
+      text: 'stock < 5 misses items with exactly 5 left, which also need reordering.',
       sql: `SELECT product_id, name FROM products
 WHERE active = 1 AND stock <= 5 AND category = 'indoor' OR category = 'succulent';`,
     },

@@ -35,7 +35,7 @@ FROM wholesale_orders;`,
     },
     {
       id: 'c',
-      text: 'With ORDER BY, the default frame ends at the current row, so it returns that row.',
+      text: 'With ORDER BY, the default frame stops at the current date, so it never sees later orders.',
       correct: true,
     },
     {
@@ -47,7 +47,7 @@ FROM wholesale_orders;`,
     },
   ],
   explanation:
-    'When a window has ORDER BY and no frame, the frame runs from the start of the partition to the current row. LAST_VALUE then returns the current row itself, so every order is compared with its own size. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING lets it see the whole partition and return the true latest order.',
+    'When a window has ORDER BY and no frame, the frame runs from the start of the partition to the current row and any rows with the same order_date. LAST_VALUE then returns the current order (or its last same-day peer), so each order is compared with itself instead of the cafe\'s latest order. Adding ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING lets it see the whole partition and return the true latest order.',
   fixedQuery: `SELECT order_id,
        cafe_id,
        loaves,

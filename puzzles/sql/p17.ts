@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Coffee sold by origin',
   prompt:
-    'A coffee roaster wants total kilograms sold per origin country, one row per country. The AI wrote this query.',
+    'A coffee roaster wants total kilograms sold per origin country. The AI wrote this query.',
   tables: [
     { name: 'products', columns: ['product_id', 'product_name', 'origin'] },
     { name: 'sales', columns: ['sale_id', 'product_id', 'kg'] },
@@ -28,7 +28,7 @@ GROUP BY p.product_id, p.origin;`,
     },
     {
       id: 'b',
-      text: 'It needs a LEFT JOIN so products with no sales still show up.',
+      text: 'Products with no sales are dropped, so their country goes missing.',
       sql: `SELECT p.origin, SUM(s.kg) AS total_kg FROM products p
 LEFT JOIN sales s ON p.product_id = s.product_id
 GROUP BY p.product_id, p.origin;`,
@@ -48,7 +48,7 @@ ORDER BY p.origin;`,
     },
   ],
   explanation:
-    'GROUP BY decides what one output row means. Grouping by product_id makes one row per product, so Brazil and Ethiopia each show up twice with partial totals. Group by origin alone to get one total per country.',
+    'GROUP BY decides what one output row means. Grouping by product_id makes one row per product, so a country with two products shows up twice with partial totals. Group by origin alone to get one total per country.',
   fixedQuery: `SELECT p.origin,
        SUM(s.kg) AS total_kg
 FROM   sales s

@@ -8,7 +8,7 @@ const puzzle: PuzzleSource = {
   status: 'draft',
   title: 'Billed print jobs',
   prompt:
-    'The print shop wants the total amount of all jobs that were not refunded, including jobs still in progress. The AI wrote this query.',
+    'The print shop wants the total amount of all jobs that were not refunded, including jobs still in progress. status stays NULL while a job is in progress. The AI wrote this query.',
   tables: [{ name: 'print_jobs', columns: ['job_id', 'customer_id', 'status', 'amount'] }],
   aiQuery: `SELECT SUM(amount) AS total
 FROM   print_jobs
@@ -21,7 +21,7 @@ WHERE  status <> 'refunded';`,
     },
     {
       id: 'b',
-      text: '<> should be written as != , since <> is not standard SQL.',
+      text: 'The check should use != instead of <>, which some databases reject.',
       sql: `SELECT SUM(amount) AS total FROM print_jobs WHERE status != 'refunded';`,
     },
     {
@@ -51,7 +51,7 @@ INSERT INTO print_jobs VALUES
   (4, 21, 'done', 15),
   (5, 24, NULL, 20),
   (6, 25, 'refunded', 50),
-  (7, 26, 'printing', 35);`,
+  (7, 26, 'done', 35);`,
   expected: {
     rows: [[140]],
   },

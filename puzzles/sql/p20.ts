@@ -17,7 +17,7 @@ GROUP BY driver_id;`,
   options: [
     {
       id: 'a',
-      text: 'SUM(was_late) should be COUNT(was_late) to count the late rows.',
+      text: 'SUM(was_late) adds up flag values instead of counting the late rows.',
       sql: `SELECT driver_id, ROUND(COUNT(was_late) / COUNT(*), 2) AS late_share FROM deliveries GROUP BY driver_id;`,
     },
     {

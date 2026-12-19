@@ -20,9 +20,9 @@ GROUP BY customer_id;`,
   options: [
     {
       id: 'a',
-      text: 'SUM(amount) should be COUNT(amount), since the ask is per customer.',
-      sql: `SELECT customer_id, COUNT(amount) AS revenue FROM orders
-WHERE status = 'completed' OR status = 'shipped' AND order_date >= '2026-11-01'
+      text: "The date check should be > '2026-10-31', since >= on text dates also matches October.",
+      sql: `SELECT customer_id, SUM(amount) AS revenue FROM orders
+WHERE status = 'completed' OR status = 'shipped' AND order_date > '2026-10-31'
 GROUP BY customer_id;`,
     },
     {
