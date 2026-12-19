@@ -29,6 +29,11 @@ export default function PrivacyPage() {
           challenge was solved&quot;. These use a random id kept in your browser tab that is deleted when you close it.
           We do not use advertising or tracking cookies and we do not store your IP address in our database.
         </li>
+        <li>
+          <strong>Daily puzzle</strong>: if you play without an account, your answers and streak stay in your
+          browser&apos;s local storage and never reach us. A small cookie remembers your time zone so you get the
+          right puzzle for your day.
+        </li>
       </ul>
 
       <H>Why we use it</H>
