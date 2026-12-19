@@ -10,8 +10,8 @@ export function SiteHeader() {
           Datiz
         </Link>
         <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
-          <Link href="/#try" className="hidden min-h-12 items-center px-3 text-[15px] text-muted hover:text-text sm:inline-flex">
-            Try it
+          <Link href="/today" className="hidden min-h-12 items-center px-3 text-[15px] text-muted hover:text-text sm:inline-flex">
+            Today&apos;s puzzle
           </Link>
           <Link href="/login" className="inline-flex min-h-12 items-center px-2 text-[15px] text-muted hover:text-text sm:px-3">
             Sign in
