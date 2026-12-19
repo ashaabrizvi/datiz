@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { LegalPage } from '@/components/marketing/SiteChrome'
-import { CONTACT_EMAIL } from '@/lib/site'
+import { CONTACT_EMAIL_OR_NULL as EMAIL } from '@/lib/contact'
 
 export const metadata: Metadata = {
   title: 'Terms of use',
@@ -67,10 +67,14 @@ export default function TermsPage() {
       <H>Law</H>
       <p>These terms are governed by the laws of India.</p>
 
-      <H>Contact</H>
-      <p>
-        <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-      </p>
+      {EMAIL && (
+        <>
+          <H>Contact</H>
+          <p>
+            <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </p>
+        </>
+      )}
     </LegalPage>
   )
 }
