@@ -2,6 +2,8 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { track } from '@/lib/analytics/client'
+import { buttonClass } from '@/components/ui/Button'
+import { AlertIcon, CheckIcon } from '@/components/ui/Icons'
 
 type Status = 'idle' | 'loading' | 'done' | 'error'
 
@@ -56,8 +58,8 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
 
   if (status === 'done') {
     return (
-      <p role="status" className="font-(family-name:--font-mono) text-[14px] text-(--accent)">
-        ✓ {message}
+      <p role="status" className="inline-flex items-center gap-2 text-[16px] font-semibold text-success">
+        <CheckIcon /> {message}
       </p>
     )
   }
@@ -77,12 +79,14 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
           value={email}
           onChange={e => setEmail(e.target.value)}
           disabled={status === 'loading'}
-          className="w-full flex-1 rounded-(--radius-card) border border-(--border) bg-(--card) px-4 py-3 text-[14px] outline-none placeholder:text-(--muted) focus:border-(--accent)"
+          aria-invalid={status === 'error' || undefined}
+          aria-describedby={status === 'error' ? `${id}-error` : undefined}
+          className="min-h-12 w-full flex-1 rounded-control border border-control bg-card px-4 py-3 text-[16px] text-text placeholder:text-muted focus:border-text"
         />
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="rounded-full bg-(--accent) px-6 py-3 text-[14px] font-medium whitespace-nowrap text-(--on-accent) transition-opacity hover:opacity-85 disabled:opacity-50"
+          className={buttonClass({ className: 'whitespace-nowrap' })}
         >
           {status === 'loading' ? 'Joining...' : 'Join early access'}
         </button>
@@ -96,22 +100,23 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
         </label>
       </div>
 
-      <label className="flex items-start gap-2 text-[12px] leading-relaxed text-(--muted)">
+      <label className="flex min-h-12 cursor-pointer items-start gap-3 py-1 text-[14px] leading-relaxed text-muted">
         <input
           type="checkbox"
           checked={consent}
           onChange={e => setConsent(e.target.checked)}
-          className="mt-0.5 accent-(--accent)"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
         />
         <span>
           Email me about Datiz early access and launch. Unsubscribe any time. See the{' '}
-          <Link href="/privacy" className="text-(--text) underline underline-offset-2">privacy policy</Link>.
+          <Link href="/privacy" className="text-accent underline underline-offset-2">privacy policy</Link>.
         </span>
       </label>
 
       {status === 'error' && (
-        <p role="alert" className="text-[13px] text-(--muted)">
-          ✗ {message}
+        <p id={`${id}-error`} role="alert" className="flex items-start gap-2 text-[14px] text-error">
+          <AlertIcon className="mt-0.5 shrink-0" />
+          <span>{message}</span>
         </p>
       )}
     </form>

@@ -1,145 +1,106 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FIRST_CHALLENGE as C, checkFirstChallenge } from '@/lib/firstChallenge'
 import { trackOnce } from '@/lib/analytics/client'
+import { OptionButton } from '@/components/challenge/OptionButton'
+import { buttonClass } from '@/components/ui/Button'
+import { ArrowIcon, StatusLine } from '@/components/ui/Icons'
 
-type Result = 'idle' | 'correct' | 'wrong'
+const ANSWER = C.options.find(o => checkFirstChallenge(o.id))!
 
+/** The free sample on the landing page. One tap answers; the check runs in the browser and is deterministic. */
 export function FirstChallenge() {
   const [choice, setChoice] = useState<string | null>(null)
-  const [result, setResult] = useState<Result>('idle')
-  const [tries, setTries] = useState(0)
-  const [showHint, setShowHint] = useState(false)
+  const resultRef = useRef<HTMLDivElement>(null)
 
-  function pick(id: string) {
-    if (result === 'correct') return
+  const picked = C.options.find(o => o.id === choice) ?? null
+  const correct = picked ? checkFirstChallenge(picked.id) : false
+
+  useEffect(() => {
+    if (choice) resultRef.current?.focus()
+  }, [choice])
+
+  function answer(id: string) {
+    if (choice) return
     trackOnce('first_challenge_started')
     setChoice(id)
-    if (result === 'wrong') setResult('idle')
+    if (checkFirstChallenge(id)) trackOnce('first_challenge_solved', { tries: 1 })
   }
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!choice) return
-    const ok = checkFirstChallenge(choice)
-    setTries(t => t + 1)
-    setResult(ok ? 'correct' : 'wrong')
-    if (ok) trackOnce('first_challenge_solved', { tries: tries + 1 })
-  }
-
-  const solved = result === 'correct'
 
   return (
-    <div className="overflow-hidden rounded-(--radius-card) border border-(--border) bg-(--card) text-left">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border) bg-(--panel-header) px-5 py-3">
-        <span className="font-(family-name:--font-mono) text-[11px] uppercase tracking-[0.12em] text-(--muted)">
-          {C.track} · {C.type} · {C.difficulty}
+    <div className="overflow-hidden rounded-card border border-border bg-card text-left">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
+        <span className="text-[13px] font-semibold text-text">
+          Sample challenge · {C.track} · {C.format}
         </span>
-        <span className="font-(family-name:--font-mono) text-[11px] text-(--accent)">About 60 seconds</span>
+        <span className="text-[13px] text-muted">About 60 seconds</span>
       </div>
 
-      <form onSubmit={submit} className="space-y-4 p-5 sm:p-6">
-        <p className="text-[15px] leading-relaxed">{C.prompt}</p>
+      <div className="space-y-4 p-5 sm:p-6">
+        <p className="text-[16px] leading-relaxed text-text">{C.prompt}</p>
 
-        <p className="font-(family-name:--font-mono) text-[12px] text-(--muted)">
-          Table <span className="text-(--accent)">{C.table.name}</span>({C.table.columns.join(', ')})
+        <p className="font-mono text-[13px] text-muted">
+          Table <span className="font-semibold text-text">{C.table.name}</span>({C.table.columns.join(', ')})
         </p>
 
         <div>
-          <p className="mb-2 font-(family-name:--font-mono) text-[11px] uppercase tracking-[0.12em] text-(--muted)">AI wrote</p>
-          <pre className="overflow-x-auto rounded-lg border border-(--border) bg-(--bg) p-4 font-(family-name:--font-mono) text-[13px] leading-relaxed">
+          <p className="mb-2 text-[13px] font-semibold text-muted">The AI wrote</p>
+          <pre className="overflow-x-auto rounded-control border border-border bg-bg p-4 font-mono text-[13px] leading-relaxed text-text" tabIndex={0} aria-label="Query the AI wrote">
             <code>{C.aiQuery}</code>
           </pre>
         </div>
 
-        <fieldset disabled={solved}>
-          <legend className="mb-3 text-[14px] font-medium">What is wrong with it?</legend>
+        <div role="group" aria-labelledby="sample-question">
+          <p id="sample-question" className="mb-2 text-[15px] font-semibold text-text">
+            What is wrong with it? {!choice && <span className="font-normal text-muted">Tap an answer.</span>}
+          </p>
           <div className="grid gap-2">
-            {C.options.map(opt => {
-              const selected = choice === opt.id
-              const mark =
-                selected && result === 'correct' ? 'correct' : selected && result === 'wrong' ? 'wrong' : null
-              return (
-                <label
-                  key={opt.id}
-                  className={[
-                    'flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-[14px] transition-colors',
-                    'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-(--accent)',
-                    mark === 'correct'
-                      ? 'border-(--success-text) bg-(--success-bg)'
-                      : mark === 'wrong'
-                        ? 'border-(--muted) bg-(--panel-header)'
-                        : selected
-                          ? 'border-(--accent) bg-(--panel-header)'
-                          : 'border-(--border) bg-(--panel-header) hover:border-(--muted)',
-                  ].join(' ')}
-                >
-                  <input
-                    type="radio"
-                    name="answer"
-                    value={opt.id}
-                    checked={selected}
-                    onChange={() => pick(opt.id)}
-                    className="mt-1 accent-(--accent)"
-                  />
-                  <span className="flex-1">
-                    <span className="mr-2 font-(family-name:--font-mono) text-[12px] uppercase text-(--muted)">{opt.id}.</span>
-                    {opt.text}
-                  </span>
-                  {mark && (
-                    <span className={`font-(family-name:--font-mono) text-[12px] ${mark === 'correct' ? 'text-(--success-text)' : 'text-(--muted)'}`}>
-                      {mark === 'correct' ? '✓ Correct' : '✗ Not this'}
-                    </span>
-                  )}
-                </label>
-              )
-            })}
+            {C.options.map(opt => (
+              <OptionButton
+                key={opt.id}
+                label={opt.id.toUpperCase()}
+                text={opt.text}
+                state={!choice ? 'idle' : opt.id === ANSWER.id ? 'correct' : opt.id === choice ? 'wrong' : 'dim'}
+                disabled={Boolean(choice)}
+                onClick={() => answer(opt.id)}
+              />
+            ))}
           </div>
-        </fieldset>
+        </div>
 
-        {!solved && (
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              disabled={!choice}
-              className="rounded-full bg-(--accent) px-6 py-3 text-[14px] font-medium text-(--on-accent) transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Check answer
-            </button>
-            {result === 'wrong' && !showHint && (
-              <button type="button" onClick={() => setShowHint(true)} className="text-[13px] text-(--accent) underline-offset-4 hover:underline">
-                Show a hint
-              </button>
-            )}
-          </div>
-        )}
-
-        <div aria-live="polite">
-          {result === 'wrong' && (
-            <p className="text-[14px] text-(--muted)">
-              Not quite. Pick another option and check again.
-              {showHint && <span className="mt-2 block text-(--text)">Hint: {C.hint}</span>}
+        {picked && (
+          <div ref={resultRef} tabIndex={-1} className="anim-fade-in space-y-4 border-t border-border pt-4 outline-none">
+            <p className="text-[18px]">
+              <StatusLine ok={correct}>{correct ? 'You caught it' : 'Not quite'}</StatusLine>
             </p>
-          )}
-          {solved && (
-            <div className="space-y-4 border-t border-(--border) pt-4">
-              <p className="text-[15px] font-medium text-(--success-text)">
-                ✓ You caught it{tries === 1 ? ' on the first try' : ''}.
+
+            {!correct && 'why' in picked && picked.why && (
+              <p className="text-[15px] leading-relaxed text-text">
+                <span className="font-semibold">{picked.id.toUpperCase()} is not it.</span> {picked.why}
               </p>
-              <p className="text-[14px] leading-relaxed text-(--muted)">{C.explanation}</p>
-              <div>
-                <p className="mb-2 font-(family-name:--font-mono) text-[11px] uppercase tracking-[0.12em] text-(--muted)">Fixed query</p>
-                <pre className="overflow-x-auto rounded-lg border border-(--success-text)/40 bg-(--bg) p-4 font-(family-name:--font-mono) text-[13px] leading-relaxed">
-                  <code>{C.fixedQuery}</code>
-                </pre>
-              </div>
-              <a href="#early-access" className="inline-block text-[14px] text-(--accent) underline-offset-4 hover:underline">
-                Get one of these every day. Join early access →
+            )}
+
+            <p className="text-[15px] leading-relaxed text-text">
+              {!correct && <span className="font-semibold">The real flaw is {ANSWER.id.toUpperCase()}. </span>}
+              {C.explanation}
+            </p>
+
+            <div>
+              <p className="mb-2 text-[13px] font-semibold text-muted">The fix</p>
+              <pre className="overflow-x-auto rounded-control border border-border bg-bg p-4 font-mono text-[13px] leading-relaxed text-text" tabIndex={0} aria-label="Fixed query">
+                <code>{C.fixedQuery}</code>
+              </pre>
+            </div>
+
+            <div className="sticky bottom-3 md:static">
+              <a href="#early-access" className={buttonClass({ size: 'lg', className: 'w-full sm:w-auto' })}>
+                Get one of these every day
+                <ArrowIcon />
               </a>
             </div>
-          )}
-        </div>
-      </form>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

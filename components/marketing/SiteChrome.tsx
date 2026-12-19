@@ -1,25 +1,22 @@
 import Link from 'next/link'
-import { CONTACT_EMAIL } from '@/lib/site'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
+import { buttonClass } from '@/components/ui/Button'
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-(--border) bg-(--bg)/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="font-display text-[22px] font-bold text-accent">
+    <header className="sticky top-0 z-50 border-b border-border bg-bg">
+      <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-2 px-4 sm:px-6">
+        <Link href="/" className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-text">
           Datiz
         </Link>
-        <nav className="flex items-center gap-1 sm:gap-3">
-          <Link href="/#try" className="hidden px-3 py-2 text-[13px] text-(--muted) hover:text-(--text) sm:inline">
+        <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
+          <Link href="/#try" className="hidden min-h-12 items-center px-3 text-[15px] text-muted hover:text-text sm:inline-flex">
             Try it
           </Link>
-          <Link href="/login" className="px-3 py-2 text-[13px] text-(--muted) hover:text-(--text)">
+          <Link href="/login" className="inline-flex min-h-12 items-center px-2 text-[15px] text-muted hover:text-text sm:px-3">
             Sign in
           </Link>
-          <Link
-            href="/#early-access"
-            className="rounded-full bg-(--accent) px-4 py-2 text-[13px] font-medium text-(--on-accent) hover:opacity-85"
-          >
+          <Link href="/#early-access" className={buttonClass({ variant: 'outline', size: 'sm' })}>
             Early access
           </Link>
           <ThemeToggle />
@@ -31,14 +28,14 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-(--border)">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-4 px-4 py-8 text-[13px] text-(--muted) sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <span className="font-(family-name:--font-mono) text-(--accent)">Datiz</span>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/privacy" className="hover:text-(--text)">Privacy</Link>
-          <Link href="/terms" className="hover:text-(--text)">Terms</Link>
-          <Link href="/contact" className="hover:text-(--text)">Contact</Link>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-(--text)">{CONTACT_EMAIL}</a>
+    <footer className="border-t border-border">
+      <div className="mx-auto flex max-w-[1100px] flex-col gap-3 px-4 py-8 text-[14px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <span className="font-display text-[17px] font-bold text-text">Datiz</span>
+        {/* The contact email returns once the domain is owned. See docs/DECISIONS.md. */}
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-2">
+          <Link href="/privacy" className="inline-flex min-h-12 items-center px-2 hover:text-text">Privacy</Link>
+          <Link href="/terms" className="inline-flex min-h-12 items-center px-2 hover:text-text">Terms</Link>
+          <Link href="/contact" className="inline-flex min-h-12 items-center px-2 hover:text-text">Contact</Link>
         </nav>
         <span>© {new Date().getFullYear()} Datiz</span>
       </div>
@@ -51,9 +48,9 @@ export function LegalPage({ title, updated, children }: { title: string; updated
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-[720px] px-4 py-12 sm:px-6 sm:py-16">
-        <h1 className="mb-2 font-(family-name:--font-display) text-[34px] leading-tight">{title}</h1>
-        <p className="mb-10 font-(family-name:--font-mono) text-[12px] text-(--muted)">Last updated {updated}</p>
-        <div className="legal space-y-5 text-[15px] leading-relaxed text-(--text)">{children}</div>
+        <h1 className="mb-2 font-display text-[34px] leading-tight font-semibold text-text">{title}</h1>
+        <p className="mb-10 text-[14px] text-muted">Last updated {updated}</p>
+        <div className="legal space-y-5 text-[16px] leading-relaxed text-text">{children}</div>
       </main>
       <SiteFooter />
     </div>
