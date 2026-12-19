@@ -1,4 +1,4 @@
--- Daily "Spot the bug" puzzle. Safe to re-run. NOT applied yet: needs the owner's yes.
+-- Daily "Spot the bug" puzzle. Safe to re-run. Applied to the live database on 2026-12-19.
 -- Puzzles are rows in challenges with kind = 'puzzle', so record_attempt(),
 -- user_attempts and its UNIQUE (user_id, challenge_id) give XP, streaks and one
 -- scored attempt per puzzle per learner with no new write path.

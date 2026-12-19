@@ -159,3 +159,8 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   the dev challenge preview uses it.
 - Dev only: `DATIZ_LOCAL_PUZZLES=1 npm run dev` serves the repo puzzles (drafts included, puzzle
   14 is today) so /today works without the database. Ignored in production builds.
+- 2026-12-19: migrations 007 and 008 applied to the live database (project `datiz`) through the
+  Supabase connector, with the owner's yes. The seed went in as three batches
+  (`008_puzzle_seed_1_to_10`, `_11_to_20`, `_21_to_30`); every row's checksum matches the repo.
+  Checked after: anon sees 0 puzzles (all drafts), and anon and authenticated both get
+  "permission denied" on `options` and `fixed_query`.
