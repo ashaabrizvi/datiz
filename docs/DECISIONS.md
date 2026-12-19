@@ -175,3 +175,6 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   the mix is now 11 easy, 14 medium, 5 hard. Migration 009 updates the already loaded drafts;
   on a fresh database 008 loads the new text and 009 changes nothing. Applied to the live
   database the same day and checked by hash against the repo. All 30 remain drafts.
+- The owner approved puzzles 2, 5, 6, 13, 19, 20, 21 and 24 on 2026-12-19 (migration 010).
+  The other 22 stay drafts until they are approved. On a date whose puzzle is still a draft,
+  /today shows "The first puzzle is on its way".
