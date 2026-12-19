@@ -94,3 +94,7 @@ Every adapter release that supports `proxy.ts` requires Next.js 16.3.3 or later,
 ## 2026-12-19: No R2 bucket
 
 The incremental cache uses static assets instead of R2, so the free plan covers hosting and no billing setup is needed. Datiz does not use ISR, so nothing is lost.
+
+## 2026-12-19: Workers Builds setup for datiz
+
+The `datiz` Worker deploys through Workers Builds from GitHub (`ashaabrizvi/datiz`). Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`. It reuses the account's existing build token (named "witstreak build token"). For the first deploy the trigger watches the branch `claude/sharp-hypatia-lxzx4m`. After the merge it must watch `main`. Build variables hold only public values: the Supabase URL, the publishable key, `NEXT_PUBLIC_SITE_URL` and `NODE_VERSION`. Server secrets are added by the owner as Worker secrets.
