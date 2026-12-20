@@ -37,3 +37,12 @@ Founder: Ashaab, solo, about one hour a day. Work in phases and stop at the end 
 - Next.js 16 (App Router). Read `node_modules/next/dist/docs/` before using an API you are unsure of. `middleware.ts` is deprecated in favor of `proxy.ts`.
 - Supabase for auth and data. Schema lives in `supabase/migrations/`.
 - Audit and current state: `docs/AUDIT.md`. Decisions log: `docs/DECISIONS.md`.
+
+## Agents (in `.claude/agents/`)
+
+- `ship-check`: run all checks before a commit or merge.
+- `ui-shots`: screenshots in both themes at 390px and 1280px.
+- `content-reviewer`: review user-facing words for truth and clarity.
+- `puzzle-writer` then `puzzle-reviewer`: draft and review daily puzzles.
+- `pr-reporter`: PR description and the owner's short report.
+- `next-steps`: keep `docs/NEXT.md` current.
