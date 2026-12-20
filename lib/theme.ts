@@ -1,4 +1,4 @@
-// Theme preference: 'auto' follows the device, 'light' is Sunrise, 'dark' is Ink.
+// Theme preference: 'light' (Sunrise) is the default, 'dark' is Ink, 'auto' follows the device.
 // The choice lives in localStorage (fast, before paint) and, when signed in, in
 // profiles.theme_pref (follows the user across devices).
 
@@ -12,16 +12,16 @@ export function isThemePref(v: unknown): v is ThemePref {
 }
 
 /**
- * Runs inline at the start of <body>, before first paint. Sets data-theme only
- * for an explicit choice; with no attribute the CSS follows
- * prefers-color-scheme. Then copies the resolved --bg into
+ * Runs inline at the start of <body>, before first paint. Sets data-theme for a
+ * saved choice. With no choice there is no attribute and the page stays light;
+ * data-theme="auto" lets the CSS follow prefers-color-scheme. Then copies the resolved --bg into
  * <meta name="theme-color"> so the phone browser bar matches. The color is read
  * from the stylesheet, so globals.css stays the only place colors live.
  * Keep it tiny and dependency free.
  */
 export const THEME_COLOR_SNIPPET = `var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.setAttribute('name','theme-color');document.head.appendChild(m)}m.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())`
 
-export const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}try{${THEME_COLOR_SNIPPET}}catch(e){}`
+export const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t==='light'||t==='dark'||t==='auto')document.documentElement.setAttribute('data-theme',t)}catch(e){}try{${THEME_COLOR_SNIPPET}}catch(e){}`
 
 /** Copy the current page background into the theme-color meta. Client only. */
 export function syncThemeColor() {
@@ -37,11 +37,9 @@ export function syncThemeColor() {
 /** Apply a preference to the page now. Client only. */
 export function applyThemePref(pref: ThemePref) {
   const root = document.documentElement
-  if (pref === 'auto') root.removeAttribute('data-theme')
-  else root.setAttribute('data-theme', pref)
+  root.setAttribute('data-theme', pref)
   try {
-    if (pref === 'auto') localStorage.removeItem(THEME_STORAGE_KEY)
-    else localStorage.setItem(THEME_STORAGE_KEY, pref)
+    localStorage.setItem(THEME_STORAGE_KEY, pref)
   } catch {
     // Storage can be blocked. The page still switches for this visit.
   }
@@ -53,9 +51,9 @@ export function applyThemePref(pref: ThemePref) {
 export function readThemePref(): ThemePref {
   try {
     const v = localStorage.getItem(THEME_STORAGE_KEY)
-    return isThemePref(v) ? v : 'auto'
+    return isThemePref(v) ? v : 'light'
   } catch {
-    return 'auto'
+    return 'light'
   }
 }
 

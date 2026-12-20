@@ -240,3 +240,14 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - Login and signup still show the word without the icon, since auth pages were out of scope.
 - In Ink the dark outline is hard to see against the dark page. The owner chose to keep the icon
   exactly as it is, since the cream tile stays clearly visible.
+
+## Warm dark theme (2026-12-20)
+
+- At the owner's request, Ink now matches the logo instead of the old cool blue palette: ink
+  brown surfaces (`#1A1310`, `#241A15`), cream text (`#FFF5EE`), a lighter coral accent
+  (`#F27A5E`, so it passes 4.5:1 on dark). Success, error, streak and the blue focus ring are
+  unchanged, so focus stays easy to see. Every contrast pair in the test still passes.
+- Light is now the default. Before, a device set to dark opened the site in dark. Now the site
+  is light until the person picks Dark or Auto (Settings, or the header button). Auto is still
+  offered. The profile column still defaults to 'auto', which cannot tell a real choice from no
+  choice, so a saved 'auto' is not copied across devices. No database change was needed.
