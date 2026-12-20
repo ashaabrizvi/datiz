@@ -134,7 +134,7 @@ export default async function ProfilePage() {
             <p className="mx-auto mt-2 mb-6 max-w-[38ch] text-[15px] text-muted">
               Finish your first challenge and your stats by track show up here.
             </p>
-            <Link href="/challenge" className={buttonClass({ size: 'lg' })}>Start today&apos;s challenge</Link>
+            <Link href="/today" className={buttonClass({ size: 'lg' })}>Play today&apos;s puzzle</Link>
           </Card>
         )}
       </main>

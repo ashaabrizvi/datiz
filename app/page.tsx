@@ -19,7 +19,7 @@ const TRACKS = [
 const STEPS = [
   { n: '01', title: 'One puzzle a day', desc: 'The same puzzle for everyone, about 60 seconds. No sign up needed to play.' },
   { n: '02', title: 'Catch what the AI got wrong', desc: 'An AI wrote the query and slipped in one subtle bug. Pick what is wrong, then see the fix and why AI makes that mistake.' },
-  { n: '03', title: 'Keep the streak', desc: 'Streaks and XP keep you coming back. Miss a day and a monthly streak freeze has your back.' },
+  { n: '03', title: 'Keep the streak', desc: 'Every day you play adds to your streak. Sign in to earn XP for correct answers and keep your streak on any device.' },
 ]
 
 const AUDIENCE = [

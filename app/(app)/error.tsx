@@ -14,11 +14,11 @@ export default function AppError({ reset }: { error: Error & { digest?: string }
           <AlertIcon size={28} className="mx-auto text-error" />
           <h1 className="mt-3 font-display text-[24px] font-semibold text-text">This page did not load</h1>
           <p className="mx-auto mt-2 max-w-[42ch] text-[15px] text-muted">
-            Your streak and answers are safe. It is usually a weak connection. Try again, or go back to today&apos;s challenge.
+            Your streak and answers are safe. It is usually a weak connection. Try again, or go back to today&apos;s puzzle.
           </p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Button size="lg" onClick={reset}>Try again</Button>
-            <Link href="/challenge" className={buttonClass({ variant: 'outline', size: 'lg' })}>Today&apos;s challenge</Link>
+            <Link href="/today" className={buttonClass({ variant: 'outline', size: 'lg' })}>Today&apos;s puzzle</Link>
           </div>
         </section>
       </main>

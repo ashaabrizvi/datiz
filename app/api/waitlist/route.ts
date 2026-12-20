@@ -70,11 +70,11 @@ export async function POST(req: NextRequest) {
     .select('id', { count: 'exact', head: true })
     .lte('created_at', data.created_at)
   const position = count ?? null
-  await sendWaitlistConfirmation(email, position)
+  const emailed = await sendWaitlistConfirmation(email, position)
 
   return NextResponse.json(
     {
-      message: 'You are on the list. Check your inbox for a confirmation.',
+      message: emailed ? 'You are on the list. Check your inbox for a confirmation.' : 'You are on the list.',
       early_offer: position !== null && position <= EARLY_OFFER_SEATS,
     },
     { status: 201 },

@@ -53,24 +53,24 @@ export function DashboardView({ name, xpTotal, xpInfo, accuracy, currentStreak, 
               <><span className="font-semibold text-streak">{currentStreak}-day</span> streak. Keep it going today.</>
             ) : completedToday
               ? 'Challenge done for today. See you tomorrow.'
-              : "Complete today's challenge to start your streak."}
+              : "Play today's puzzle to start your streak."}
           </p>
         </div>
 
-        {/* Today's challenge */}
+        {/* Today's puzzle */}
         <Card className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-[20px] font-semibold text-text">
               {completedToday ? (
                 <span className="inline-flex items-center gap-2"><CheckIcon className="text-success" /> Done for today</span>
-              ) : "Today's challenge"}
+              ) : "Today's puzzle"}
             </h2>
             <p className="mt-1 text-[14px] text-muted">
               {completedToday ? 'Come back tomorrow to keep your streak.' : 'About 60 seconds. One question.'}
             </p>
           </div>
-          <Link href="/challenge" className={buttonClass({ size: 'lg', variant: completedToday ? 'outline' : 'primary', className: 'w-full sm:w-auto' })}>
-            {completedToday ? 'Review challenge' : 'Start challenge'}
+          <Link href="/today" className={buttonClass({ size: 'lg', variant: completedToday ? 'outline' : 'primary', className: 'w-full sm:w-auto' })}>
+            {completedToday ? "See today's puzzle" : "Play today's puzzle"}
           </Link>
         </Card>
 
@@ -154,7 +154,7 @@ export function DashboardView({ name, xpTotal, xpInfo, accuracy, currentStreak, 
             <p className="mx-auto mt-2 mb-6 max-w-[36ch] text-[15px] text-muted">
               Your first one takes about a minute. It starts your streak and your XP.
             </p>
-            <Link href="/challenge" className={buttonClass({ size: 'lg' })}>Start today&apos;s challenge</Link>
+            <Link href="/today" className={buttonClass({ size: 'lg' })}>Play today&apos;s puzzle</Link>
           </Card>
         )}
       </main>

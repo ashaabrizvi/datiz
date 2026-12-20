@@ -12,11 +12,11 @@ const challenge = {
   id: FIRST_CHALLENGE.id,
   track: 'sql',
   difficulty: 'easy',
-  title: 'Catch the AI: revenue since November',
+  title: 'Catch the AI: refund rate per store',
   question: FIRST_CHALLENGE.prompt,
   code_snippet: FIRST_CHALLENGE.aiQuery,
   options: FIRST_CHALLENGE.options.map(o => ({ label: o.id.toUpperCase(), text: o.text })),
-  tags: ['operator-precedence', 'filters'],
+  tags: ['filters', 'rates'],
 }
 
 // Three earlier days this week, so the dots show a mix of states.
@@ -47,7 +47,7 @@ export function ChallengePreview({ empty = false, fail = false }: { empty?: bool
           }
         }}
         explain={async (_selected, onChunk) => {
-          onChunk('Read the WHERE clause the way SQL does: AND binds first, so the date filter only sticks to shipped orders.')
+          onChunk('WHERE runs before COUNT(*), so the bottom of the fraction only counts refunded orders.')
         }}
       />
       <BottomNav current="/challenge" />

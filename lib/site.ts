@@ -9,3 +9,7 @@ export const EARLY_OFFER_SEATS = 100
 // Landing hero for the daily puzzle.
 export const HEADLINE = 'Spot the bug in AI-written data work.'
 export const SUBLINE = 'One puzzle a day. About 60 seconds. Free.'
+
+// The day daily puzzles start, as YYYY-MM-DD on each player's own calendar.
+// Before it, /today shows the pre-launch message. Change the date here only.
+export const LAUNCH_DATE = '2027-01-01'
