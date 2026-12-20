@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { buttonClass } from '@/components/ui/Button'
 import { CrossIcon } from '@/components/ui/Icons'
+import { Logo } from '@/components/brand/Logo'
 
 const APP_LINKS = [
   { href: '/today', label: 'Today' },
@@ -23,8 +24,8 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
     <>
       <header className="sticky top-0 z-50 border-b border-border bg-bg">
         <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-accent">
-            Datiz
+          <Link href="/" aria-label="Datiz home" className="inline-flex min-h-12 items-center">
+            <Logo size={28} />
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">
@@ -66,7 +67,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
           <div className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
           <nav aria-label="Menu" className="relative ml-auto flex h-full w-[300px] flex-col border-l border-border bg-card">
             <div className="flex h-16 items-center justify-between border-b border-border px-6">
-              <span className="font-display text-[20px] font-bold text-accent">Datiz</span>
+              <Logo size={24} />
               <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-12 w-12 items-center justify-center rounded-control text-muted hover:text-text"><CrossIcon size={20} /></button>
             </div>
             <div className="flex flex-1 flex-col gap-1 p-6">
