@@ -8,7 +8,8 @@
 
   Themes:
   - Sunrise (light) is the base.
-  - Ink (dark) applies when the device prefers dark and the user has not
+  - Ink (dark) is warm, built from the logo: ink brown surfaces, cream text,
+    coral accent. It applies when the device prefers dark and the user has not
     picked Light, or when the user picked Dark. The two Ink blocks below must
     stay identical; tests/theme.test.ts checks that.
   - The user choice is written to <html data-theme> by the inline script in
@@ -51,20 +52,20 @@
     color-scheme: dark;
 
     /* Ink */
-    --bg: #0E1117;
-    --card: #161B22;
-    --text: #E6EDF3;
-    --muted: #9BA7B4;
-    --accent: #6EA8FE;
-    --on-accent: #0A1628;
-    --control: #6B7787;
-    --border: #30363D;
+    --bg: #1A1310;
+    --card: #241A15;
+    --text: #FFF5EE;
+    --muted: #C4B1A5;
+    --accent: #F27A5E;
+    --on-accent: #1A1310;
+    --control: #8F796D;
+    --border: #3D2E26;
     --success: #7EE2A8;
     --error: #FFA198;
     --streak: #F2C46D;
     --focus: #9EC5FF;
-    --chip: #E6EDF3;
-    --scrim: rgb(1 4 9 / 0.7);
+    --chip: #FFF5EE;
+    --scrim: rgb(14 9 7 / 0.7);
   }
 }
 
@@ -72,20 +73,20 @@
   color-scheme: dark;
 
   /* Ink */
-  --bg: #0E1117;
-  --card: #161B22;
-  --text: #E6EDF3;
-  --muted: #9BA7B4;
-  --accent: #6EA8FE;
-  --on-accent: #0A1628;
-  --control: #6B7787;
-  --border: #30363D;
+  --bg: #1A1310;
+  --card: #241A15;
+  --text: #FFF5EE;
+  --muted: #C4B1A5;
+  --accent: #F27A5E;
+  --on-accent: #1A1310;
+  --control: #8F796D;
+  --border: #3D2E26;
   --success: #7EE2A8;
   --error: #FFA198;
   --streak: #F2C46D;
   --focus: #9EC5FF;
-  --chip: #E6EDF3;
-  --scrim: rgb(1 4 9 / 0.7);
+  --chip: #FFF5EE;
+  --scrim: rgb(14 9 7 / 0.7);
 }
 
 /* Tailwind names for the tokens: bg-card, text-muted, border-control, ... */

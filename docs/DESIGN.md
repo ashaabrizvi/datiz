@@ -16,20 +16,20 @@ Every session that touches UI follows this file.
 
 | Token | Sunrise | Ink | Use |
 |---|---|---|---|
-| `--bg` | `#FFF5EE` | `#0E1117` | Page, code blocks, browser bar (`theme-color`) |
-| `--card` | `#FFFFFF` | `#161B22` | Cards, options, inputs, bottom nav |
-| `--text` | `#2B1D17` | `#E6EDF3` | Body text, progress fill, today ring |
-| `--muted` | `#6B5448` | `#9BA7B4` | Secondary text, line numbers, inactive nav |
-| `--accent` | `#C93C22` | `#6EA8FE` | Main action, links, selected answer only |
-| `--on-accent` | `#FFFFFF` | `#0A1628` | Text on the main action |
-| `--control` | `#8F7466` | `#6B7787` | Borders of options, inputs, outline buttons (3:1) |
-| `--border` | `#E8D5C6` | `#30363D` | Card edges and dividers. Decorative only |
+| `--bg` | `#FFF5EE` | `#1A1310` | Page, code blocks, browser bar (`theme-color`) |
+| `--card` | `#FFFFFF` | `#241A15` | Cards, options, inputs, bottom nav |
+| `--text` | `#2B1D17` | `#FFF5EE` | Body text, progress fill, today ring |
+| `--muted` | `#6B5448` | `#C4B1A5` | Secondary text, line numbers, inactive nav |
+| `--accent` | `#C93C22` | `#F27A5E` | Main action, links, selected answer only |
+| `--on-accent` | `#FFFFFF` | `#1A1310` | Text on the main action |
+| `--control` | `#8F7466` | `#8F796D` | Borders of options, inputs, outline buttons (3:1) |
+| `--border` | `#E8D5C6` | `#3D2E26` | Card edges and dividers. Decorative only |
 | `--success` | `#1E6B3D` | `#7EE2A8` | "Correct" result line, done items |
 | `--error` | `#B3261E` | `#FFA198` | Wrong answer outline and word, form errors |
 | `--streak` | `#8A5200` | `#F2C46D` | Streak number, done-day dots |
 | `--focus` | `#2F4FBF` | `#9EC5FF` | Keyboard focus ring (3px) |
-| `--chip` | `#9C2E18` | `#E6EDF3` | Outlined chip text |
-| `--scrim` | warm 45% | near black 70% | Behind the phone menu |
+| `--chip` | `#9C2E18` | `#FFF5EE` | Outlined chip text |
+| `--scrim` | warm 45% | warm near black 70% | Behind the phone menu |
 
 To add a colour: add it to **all three** blocks in `globals.css`, map it in `@theme inline`, add its pairs to `lib/design/contrast.ts`, run the tests. If a pair fails, change the token, not the test.
 
