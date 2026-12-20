@@ -4,6 +4,12 @@ export const EVENT_NAMES = [
   'first_challenge_started',
   'first_challenge_solved',
   'waitlist_joined',
+  // Daily puzzle. Props: puzzle number, correct, seconds, method. Never personal data.
+  'puzzle_viewed',
+  'puzzle_answered',
+  'share_clicked',
+  'signup_prompt_shown',
+  'signup_after_win',
 ] as const
 
 export type EventName = (typeof EVENT_NAMES)[number]

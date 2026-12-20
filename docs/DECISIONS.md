@@ -132,3 +132,57 @@ The `datiz` Worker deploys through Workers Builds from GitHub (`ashaabrizvi/dati
 ## 2026-12-19: AI model is one setting, default Claude Haiku 5.5
 
 The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previous Haiku generation. The current Haiku on the Anthropic models page is Claude Haiku 5.5 (`claude-haiku-5-5`), and it is cheaper ($0.10 / $0.50 per million tokens against $1 / $5). The model now comes from `AI_MODEL`, with `claude-haiku-5-5` as the default. To go back, set `AI_MODEL=claude-haiku-4-5-20251001` in the Worker settings. Haiku 5.5 thinks before answering by default and that counts toward the output cap, so `max_tokens` went from 400 to 2000. The prompt still asks for at most 3 short paragraphs, and only answer text reaches the learner. The key stays only in the `ANTHROPIC_API_KEY` Worker secret. Deploys run with `--keep-vars` so a dashboard value for `AI_MODEL` is not wiped by the next push.
+
+## Daily "Spot the bug" puzzle (feat/daily-puzzle)
+
+- Puzzles are rows in `challenges` with `kind = 'puzzle'`, not a new table. That keeps one write
+  path: signed in answers go through `record_attempt()`, and `UNIQUE (user_id, challenge_id)`
+  gives one scored attempt per puzzle. `published_at` is the publish_date. See docs/PUZZLE_AUDIT.md.
+- The browser-measured time is untrusted, so signed in puzzle answers pass `p_time_ms = NULL`.
+  No speed bonus XP for puzzles; the time is used only in the share text.
+- A repeat answer by a signed in learner returns their first scored answer, not the new pick.
+- `bug_type` is never readable by client roles: it names the bug, so it would spoil the puzzle.
+- The learner's time zone reaches the server through a `datiz_tz` cookie set on first view.
+  Without it the server uses UTC, and the page refreshes once if the learner's date differs.
+  The privacy page now mentions this cookie and the local storage used by anonymous play.
+- 30 puzzles with each listed bug type at most twice is impossible with 14 types (max 28).
+  Added two types: `null_not_equal` (`<>` silently drops NULL rows) and `null_arithmetic`
+  (`a + NULL` is NULL). Every listed type is used exactly twice, the two new ones once.
+- Puzzle SQL is portable (runs on SQLite for the verifier, reads as Postgres for learners):
+  text dates, no `DATE '...'` literals, no casts, explicit UTC bounds for time zone puzzles.
+- The verifier uses Node's built in `node:sqlite` (Node 22.5+), so no new dependency. Each
+  wrong option carries the query you would get by acting on it. Limit: it proves queries, not
+  wording. A human still has to check that each option's text matches its query.
+- Publish dates are proposals: puzzle 1 on 2027-01-01, one a day. Shift them before approving.
+- The landing preview fetches today's puzzle in the browser so the landing page stays static.
+- The static landing sample (`FirstChallenge`) is gone; `lib/firstChallenge.ts` stays because
+  the dev challenge preview uses it.
+- Dev only: `DATIZ_LOCAL_PUZZLES=1 npm run dev` serves the repo puzzles (drafts included, puzzle
+  14 is today) so /today works without the database. Ignored in production builds.
+- 2026-12-19: migrations 007 and 008 applied to the live database (project `datiz`) through the
+  Supabase connector, with the owner's yes. The seed went in as three batches
+  (`008_puzzle_seed_1_to_10`, `_11_to_20`, `_21_to_30`); every row's checksum matches the repo.
+  Checked after: anon sees 0 puzzles (all drafts), and anon and authenticated both get
+  "permission denied" on `options` and `fixed_query`.
+- Puzzle review tooling: a skill (`.claude/skills/datiz-puzzle-review`, also uploadable to
+  claude.ai as a zip), a read only Claude Code subagent (`.claude/agents/puzzle-reviewer.md`) and
+  a generated packet `docs/PUZZLE_REVIEW.md` (`npm run puzzles:review`, kept in sync by a test).
+  The reviewer only advises; the owner approves puzzles.
+- First review pass (2026-12-19): 8 puzzles passed as written, 22 got wording fixes. The main
+  themes were facts the answer depends on that only appeared in the right option (now stated in
+  the prompt), explanations that cited sample rows the learner never sees, and right options that
+  stood out by being the only one describing a consequence. Puzzle 30 moved from hard to easy, so
+  the mix is now 11 easy, 14 medium, 5 hard. Migration 009 updates the already loaded drafts;
+  on a fresh database 008 loads the new text and 009 changes nothing. Applied to the live
+  database the same day and checked by hash against the repo. All 30 remain drafts.
+- The owner approved puzzles 2, 5, 6, 13, 19, 20, 21 and 24 on 2026-12-19 (migration 010).
+  The other 22 stay drafts until they are approved. On a date whose puzzle is still a draft,
+  /today shows "The first puzzle is on its way".
+- Second review pass (2026-12-19): 16 of the 22 edited puzzles passed. Five of the six issues it
+  found came from first-pass edits that were only checked with the SQL verifier, and one (puzzle
+  23 repeating puzzle 10) was missed because the set was split across reviewers. The six were fixed
+  and checked by hand against the review checklist, puzzle 23 moved from hard to medium (mix now
+  11 easy, 15 medium, 4 hard), and the owner approved all 22 the same day (migration 011). All 30
+  puzzles are now approved, one per day from 1 to 30 Jan 2027.
+- Review process from now on: one reviewer sees the whole set, and every fix is checked against
+  the full checklist before it is applied. No repeat review rounds. The skill says this.

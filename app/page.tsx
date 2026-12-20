@@ -1,12 +1,12 @@
 import { SiteFooter, SiteHeader } from '@/components/marketing/SiteChrome'
-import { FirstChallenge } from '@/components/marketing/FirstChallenge'
+import { TodayPreview } from '@/components/marketing/TodayPreview'
 import { EarlyAccessForm } from '@/components/marketing/EarlyAccessForm'
 import { LandingView } from '@/components/marketing/LandingView'
 import { ProgressPreview } from '@/components/marketing/ProgressPreview'
 import { buttonClass } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { CheckIcon } from '@/components/ui/Icons'
-import { EARLY_OFFER_SEATS, TAGLINE, TAGLINE_2 } from '@/lib/site'
+import { EARLY_OFFER_SEATS, HEADLINE, SUBLINE } from '@/lib/site'
 
 // Only SQL is live today. The others are marked so nobody signs up expecting them.
 const TRACKS = [
@@ -17,8 +17,8 @@ const TRACKS = [
 ]
 
 const STEPS = [
-  { n: '01', title: 'One challenge a day', desc: 'About five minutes. Short enough to keep, hard enough to count.' },
-  { n: '02', title: 'Catch what the AI got wrong', desc: 'AI Review challenges show you AI-written work with a subtle flaw. Find it, fix it, explain it.' },
+  { n: '01', title: 'One puzzle a day', desc: 'The same puzzle for everyone, about 60 seconds. No sign up needed to play.' },
+  { n: '02', title: 'Catch what the AI got wrong', desc: 'An AI wrote the query and slipped in one subtle bug. Pick what is wrong, then see the fix and why AI makes that mistake.' },
   { n: '03', title: 'Keep the streak', desc: 'Streaks and XP keep you coming back. Miss a day and a monthly streak freeze has your back.' },
 ]
 
@@ -35,33 +35,33 @@ export default function LandingPage() {
       <SiteHeader />
 
       <main>
-        {/* Hero. Kept short so the sample challenge starts above the fold. */}
+        {/* Hero. Kept short so today's puzzle starts above the fold. */}
         <section className="mx-auto max-w-[760px] px-4 pt-6 pb-6 text-center sm:px-6 sm:pt-10 sm:pb-8">
           <p className="mb-2 text-[14px] font-semibold text-muted">
-            Daily practice for data work
+            Daily puzzle for people who work with data
           </p>
           <h1 className="mb-3 font-display text-[clamp(28px,4.4vw,44px)] leading-[1.1] font-semibold tracking-[-0.01em] text-text">
-            {TAGLINE}
+            {HEADLINE}
           </h1>
           <p className="mx-auto mb-5 max-w-[520px] text-[16px] leading-relaxed text-text sm:text-[17px]">
-            {TAGLINE_2}
+            {SUBLINE}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <a href="#try" className={buttonClass({ size: 'lg' })}>
-              Try today&apos;s challenge
+            <a href="/today" className={buttonClass({ size: 'lg' })}>
+              Play today&apos;s puzzle
             </a>
             <a href="#early-access" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">
               Join early access
             </a>
           </div>
           <p className="mt-2 text-[13px] text-muted">
-            No sign up needed to try. Free plan forever.
+            No sign up needed to play.
           </p>
         </section>
 
-        {/* First challenge */}
-        <section id="try" aria-label="Try a sample challenge" className="mx-auto max-w-[720px] scroll-mt-20 px-4 pb-16 sm:px-6">
-          <FirstChallenge />
+        {/* Preview of today's puzzle */}
+        <section id="try" aria-label="Today's puzzle" className="mx-auto max-w-[720px] scroll-mt-20 px-4 pb-16 sm:px-6">
+          <TodayPreview />
         </section>
 
         {/* How it works */}
@@ -84,9 +84,9 @@ export default function LandingPage() {
         {/* Tracks */}
         <section className="border-t border-border">
           <div className="mx-auto max-w-[1000px] px-4 py-16 sm:px-6 sm:py-20">
-            <h2 className="mb-3 text-center font-display text-[clamp(26px,4vw,38px)] font-semibold text-text">Four tracks at launch</h2>
+            <h2 className="mb-3 text-center font-display text-[clamp(26px,4vw,38px)] font-semibold text-text">SQL now, more tracks coming</h2>
             <p className="mx-auto mb-10 max-w-[560px] text-center text-[15px] text-muted">
-              Every track includes AI Review mode. AI writes the query or analysis, you find the flaw.
+              Daily puzzles start with SQL. Python, Excel and Business Case are coming soon.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {TRACKS.map(t => (
@@ -108,7 +108,7 @@ export default function LandingPage() {
               <div className="mb-2 text-[14px] font-semibold whitespace-nowrap text-text sm:mb-0">AI Review</div>
               <p className="text-[15px] leading-relaxed text-text">
                 AI tools write a lot of queries now. The skill that matters is spotting when they are wrong.
-                AI Review challenges train exactly that, in every track.
+                The daily puzzle trains exactly that.
               </p>
             </div>
           </div>

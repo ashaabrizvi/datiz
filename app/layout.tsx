@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Fraunces, DM_Sans, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
-import { SITE_NAME, SITE_URL, TAGLINE, TAGLINE_2 } from '@/lib/site'
+import { HEADLINE, SITE_NAME, SITE_URL, SUBLINE } from '@/lib/site'
 import { THEME_INIT_SCRIPT } from '@/lib/theme'
 
 // Font roles: Fraunces for greetings and titles, DM Sans for UI, IBM Plex Mono
@@ -30,19 +30,19 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME}: ${TAGLINE}`,
+    default: `${SITE_NAME}: ${HEADLINE}`,
     template: `%s | ${SITE_NAME}`,
   },
-  description: `${TAGLINE} ${TAGLINE_2} One short SQL, Python, Excel or Business Case challenge a day.`,
+  description: `${SUBLINE} An AI wrote a SQL query with one subtle bug. Spot it, see the fix, keep your streak.`,
   alternates: { canonical: '/' },
   openGraph: {
-    title: `${SITE_NAME}: ${TAGLINE}`,
-    description: TAGLINE_2,
+    title: `${SITE_NAME}: ${HEADLINE}`,
+    description: SUBLINE,
     url: SITE_URL,
     siteName: SITE_NAME,
     type: 'website',
   },
-  twitter: { card: 'summary_large_image', title: SITE_NAME, description: `${TAGLINE} ${TAGLINE_2}` },
+  twitter: { card: 'summary_large_image', title: `${SITE_NAME}: ${HEADLINE}`, description: SUBLINE },
 }
 
 export default function RootLayout({

@@ -1,0 +1,66 @@
+// Which puzzle a learner sees. Same rule as streaks in record_attempt(): the
+// learner's IANA time zone decides the date, and an unknown zone falls back to UTC.
+
+const DAY_MS = 86_400_000
+
+export function isValidTimeZone(tz: unknown): tz is string {
+  if (typeof tz !== 'string' || tz.length === 0 || tz.length > 64) return false
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** YYYY-MM-DD in the given zone. */
+export function localDate(now: Date, tz: string | null | undefined): string {
+  const zone = isValidTimeZone(tz) ? tz : 'UTC'
+  // en-CA formats as YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}
+
+export function addDays(date: string, days: number): string {
+  const t = Date.parse(`${date}T00:00:00Z`) + days * DAY_MS
+  return new Date(t).toISOString().slice(0, 10)
+}
+
+/**
+ * The latest publish_date a learner may be served. Their local date, but never
+ * more than one day ahead of UTC, matching the database policy.
+ */
+export function servableUntil(now: Date, tz: string | null | undefined): string {
+  const local = localDate(now, tz)
+  const cap = addDays(now.toISOString().slice(0, 10), 1)
+  return local < cap ? local : cap
+}
+
+export interface Dated {
+  publishDate: string
+}
+
+/**
+ * Picks the puzzle for a date from approved puzzles. Today's if there is one,
+ * otherwise the most recent earlier one, flagged so the page can say so.
+ */
+export function pickForDate<T extends Dated>(puzzles: T[], date: string): { puzzle: T; isToday: boolean } | null {
+  let best: T | null = null
+  for (const p of puzzles) {
+    if (p.publishDate <= date && (!best || p.publishDate > best.publishDate)) best = p
+  }
+  return best ? { puzzle: best, isToday: best.publishDate === date } : null
+}
+
+/** Milliseconds until the next local midnight, for the "come back tomorrow" countdown. */
+export function msUntilLocalMidnight(now: Date): number {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  return Math.max(0, next.getTime() - now.getTime())
+}
+
+export function formatCountdown(ms: number): string {
+  const total = Math.floor(ms / 1000)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
