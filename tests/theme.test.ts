@@ -23,6 +23,11 @@ describe('theme tokens', () => {
     expect(Object.keys(inkManual).sort()).toEqual(Object.keys(sunrise).sort())
   })
 
+  it('is light unless Dark or Auto was chosen', () => {
+    expect(css).toContain(':root[data-theme="auto"] {')
+    expect(css).not.toContain(':root:not([data-theme="light"])')
+  })
+
   it('keeps the two Ink blocks identical', () => {
     expect(inkAuto).toEqual(inkManual)
   })
@@ -85,8 +90,8 @@ describe('theme preference', () => {
     expect(isThemePref(null)).toBe(false)
   })
 
-  it('init script only sets explicit choices and survives blocked storage', () => {
-    expect(THEME_INIT_SCRIPT).toContain("t==='light'||t==='dark'")
+  it('init script only sets saved choices and survives blocked storage', () => {
+    expect(THEME_INIT_SCRIPT).toContain("t==='light'||t==='dark'||t==='auto'")
     expect(THEME_INIT_SCRIPT.startsWith('try{')).toBe(true)
   })
 

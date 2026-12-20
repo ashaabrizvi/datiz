@@ -7,13 +7,13 @@
   var(--token). No hex values anywhere else.
 
   Themes:
-  - Sunrise (light) is the base.
+  - Sunrise is the default: with no choice made, the site is light.
   - Ink (dark) is warm, built from the logo: ink brown surfaces, cream text,
-    coral accent. It applies when the device prefers dark and the user has not
-    picked Light, or when the user picked Dark. The two Ink blocks below must
+    coral accent. It applies when the user picked Dark, or picked Auto and the
+    device prefers dark. The two Ink blocks below must
     stay identical; tests/theme.test.ts checks that.
   - The user choice is written to <html data-theme> by the inline script in
-    app/layout.tsx before first paint. No attribute means Auto.
+    app/layout.tsx before first paint. No attribute means light.
 
   Borders: --control is for things you press or type in (options, inputs,
   outline buttons) and passes 3:1. --border is decorative (card edges,
@@ -48,7 +48,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root[data-theme="auto"] {
     color-scheme: dark;
 
     /* Ink */

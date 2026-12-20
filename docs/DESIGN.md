@@ -61,7 +61,7 @@ Loaded with `next/font` in `app/layout.tsx`.
 
 ## Themes
 
-- Default is **Auto** (follows the device). Settings has Auto, Light (Sunrise), Dark (Ink). The header button flips Light and Dark.
+- Default is **Light** (Sunrise) until the user picks something. Settings has Auto (follows the device), Light, Dark (Ink). The header button flips Light and Dark.
 - Stored in `localStorage` (`datiz-theme`) and, when signed in, `profiles.theme_pref`.
 - **No flash**: an inline script at the start of `<body>` sets `<html data-theme>` before paint, then writes `<meta name="theme-color">` from `--bg`. With no attribute, CSS follows the device.
 
