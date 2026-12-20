@@ -238,3 +238,5 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - `datiz-icon-512.png` is the tile version, matching `datiz-icon.svg` and the owner's icon pack.
   The waitlist email loads that file as asked, so the email shows the tile version for now.
 - Login and signup still show the word without the icon, since auth pages were out of scope.
+- In Ink the dark outline is hard to see against the dark page. The owner chose to keep the icon
+  exactly as it is, since the cream tile stays clearly visible.
