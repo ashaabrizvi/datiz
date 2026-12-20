@@ -214,3 +214,7 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   the streak on any device, which matches `record_attempt`.
 - The waitlist reply only says "Check your inbox" when the confirmation email was actually sent.
   Today no email key is set, so it says "You are on the list."
+- The preview puzzle at /sample was swapped. The old one used the same bug and nearly the same
+  scenario as the 1 January puzzle. The new one (refund rate per store, where a WHERE filter also
+  shrinks the denominator) uses a bug type that none of the 30 daily puzzles use. A test proves
+  it with SQLite and checks that no daily puzzle has that bug type.
