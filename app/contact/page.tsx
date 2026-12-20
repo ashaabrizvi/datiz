@@ -10,26 +10,16 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <LegalPage title="Contact" updated="16 December 2026">
-      <p>
-        Datiz is built by one person. Feedback, bug reports, challenge ideas and privacy requests all go to the same inbox,
-        and every email is read.
-      </p>
+    <LegalPage title="Contact" updated="20 December 2026">
+      <p>For feedback, bug reports, puzzle ideas or privacy requests, email us.</p>
       {EMAIL ? (
-        <>
-          <p>
-            <a href={`mailto:${EMAIL}`} className={buttonClass({ size: 'lg' })}>
-              {EMAIL}
-            </a>
-          </p>
-          <p className="text-muted">
-            For a privacy request, such as deleting your data, put &quot;Privacy&quot; in the subject line. We reply within 30 days, usually much sooner.
-          </p>
-        </>
-      ) : (
-        <p className="text-muted">
-          The contact address goes live with the Datiz domain, very soon. It will be listed on this page.
+        <p>
+          <a href={`mailto:${EMAIL}`} className={buttonClass({ size: 'lg' })}>
+            {EMAIL}
+          </a>
         </p>
+      ) : (
+        <p className="text-muted">Contact email coming soon.</p>
       )}
     </LegalPage>
   )

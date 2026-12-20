@@ -218,3 +218,10 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   scenario as the 1 January puzzle. The new one (refund rate per store, where a WHERE filter also
   shrinks the denominator) uses a bug type that none of the 30 daily puzzles use. A test proves
   it with SQLite and checks that no daily puzzle has that bug type.
+
+## Shorter contact, terms and privacy (2026-12-20)
+
+- The owner asked for plain, short pages. Contact is one line plus the email, or "Contact email
+  coming soon" until `CONTACT_EMAIL_LIVE` is turned on. Terms are six bullet points with no
+  governing law clause. Privacy covers what is collected, who processes it and how to ask for
+  deletion. Resend is not listed because no email is sent today; add it back when it is.
