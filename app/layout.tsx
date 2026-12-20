@@ -30,7 +30,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME}: ${HEADLINE}`,
+    default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
   description: `${SUBLINE} An AI wrote a SQL query with one subtle bug. Spot it, see the fix, keep your streak.`,

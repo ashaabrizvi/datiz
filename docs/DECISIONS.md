@@ -186,3 +186,13 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   puzzles are now approved, one per day from 1 to 30 Jan 2027.
 - Review process from now on: one reviewer sees the whole set, and every fix is checked against
   the full checklist before it is applied. No repeat review rounds. The skill says this.
+
+## Navigation and brand colour (2026-12-20)
+
+- The Datiz logo always links to the home page, signed in or not.
+- In the signed-in nav, Today now opens the daily puzzle (/today) and the older practice
+  challenge moved to a new Practice item (/challenge). Signed-in visitors on /today keep the app
+  navigation instead of the marketing header.
+- The browser tab title is just "Datiz" on the home page. Share cards keep the full headline.
+- The logo and the current nav item use the accent colour, so the header is not plain text in
+  dark mode. The current item is also bold and underlined, so colour is not the only signal.

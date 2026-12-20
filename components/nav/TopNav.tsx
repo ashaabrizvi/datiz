@@ -7,7 +7,8 @@ import { buttonClass } from '@/components/ui/Button'
 import { CrossIcon } from '@/components/ui/Icons'
 
 const APP_LINKS = [
-  { href: '/challenge', label: 'Today' },
+  { href: '/today', label: 'Today' },
+  { href: '/challenge', label: 'Practice' },
   { href: '/dashboard', label: 'Progress' },
   { href: '/leaderboard', label: 'Ranks' },
   { href: '/profile', label: 'Profile' },
@@ -22,7 +23,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
     <>
       <header className="sticky top-0 z-50 border-b border-border bg-bg">
         <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4 sm:px-6">
-          <Link href={isAuth ? '/challenge' : '/'} className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-text">
+          <Link href="/" className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-accent">
             Datiz
           </Link>
 
@@ -65,7 +66,7 @@ export function TopNav({ isAuth = false }: { isAuth?: boolean }) {
           <div className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
           <nav aria-label="Menu" className="relative ml-auto flex h-full w-[300px] flex-col border-l border-border bg-card">
             <div className="flex h-16 items-center justify-between border-b border-border px-6">
-              <span className="font-display text-[20px] font-bold text-text">Datiz</span>
+              <span className="font-display text-[20px] font-bold text-accent">Datiz</span>
               <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-12 w-12 items-center justify-center rounded-control text-muted hover:text-text"><CrossIcon size={20} /></button>
             </div>
             <div className="flex flex-1 flex-col gap-1 p-6">
@@ -87,7 +88,7 @@ function NavLink({ href, active, children }: { href: string; active?: boolean; c
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`inline-flex min-h-12 items-center border-b-2 px-3 text-[15px] ${active ? 'border-accent font-semibold text-text' : 'border-transparent font-medium text-muted hover:text-text'}`}
+      className={`inline-flex min-h-12 items-center border-b-2 px-3 text-[15px] ${active ? 'border-accent font-semibold text-accent' : 'border-transparent font-medium text-muted hover:text-text'}`}
     >
       {children}
     </Link>
