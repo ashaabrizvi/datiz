@@ -196,3 +196,21 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - The browser tab title is just "Datiz" on the home page. Share cards keep the full headline.
 - The logo and the current nav item use the accent colour, so the header is not plain text in
   dark mode. The current item is also bold and underlined, so colour is not the only signal.
+
+## Pre-launch state, header and claims (2026-12-20)
+
+- The launch date is one setting, `LAUNCH_DATE` in `lib/site.ts`. Before it, /today (and the
+  Today tab, which opens /today) says "Launching 1 January. Try a preview puzzle now." with a
+  link to the preview puzzle and the early access form. The date is compared with the player's
+  own calendar date.
+- The preview puzzle lives at /sample. It is the earlier home page challenge, checked in the
+  browser against a fixed answer, with the early access form below it.
+- Signed-in visitors on the home page see Today and an account menu instead of Sign in. The menu
+  holds Progress, Practice, Profile, Settings and Sign out. Sign out did not exist before.
+- Every link that says today opens /today. Only the Practice tab and the practice screen itself
+  open /challenge. The "Practise more challenges" link under the daily puzzle was removed.
+- Claims audit: the landing page promised a monthly streak freeze, which does not exist. The
+  step now says that each day you play adds to your streak, and that signing in earns XP and keeps
+  the streak on any device, which matches `record_attempt`.
+- The waitlist reply only says "Check your inbox" when the confirmation email was actually sent.
+  Today no email key is set, so it says "You are on the list."

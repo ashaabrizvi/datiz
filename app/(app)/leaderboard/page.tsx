@@ -37,9 +37,9 @@ export default async function LeaderboardPage() {
             <div className="px-6 py-10 text-center">
               <h2 className="font-display text-[20px] font-semibold text-text">No scores yet this week</h2>
               <p className="mx-auto mt-2 mb-6 max-w-[36ch] text-[15px] text-muted">
-                Answer today&apos;s challenge and your name goes on the board.
+                Answer today&apos;s puzzle and your name goes on the board.
               </p>
-              <Link href="/challenge" className={buttonClass({ size: 'lg' })}>Start today&apos;s challenge</Link>
+              <Link href="/today" className={buttonClass({ size: 'lg' })}>Play today&apos;s puzzle</Link>
             </div>
           ) : (
             <table className="w-full border-collapse text-left">

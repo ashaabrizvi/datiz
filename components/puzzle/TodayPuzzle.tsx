@@ -10,7 +10,7 @@ import type { AnswerResult, OptionId, PublicPuzzle } from '@/lib/puzzles/types'
 import { OptionButton, type OptionState } from '@/components/challenge/OptionButton'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
-import { AlertIcon, ArrowIcon, CheckIcon, StatusLine } from '@/components/ui/Icons'
+import { AlertIcon, CheckIcon, StatusLine } from '@/components/ui/Icons'
 import { CodeBlock, Countdown, QuietTimer, TableList } from './parts'
 
 type Phase = 'idle' | 'checking' | 'error' | 'done'
@@ -357,9 +357,6 @@ function SolvedPanel({ number, correct, seconds, streak, siteUrl, signedIn, show
             {copied ? <><CheckIcon /> Copied</> : canShare ? 'Share your result' : 'Copy your result'}
           </button>
         </div>
-        <Link href="/challenge" className="inline-flex min-h-12 items-center gap-2 text-[15px] font-semibold text-accent underline underline-offset-4">
-          Practise more challenges <ArrowIcon />
-        </Link>
       </div>
       <p className="sr-only" role="status">{copied ? 'Result copied' : ''}</p>
     </section>

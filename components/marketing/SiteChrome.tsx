@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { ThemeToggle } from '@/components/theme/ThemeToggle'
-import { buttonClass } from '@/components/ui/Button'
+import { HeaderNav } from './HeaderNav'
 
 export function SiteHeader() {
   return (
@@ -9,18 +8,7 @@ export function SiteHeader() {
         <Link href="/" className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-accent">
           Datiz
         </Link>
-        <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
-          <Link href="/today" className="hidden min-h-12 items-center px-3 text-[15px] text-muted hover:text-text sm:inline-flex">
-            Today&apos;s puzzle
-          </Link>
-          <Link href="/login" className="inline-flex min-h-12 items-center px-2 text-[15px] text-muted hover:text-text sm:px-3">
-            Sign in
-          </Link>
-          <Link href="/#early-access" className={buttonClass({ variant: 'outline', size: 'sm' })}>
-            Early access
-          </Link>
-          <ThemeToggle />
-        </nav>
+        <HeaderNav />
       </div>
     </header>
   )
