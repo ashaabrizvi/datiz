@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/marketing/SiteChrome'
+import { BottomNav } from '@/components/nav/BottomNav'
+import { TopNav } from '@/components/nav/TopNav'
 import { TodayPuzzle } from '@/components/puzzle/TodayPuzzle'
 import { buttonClass } from '@/components/ui/Button'
 import { currentUserId, getPriorAnswer, getPuzzleWithKey } from '@/lib/puzzles/server'
@@ -26,11 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TodayPage() {
   const today = await loadToday()
 
-  let signedIn = false
+  const userId = await currentUserId()
+  const signedIn = Boolean(userId)
   let prior: AnswerResult | null = null
   if (today) {
-    const userId = await currentUserId()
-    signedIn = Boolean(userId)
     if (userId) {
       const full = await getPuzzleWithKey(today.puzzle.number)
       const done = full ? await getPriorAnswer(userId, full) : null
@@ -42,8 +43,9 @@ export default async function TodayPage() {
 
   return (
     <div className="min-h-screen bg-bg">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-[720px] px-4 pt-6 pb-24 sm:px-6 sm:pt-10 md:pb-16">
+      {/* Signed-in visitors keep the app navigation; everyone else sees the site header. */}
+      {signedIn ? <TopNav isAuth /> : <SiteHeader />}
+      <main className="mx-auto w-full max-w-[720px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 md:pb-16">
         {today ? (
           <TodayPuzzle
             // Remount when the server picks a different puzzle (for example after the time zone is known).
@@ -64,6 +66,7 @@ export default async function TodayPage() {
         )}
       </main>
       <SiteFooter />
+      {signedIn && <BottomNav />}
     </div>
   )
 }

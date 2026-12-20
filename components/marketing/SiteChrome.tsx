@@ -6,7 +6,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-bg">
       <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-2 px-4 sm:px-6">
-        <Link href="/" className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-text">
+        <Link href="/" className="inline-flex min-h-12 items-center font-display text-[22px] font-bold text-accent">
           Datiz
         </Link>
         <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
