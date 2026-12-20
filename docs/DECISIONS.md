@@ -225,3 +225,16 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   coming soon" until `CONTACT_EMAIL_LIVE` is turned on. Terms are six bullet points with no
   governing law clause. Privacy covers what is collected, who processes it and how to ask for
   deletion. Resend is not listed because no email is sent today; add it back when it is.
+
+## Datiz icon and logo (2026-12-20)
+
+- New icon from the owner: five result rows shaped like a D, the coral row is the bug. Its
+  colours are fixed in `lib/brand.ts`, the only place besides `app/globals.css` allowed to hold
+  hex values, because the icon must look the same in every theme.
+- The header, the visitor menu and the footer use a `Logo` component: the icon plus the word in
+  Fraunces. The word now uses the theme text colour instead of the accent colour.
+- Icon files are rendered once with sharp (`npm run brand:icons`) and committed. Nothing is
+  rasterised at runtime on Workers. Share images draw the icon as inline SVG.
+- `datiz-icon-512.png` is the tile version, matching `datiz-icon.svg` and the owner's icon pack.
+  The waitlist email loads that file as asked, so the email shows the tile version for now.
+- Login and signup still show the word without the icon, since auth pages were out of scope.

@@ -1,11 +1,27 @@
 import { ImageResponse } from 'next/og'
 import { OG_COLORS as c } from './colors'
 import { HEADLINE, SITE_NAME, SUBLINE } from '@/lib/site'
+import { BRAND_COLORS as b, ICON_ROWS } from '@/lib/brand'
 
 export const OG_SIZE = { width: 1200, height: 630 }
 export const OG_ALT = `${SITE_NAME}: ${HEADLINE}`
 
 const WEEK = [true, true, true, true, true, false, false]
+
+/** The tile icon plus the name. Inline SVG, so no image fetch or runtime rasterising is needed. */
+function Brand() {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+      <svg width="64" height="64" viewBox="0 0 120 120">
+        <rect x="2.5" y="2.5" width="115" height="115" rx="24" fill={b.cream} stroke={b.ink} strokeWidth="5" />
+        {ICON_ROWS.map(r => (
+          <path key={r.d} d={r.d} fill={r.bug ? b.coral : b.ink} />
+        ))}
+      </svg>
+      <div style={{ fontSize: 44, fontWeight: 700 }}>{SITE_NAME}</div>
+    </div>
+  )
+}
 
 /** The shared social card: name, headline, line two and a small streak row. Synthetic numbers. */
 export function renderSocialImage() {
@@ -13,7 +29,7 @@ export function renderSocialImage() {
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: c.bg, padding: '64px 72px', color: c.text }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ fontSize: 44, fontWeight: 700 }}>{SITE_NAME}</div>
+          <Brand />
           <div style={{ display: 'flex', fontSize: 24, color: c.muted }}>Daily puzzle for data people</div>
         </div>
 
@@ -51,7 +67,7 @@ export function renderPuzzleImage(number: number | null) {
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: c.bg, padding: '64px 72px', color: c.text }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ fontSize: 44, fontWeight: 700 }}>{SITE_NAME}</div>
+          <Brand />
           <div style={{ display: 'flex', fontSize: 24, color: c.muted }}>{SUBLINE}</div>
         </div>
         <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1, maxWidth: 1000 }}>{title}</div>

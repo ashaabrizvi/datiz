@@ -26,6 +26,13 @@ export async function sendWaitlistConfirmation(email: string, position: number |
     SITE_URL,
   ].join('\n')
 
+  // Same words as the text version, with the icon on top. Loaded from the site so the email stays small.
+  const icon = `${SITE_URL}/brand/datiz-icon-512.png`
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;font-family:Arial,sans-serif;line-height:1.5">
+<img src="${icon}" width="64" height="64" alt="Datiz" style="display:block;border:0;margin-bottom:16px">
+${text.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('\n')}
+</body></html>`
+
   try {
     const resend = new Resend(key)
     const { error } = await resend.emails.send({
@@ -33,6 +40,7 @@ export async function sendWaitlistConfirmation(email: string, position: number |
       to: email,
       subject: 'You are on the Datiz early access list',
       text,
+      html,
     })
     if (error) {
       console.error('[waitlist] Resend error', error.name)

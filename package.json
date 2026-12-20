@@ -14,6 +14,7 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy -- --keep-vars",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "brand:icons": "UPDATE_BRAND_ICONS=1 vitest run tests/brand.test.ts",
     "puzzles:verify": "vitest run tests/puzzles.verify.test.ts",
     "puzzles:sql": "UPDATE_PUZZLE_SEED=1 vitest run tests/puzzles.seed.test.ts",
     "puzzles:review": "UPDATE_PUZZLE_REVIEW=1 vitest run tests/puzzles.review.test.ts"
@@ -37,6 +38,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "sharp": "0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.7",
