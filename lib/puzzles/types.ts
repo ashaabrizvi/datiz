@@ -21,9 +21,17 @@ export const BUG_TYPES = [
   'order_by_ties_limit',
   'distinct_hides_problem',
   'wrong_group_by_column',
-  // Two extra types: 30 puzzles with each type at most twice needs 15 or more types.
   'null_not_equal',
   'null_arithmetic',
+  // Added for February 2027 so puzzles stay varied. A few more get added each month.
+  'union_vs_union_all',
+  'case_without_else',
+  'rank_vs_row_number',
+  'running_total_no_partition',
+  'like_wildcard_too_wide',
+  'between_with_timestamps',
+  'round_before_sum',
+  'numbers_stored_as_text',
 ] as const
 export type BugType = (typeof BUG_TYPES)[number]
 

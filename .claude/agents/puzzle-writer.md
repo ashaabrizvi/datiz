@@ -27,8 +27,10 @@ You write new puzzles that pass review the first time.
 ## Prove
 
 1. `PUZZLE=NN npm run puzzles:verify` for each new puzzle, then `npm run puzzles:verify` for the set.
-2. If the set rule fails (for example "each bug type at most twice" once there are more than 32
-   puzzles), stop and report it. Do not change the verifier or the rule; the owner decides.
+2. The set rule: the same bug type must be at least 10 days apart (`MIN_DAYS_BETWEEN_SAME_BUG`
+   in `scripts/puzzles/verify.ts`). Plan dates so it passes, and prefer the newest bug types in
+   `lib/puzzles/types.ts`. If you cannot meet it, stop and report. Do not change the verifier or
+   the rule; the owner decides. Adding a new bug type is fine: add it to `BUG_TYPES` and say so.
 3. Re-read each puzzle against every check in the skill and fix it before handing over.
 
 ## Hand over

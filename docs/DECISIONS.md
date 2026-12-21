@@ -251,3 +251,15 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   is light until the person picks Dark or Auto (Settings, or the header button). Auto is still
   offered. The profile column still defaults to 'auto', which cannot tell a real choice from no
   choice, so a saved 'auto' is not copied across devices. No database change was needed.
+
+## Bug type rule for daily puzzles (2026-12-21)
+
+- The owner chose spacing over a total cap. The same bug type must be at least 10 days apart
+  (`MIN_DAYS_BETWEEN_SAME_BUG` in `scripts/puzzles/verify.ts`). There is no limit on how often a
+  type is used overall. This replaces "each bug type at most twice", which blocked new months.
+- January pairs 9 and 18 (9 days) and 12 and 19 (7 days) were approved and published before the
+  rule. They are listed as known exceptions instead of moving live puzzles.
+- New bug types are added over time to keep puzzles varied. Eight were added for February:
+  UNION vs UNION ALL, CASE without ELSE, RANK vs ROW_NUMBER, running total without PARTITION BY,
+  LIKE wildcard too wide, BETWEEN with timestamps, rounding before summing, numbers stored as text.
+  The database does not restrict bug types, so no migration is needed.

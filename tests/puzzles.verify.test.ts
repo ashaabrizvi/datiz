@@ -20,7 +20,23 @@ describe('puzzles:verify', () => {
     })
   }
 
-  it('set rules: unique numbers and dates, each bug type at most twice', () => {
+  it('set rules: unique numbers and dates, same bug type at least 10 days apart', () => {
     expect(verifySet(all)).toEqual([])
+  })
+})
+
+describe('bug type spacing rule', () => {
+  const base = all.find(p => p.number === 1)!
+  const at = (number: number, publishDate: string, bugType = base.bugType) => ({ ...base, number, publishDate, bugType })
+
+  it('rejects the same bug type less than 10 days apart', () => {
+    const errors = verifySet([...all, at(31, '2027-01-31', 'wrong_group_by_column')])
+    expect(errors).toEqual(['bug type wrong_group_by_column repeats after 1 days (puzzles 30 and 31), minimum 10'])
+  })
+
+  it('accepts it 10 days apart, and any number of uses in total', () => {
+    const last = all.filter(p => p.bugType === 'wrong_group_by_column').at(-1)!
+    expect(last.publishDate).toBe('2027-01-30')
+    expect(verifySet([...all, at(31, '2027-02-09', 'wrong_group_by_column'), at(32, '2027-02-19', 'wrong_group_by_column')])).toEqual([])
   })
 })
