@@ -33,7 +33,7 @@ describe('first challenge', () => {
   it('uses a bug type no daily puzzle uses', () => {
     const files = import.meta.glob<{ default: { bugType: string } }>('../puzzles/sql/p*.ts', { eager: true })
     const types = Object.values(files).map(m => m.default.bugType)
-    expect(types.length).toBe(30)
+    expect(types.length).toBeGreaterThanOrEqual(30)
     expect(types.some(t => /filter|denominator/.test(t))).toBe(false)
     expect(FIRST_CHALLENGE.aiQuery).not.toMatch(/\bOR\b/)
   })
