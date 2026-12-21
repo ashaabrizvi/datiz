@@ -271,6 +271,12 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   21 approve, 7 edits. All 7 edits were applied and the 3 query changes re-verified.
 - Mix: 10 easy, 14 medium, 4 hard. Each of the 8 new bug types is used twice, the other 12 once.
 - Seed migrations are now one file per batch. 008 (January) is unchanged because it is applied;
-  February is `012_puzzle_seed_february.sql`, not yet applied.
+  February is `012_puzzle_seed_february.sql`.
 - Puzzles 41, 45, 48 and 49 are a third take on a January bug angle with a small twist. The owner
   kept them and approved all 28 the same day (migration 013).
+- 2026-12-21: 012 and 013 applied to the live database (project `datiz`) through the Supabase
+  connector. 012 went in three parts (`puzzle_seed_february_31_to_40`, `_41_to_49`,
+  `_50_to_58`), then `approve_february_puzzles`. Every row's checksum matches the repo. The live
+  database now has 58 approved puzzles, one a day from 1 January to 28 February 2027.
+- There is no puzzle for 31 January (January has 30). That day the app shows puzzle 30 again,
+  marked as not today's.
