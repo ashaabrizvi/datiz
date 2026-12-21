@@ -273,4 +273,4 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - Seed migrations are now one file per batch. 008 (January) is unchanged because it is applied;
   February is `012_puzzle_seed_february.sql`, not yet applied.
 - Puzzles 41, 45, 48 and 49 are a third take on a January bug angle with a small twist. The owner
-  decides whether third takes are acceptable.
+  kept them and approved all 28 the same day (migration 013).
