@@ -101,14 +101,32 @@ export function verifyPuzzle(p: PuzzleSource): PuzzleCheck {
 }
 
 /** Checks that apply to the whole set. */
+/** The same bug type must be at least this many days apart, so players do not see a repeat soon. */
+export const MIN_DAYS_BETWEEN_SAME_BUG = 10
+
+// January 2027 pairs that were approved and published before the gap rule existed.
+// They stay as they are; moving them would mean changing live puzzles.
+const KNOWN_CLOSE_PAIRS = ['9-18', '12-19']
+
+const dayNumber = (date: string) => Math.round(Date.parse(`${date}T00:00:00Z`) / 86_400_000)
+
 export function verifySet(puzzles: PuzzleSource[]): string[] {
   const errors: string[] = []
   const nums = puzzles.map(p => p.number)
   if (new Set(nums).size !== nums.length) errors.push('puzzle numbers are not unique')
   const dates = puzzles.map(p => p.publishDate)
   if (new Set(dates).size !== dates.length) errors.push('publish dates are not unique')
-  const byType = new Map<string, number[]>()
-  for (const p of puzzles) byType.set(p.bugType, [...(byType.get(p.bugType) ?? []), p.number])
-  for (const [type, list] of byType) if (list.length > 2) errors.push(`bug type ${type} is used ${list.length} times (puzzles ${list.join(', ')}), max 2`)
+  const byType = new Map<string, PuzzleSource[]>()
+  for (const p of puzzles) byType.set(p.bugType, [...(byType.get(p.bugType) ?? []), p])
+  for (const [type, list] of byType) {
+    const sorted = [...list].sort((a, b) => a.publishDate.localeCompare(b.publishDate))
+    for (let i = 1; i < sorted.length; i++) {
+      const [a, b] = [sorted[i - 1], sorted[i]]
+      const gap = dayNumber(b.publishDate) - dayNumber(a.publishDate)
+      if (gap < MIN_DAYS_BETWEEN_SAME_BUG && !KNOWN_CLOSE_PAIRS.includes(`${a.number}-${b.number}`)) {
+        errors.push(`bug type ${type} repeats after ${gap} days (puzzles ${a.number} and ${b.number}), minimum ${MIN_DAYS_BETWEEN_SAME_BUG}`)
+      }
+    }
+  }
   return errors
 }
