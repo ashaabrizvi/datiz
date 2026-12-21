@@ -1,4 +1,4 @@
-// Builds supabase/migrations/008_puzzle_seed.sql from the puzzles in the repo.
+// Builds the puzzle seed migrations (see tests/puzzles.seed.test.ts) from the puzzles in the repo.
 // Regenerate with: npm run puzzles:sql
 import type { PuzzleSource } from '../../lib/puzzles/types'
 

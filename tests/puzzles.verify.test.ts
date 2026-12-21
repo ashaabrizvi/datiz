@@ -26,17 +26,17 @@ describe('puzzles:verify', () => {
 })
 
 describe('bug type spacing rule', () => {
+  // Made-up puzzles far from the real set, so they never clash with real numbers or dates.
   const base = all.find(p => p.number === 1)!
-  const at = (number: number, publishDate: string, bugType = base.bugType) => ({ ...base, number, publishDate, bugType })
+  const at = (number: number, publishDate: string) => ({ ...base, number, publishDate, bugType: 'wrong_group_by_column' as const })
 
   it('rejects the same bug type less than 10 days apart', () => {
-    const errors = verifySet([...all, at(31, '2027-01-31', 'wrong_group_by_column')])
-    expect(errors).toEqual(['bug type wrong_group_by_column repeats after 1 days (puzzles 30 and 31), minimum 10'])
+    expect(verifySet([...all, at(900, '2099-01-01'), at(901, '2099-01-02')])).toEqual([
+      'bug type wrong_group_by_column repeats after 1 days (puzzles 900 and 901), minimum 10',
+    ])
   })
 
   it('accepts it 10 days apart, and any number of uses in total', () => {
-    const last = all.filter(p => p.bugType === 'wrong_group_by_column').at(-1)!
-    expect(last.publishDate).toBe('2027-01-30')
-    expect(verifySet([...all, at(31, '2027-02-09', 'wrong_group_by_column'), at(32, '2027-02-19', 'wrong_group_by_column')])).toEqual([])
+    expect(verifySet([...all, at(900, '2099-01-01'), at(901, '2099-01-11'), at(902, '2099-01-21')])).toEqual([])
   })
 })

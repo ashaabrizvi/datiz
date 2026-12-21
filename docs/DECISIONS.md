@@ -263,3 +263,14 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   UNION vs UNION ALL, CASE without ELSE, RANK vs ROW_NUMBER, running total without PARTITION BY,
   LIKE wildcard too wide, BETWEEN with timestamps, rounding before summing, numbers stored as text.
   The database does not restrict bug types, so no migration is needed.
+
+## February 2027 puzzles (2026-12-21)
+
+- 28 drafts (puzzles 31 to 58, 1 to 28 February) written by four puzzle-writer agents from one
+  plan (dates, bug types, businesses), then reviewed by one puzzle-reviewer in a single pass:
+  21 approve, 7 edits. All 7 edits were applied and the 3 query changes re-verified.
+- Mix: 10 easy, 14 medium, 4 hard. Each of the 8 new bug types is used twice, the other 12 once.
+- Seed migrations are now one file per batch. 008 (January) is unchanged because it is applied;
+  February is `012_puzzle_seed_february.sql`, not yet applied.
+- Puzzles 41, 45, 48 and 49 are a third take on a January bug angle with a small twist. The owner
+  decides whether third takes are acceptable.
