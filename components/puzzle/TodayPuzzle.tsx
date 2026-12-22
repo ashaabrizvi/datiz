@@ -1,6 +1,5 @@
 'use client'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { track, trackOnce } from '@/lib/analytics/client'
 import { localDate } from '@/lib/puzzles/date'
@@ -11,11 +10,10 @@ import { OptionButton, type OptionState } from '@/components/challenge/OptionBut
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
 import { AlertIcon, CheckIcon, StatusLine } from '@/components/ui/Icons'
+import { browserTimeZone, useLearnerDay } from './useLearnerDay'
 import { CodeBlock, Countdown, QuietTimer, TableList } from './parts'
 
 type Phase = 'idle' | 'checking' | 'error' | 'done'
-
-const TZ_COOKIE = 'datiz_tz'
 
 /** Wall clock time. Kept outside components so render stays pure. */
 function nowMs(): number {
@@ -25,23 +23,6 @@ function nowMs(): number {
 const noSubscribe = () => () => {}
 function canUseWebShare(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-}
-
-function browserTimeZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  } catch {
-    return 'UTC'
-  }
-}
-
-function readCookie(name: string): string | null {
-  try {
-    const hit = document.cookie.split('; ').find(c => c.startsWith(`${name}=`))
-    return hit ? decodeURIComponent(hit.slice(name.length + 1)) : null
-  } catch {
-    return null
-  }
 }
 
 function prettyDate(date: string): string {
@@ -64,7 +45,6 @@ export interface TodayPuzzleProps {
 }
 
 export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, answerUrl = '/api/puzzle/answer' }: TodayPuzzleProps) {
-  const router = useRouter()
   const [phase, setPhase] = useState<Phase>(prior ? 'done' : 'idle')
   const [choice, setChoice] = useState<OptionId | null>(prior?.selected ?? null)
   const [result, setResult] = useState<AnswerResult | null>(prior)
@@ -77,17 +57,13 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
   const resultRef = useRef<HTMLDivElement>(null)
   const errorRef = useRef<HTMLDivElement>(null)
 
-  // On first view: start the timer, restore an earlier answer, and make sure
-  // the server picked the puzzle with this learner's time zone.
+  // Use the learner's own date. After answering, pick up the next puzzle at midnight,
+  // but never swap the puzzle while someone is still solving it.
+  useLearnerDay(date, phase === 'done')
+
+  // On first view: start the timer and restore an earlier answer.
   useEffect(() => {
     const tz = browserTimeZone()
-    if (readCookie(TZ_COOKIE) !== tz) {
-      try {
-        document.cookie = `${TZ_COOKIE}=${encodeURIComponent(tz)}; path=/; max-age=31536000; samesite=lax`
-      } catch {}
-      if (localDate(new Date(), tz) !== date) router.refresh()
-    }
-
     // Browser storage is an outside system: read it once on mount.
     const restore = () => {
       const today = localDate(new Date(), tz)
@@ -106,7 +82,7 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
     restore()
     if (signedIn && takeSignupFromWin()) track('signup_after_win', { puzzle: puzzle.number })
     trackOnce('puzzle_viewed', { puzzle: puzzle.number, today: isToday })
-  }, [date, isToday, prior, puzzle.number, router, signedIn])
+  }, [isToday, prior, puzzle.number, signedIn])
 
   useEffect(() => {
     if (phase === 'done' && result && !prior) resultRef.current?.focus()
@@ -339,7 +315,7 @@ function SolvedPanel({ number, correct, seconds, streak, siteUrl, signedIn, show
         <div className="rounded-control border border-border bg-bg p-4">
           <p className="text-[15px] font-semibold text-text">Want to keep your streak?</p>
           <p className="mt-1 text-[15px] leading-relaxed text-muted">
-            Your results live in this browser for now. A free account saves your streak and works on every device.
+            Your results live in this browser for now. With a free account, your streak counts from the day you join and works on every device.
           </p>
           <Link
             href="/signup"

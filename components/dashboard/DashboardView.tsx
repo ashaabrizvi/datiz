@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar'
+import { LearnerDay } from '@/components/puzzle/useLearnerDay'
 import { TopNav } from '@/components/nav/TopNav'
 import { Card } from '@/components/ui/Card'
 import { buttonClass } from '@/components/ui/Button'
@@ -16,10 +17,13 @@ export interface DashboardAttempt {
   difficulty: string
   isCorrect: boolean
   xpEarned: number
-  attemptedAt: string
+  /** YYYY-MM-DD on the learner's calendar. */
+  attemptedOn: string
 }
 
 interface Props {
+  /** YYYY-MM-DD on the learner's calendar. */
+  today: string
   name: string
   xpTotal: number
   xpInfo: { current: number; needed: number; level: number }
@@ -31,26 +35,31 @@ interface Props {
   attempts: DashboardAttempt[]
 }
 
+function formatDay(date: string, options: Intl.DateTimeFormatOptions): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' })
+}
+
 /** Progress page markup. Data comes from the page (or the design preview). */
-export function DashboardView({ name, xpTotal, xpInfo, accuracy, currentStreak, longestStreak, lastActiveDate, completedToday, attempts }: Props) {
+export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentStreak, longestStreak, lastActiveDate, completedToday, attempts }: Props) {
   const xpPct = Math.min(100, (xpInfo.current / xpInfo.needed) * 100)
 
   return (
     <div className="min-h-screen bg-bg">
       <TopNav isAuth />
+      <LearnerDay date={today} />
       <main className="mx-auto w-full max-w-[920px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 md:pb-16">
 
         {/* Header */}
         <div className="mb-6">
           <p className="mb-1 text-[14px] text-muted">
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            {formatDay(today, { weekday: 'long', month: 'long', day: 'numeric' })}
           </p>
           <h1 className="font-display text-[28px] leading-tight font-semibold text-text sm:text-[34px]">
             Welcome back, {name}
           </h1>
           <p className="mt-1 text-[15px] text-text">
             {currentStreak ? (
-              <><span className="font-semibold text-streak">{currentStreak}-day</span> streak. Keep it going today.</>
+              <><span className="font-semibold text-streak">{currentStreak}-day</span> streak. {completedToday ? 'See you tomorrow.' : 'Keep it going today.'}</>
             ) : completedToday
               ? 'Challenge done for today. See you tomorrow.'
               : "Play today's puzzle to start your streak."}
@@ -92,6 +101,7 @@ export function DashboardView({ name, xpTotal, xpInfo, accuracy, currentStreak, 
         {/* Streak calendar and level progress */}
         <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <StreakCalendar
+            today={today}
             currentStreak={currentStreak}
             longestStreak={longestStreak}
             lastActiveDate={lastActiveDate}
@@ -141,7 +151,7 @@ export function DashboardView({ name, xpTotal, xpInfo, accuracy, currentStreak, 
                   <div className="shrink-0 text-right text-[13px]">
                     {attempt.xpEarned > 0 && <p className="font-semibold text-text">+{attempt.xpEarned} XP</p>}
                     <p className="text-muted">
-                      {new Date(attempt.attemptedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {formatDay(attempt.attemptedOn, { month: 'short', day: 'numeric' })}
                     </p>
                   </div>
                 </li>

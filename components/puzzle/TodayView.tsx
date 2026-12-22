@@ -3,6 +3,7 @@ import { SiteFooter, SiteHeader } from '@/components/marketing/SiteChrome'
 import { EarlyAccessForm } from '@/components/marketing/EarlyAccessForm'
 import { BottomNav } from '@/components/nav/BottomNav'
 import { TopNav } from '@/components/nav/TopNav'
+import { LearnerDay } from '@/components/puzzle/useLearnerDay'
 import { TodayPuzzle } from '@/components/puzzle/TodayPuzzle'
 import { buttonClass } from '@/components/ui/Button'
 import { ArrowIcon } from '@/components/ui/Icons'
@@ -12,6 +13,8 @@ import { SITE_URL } from '@/lib/site'
 
 export interface TodayViewProps {
   today: { puzzle: PublicPuzzle; isToday: boolean; date: string } | null
+  /** The learner's date the server used. */
+  date: string
   /** True before launch day, when there is no puzzle to serve yet. */
   prelaunch: boolean
   signedIn: boolean
@@ -20,12 +23,13 @@ export interface TodayViewProps {
 }
 
 /** The /today page body, shared with the local design preview. */
-export function TodayView({ today, prelaunch, signedIn, prior, answerUrl }: TodayViewProps) {
+export function TodayView({ today, date, prelaunch, signedIn, prior, answerUrl }: TodayViewProps) {
   return (
     <div className="min-h-screen bg-bg">
       {/* Signed-in visitors keep the app navigation; everyone else sees the site header. */}
       {signedIn ? <TopNav isAuth /> : <SiteHeader />}
       <main className="mx-auto w-full max-w-[720px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 md:pb-16">
+        {!today && <LearnerDay date={date} />}
         {today ? (
           <TodayPuzzle
             // Remount when the server picks a different puzzle (for example after the time zone is known).

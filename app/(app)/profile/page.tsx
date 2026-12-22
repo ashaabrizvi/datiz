@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { liveStreak, localDate } from '@/lib/puzzles/date'
+import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { TopNav } from '@/components/nav/TopNav'
@@ -42,6 +44,7 @@ export default async function ProfilePage() {
     if (a.is_correct) trackStats[track].correct++
   }
 
+  const currentStreak = liveStreak(streak?.current_streak, streak?.last_active_date, localDate(new Date(), await learnerTimeZone()))
   const joinDate = new Date(user.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
   const name = profile?.display_name ?? profile?.username ?? 'Data learner'
@@ -93,7 +96,7 @@ export default async function ProfilePage() {
           {[
             { label: 'Total XP', value: (profile?.xp_total ?? 0).toLocaleString(), streak: false },
             { label: 'Accuracy', value: `${accuracy}%`, streak: false },
-            { label: 'Streak', value: `${streak?.current_streak ?? 0} days`, streak: true },
+            { label: 'Streak', value: `${currentStreak} days`, streak: true },
             { label: 'Best streak', value: `${streak?.longest_streak ?? 0} days`, streak: false },
           ].map(({ label, value, streak: isStreak }) => (
             <div key={label} className="rounded-card border border-border bg-card px-4 py-4">

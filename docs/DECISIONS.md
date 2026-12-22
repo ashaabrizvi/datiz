@@ -278,5 +278,22 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   connector. 012 went in three parts (`puzzle_seed_february_31_to_40`, `_41_to_49`,
   `_50_to_58`), then `approve_february_puzzles`. Every row's checksum matches the repo. The live
   database now has 58 approved puzzles, one a day from 1 January to 28 February 2027.
-- There is no puzzle for 31 January (January has 30). That day the app shows puzzle 30 again,
-  marked as not today's.
+
+## Launch check (2026-12-22)
+
+- Rehearsed launch on the production build with a fake clock and a local database made from the
+  repo's migrations: India, New York, midnight with the page open, sign up, streaks, sharing.
+- 31 January had no puzzle, so every streak would have ended that day. Puzzles 31 to 58 move one
+  day earlier (migration 014) instead of adding a puzzle numbered out of order. The set now ends on
+  27 February. A test fails if any day has no puzzle. The dates in 012 were regenerated to match;
+  014 gives the same result on the live database and on a fresh one.
+- First visit before the time zone cookie exists used UTC and never corrected the launch page. India
+  would have seen "Launching 1 January" until 05:30 on launch day. Every page that depends on the
+  date now corrects itself, also at midnight. A puzzle being solved is never swapped.
+- Progress and profile pages use the learner's date, not UTC, and show 0 after a missed day.
+  "Done for today" means today's puzzle, not a practice question.
+- Email sign up needs a confirmed address in Supabase, so the page now says "Check your email"
+  instead of sending people to the sign in page. A taken username gets a short ending
+  instead of failing (migration 015).
+- An anonymous streak is not moved into a new account, because the browser's copy cannot be
+  trusted. The sign up prompt now says the streak counts from the day you join.

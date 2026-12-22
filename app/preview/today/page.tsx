@@ -16,6 +16,7 @@ export default async function TodayPreviewPage({ searchParams }: { searchParams:
   return (
     <TodayView
       today={prelaunch === '1' ? null : { puzzle, isToday: empty !== '1', date: today }}
+      date={today}
       prelaunch={prelaunch === '1'}
       signedIn={auth === '1'}
       prior={null}
