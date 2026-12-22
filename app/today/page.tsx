@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import { TodayView } from '@/components/puzzle/TodayView'
 import { isBeforeLaunch, launchLabel } from '@/lib/launch'
 import { localDate } from '@/lib/puzzles/date'
+import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
 import { currentUserId, getPriorAnswer, getPuzzleWithKey } from '@/lib/puzzles/server'
 import { toReveal, type AnswerResult } from '@/lib/puzzles/types'
 import { SITE_URL } from '@/lib/site'
-import { learnerTimeZone, loadToday } from './data'
+import { loadToday } from './data'
 
 export async function generateMetadata(): Promise<Metadata> {
   const today = await loadToday().catch(() => null)
@@ -24,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TodayPage() {
   const today = await loadToday()
-  const prelaunch = !today && isBeforeLaunch(localDate(new Date(), await learnerTimeZone()))
+  const date = today?.date ?? localDate(new Date(), await learnerTimeZone())
+  const prelaunch = !today && isBeforeLaunch(date)
 
   const userId = await currentUserId()
   let prior: AnswerResult | null = null
@@ -36,5 +38,5 @@ export default async function TodayPage() {
     }
   }
 
-  return <TodayView today={today} prelaunch={prelaunch} signedIn={Boolean(userId)} prior={prior} />
+  return <TodayView today={today} date={date} prelaunch={prelaunch} signedIn={Boolean(userId)} prior={prior} />
 }

@@ -35,6 +35,20 @@ export function servableUntil(now: Date, tz: string | null | undefined): string 
   return local < cap ? local : cap
 }
 
+/**
+ * The streak to show today. The database only updates a streak when the learner
+ * answers, so after a missed day the stored number is out of date and counts as 0.
+ */
+export function liveStreak(stored: number | null | undefined, lastActive: string | null | undefined, today: string): number {
+  if (!stored || !lastActive) return 0
+  return lastActive >= addDays(today, -1) ? stored : 0
+}
+
+/** True when a date is one of the days that make up the streak ending on lastActive. */
+export function inStreak(date: string, streak: number, lastActive: string | null): boolean {
+  return streak > 0 && lastActive !== null && date <= lastActive && date > addDays(lastActive, -streak)
+}
+
 export interface Dated {
   publishDate: string
 }

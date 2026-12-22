@@ -1,4 +1,6 @@
 import { xpToNextLevel } from '@/lib/constants'
+import { liveStreak, localDate } from '@/lib/puzzles/date'
+import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { DashboardView } from '@/components/dashboard/DashboardView'
@@ -12,7 +14,7 @@ export default async function DashboardPage() {
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('streaks').select('*').eq('user_id', user.id).maybeSingle(),
     supabase.from('user_attempts')
-      .select('*, challenges(title, track, difficulty)')
+      .select('*, challenges(title, track, difficulty, kind)')
       .eq('user_id', user.id)
       .order('attempted_at', { ascending: false })
       .limit(10),
@@ -22,8 +24,10 @@ export default async function DashboardPage() {
   const totalAttempts = recentAttempts?.length ?? 0
   const correctCount = recentAttempts?.filter(a => a.is_correct).length ?? 0
   const accuracy = totalAttempts > 0 ? Math.round((correctCount / totalAttempts) * 100) : 0
-  const todayStr = new Date().toISOString().split('T')[0]
-  const completedToday = recentAttempts?.some(a => a.attempted_at?.startsWith(todayStr))
+  // The learner's own calendar, the same one streaks use.
+  const tz = await learnerTimeZone()
+  const today = localDate(new Date(), tz)
+  const completedToday = recentAttempts?.some(a => a.challenges?.kind === 'puzzle' && localDate(new Date(a.attempted_at), tz) === today)
 
   return (
     <DashboardView
@@ -31,7 +35,8 @@ export default async function DashboardPage() {
       xpTotal={profile?.xp_total ?? 0}
       xpInfo={xpInfo}
       accuracy={accuracy}
-      currentStreak={streak?.current_streak ?? 0}
+      today={today}
+      currentStreak={liveStreak(streak?.current_streak, streak?.last_active_date, today)}
       longestStreak={streak?.longest_streak ?? 0}
       lastActiveDate={streak?.last_active_date ?? null}
       completedToday={Boolean(completedToday)}
@@ -42,7 +47,7 @@ export default async function DashboardPage() {
         difficulty: a.challenges?.difficulty ?? '',
         isCorrect: Boolean(a.is_correct),
         xpEarned: a.xp_earned ?? 0,
-        attemptedAt: a.attempted_at,
+        attemptedOn: localDate(new Date(a.attempted_at), tz),
       }))}
     />
   )

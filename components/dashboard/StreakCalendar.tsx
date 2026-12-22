@@ -1,32 +1,20 @@
-'use client'
+import { addDays, inStreak } from '@/lib/puzzles/date'
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
 interface Props {
+  /** YYYY-MM-DD on the learner's calendar. */
+  today: string
   currentStreak: number
   longestStreak: number
   lastActiveDate: string | null
 }
 
-export function StreakCalendar({ currentStreak, longestStreak, lastActiveDate }: Props) {
-  const today = new Date()
-  const todayStr = today.toISOString().split('T')[0]
-
+export function StreakCalendar({ today, currentStreak, longestStreak, lastActiveDate }: Props) {
   const days = Array.from({ length: 28 }, (_, i) => {
-    const d = new Date(today)
-    d.setDate(d.getDate() - (27 - i))
-    const dateStr = d.toISOString().split('T')[0]
-    const isToday = dateStr === todayStr
-    const isPast = dateStr < todayStr
-
-    let done = false
-    if (lastActiveDate && isPast) {
-      const diff = (new Date(todayStr).getTime() - new Date(dateStr).getTime()) / 86400000
-      done = diff <= currentStreak
-    }
-    if (lastActiveDate === todayStr && isToday) done = true
-
-    return { label: DAYS[d.getDay() === 0 ? 6 : d.getDay() - 1], isToday, done }
+    const date = addDays(today, i - 27)
+    const weekday = new Date(`${date}T12:00:00Z`).getUTCDay()
+    return { label: DAYS[(weekday + 6) % 7], isToday: date === today, done: inStreak(date, currentStreak, lastActiveDate) }
   })
 
   return (

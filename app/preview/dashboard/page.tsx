@@ -18,6 +18,7 @@ export default async function DashboardPreviewPage({ searchParams }: { searchPar
   return (
     <>
       <DashboardView
+        today={today}
         name="Asha"
         xpTotal={empty ? 0 : 390}
         xpInfo={xpToNextLevel(empty ? 0 : 390)}
@@ -27,9 +28,9 @@ export default async function DashboardPreviewPage({ searchParams }: { searchPar
         lastActiveDate={empty ? null : today}
         completedToday={!empty}
         attempts={empty ? [] : [
-          { id: '1', title: 'Catch the AI: revenue since November', track: 'sql', difficulty: 'easy', isCorrect: true, xpEarned: 15, attemptedAt: day(0) },
-          { id: '2', title: 'Duplicate rows after a join', track: 'sql', difficulty: 'medium', isCorrect: false, xpEarned: 5, attemptedAt: day(1) },
-          { id: '3', title: 'COUNT versus COUNT DISTINCT', track: 'sql', difficulty: 'easy', isCorrect: true, xpEarned: 15, attemptedAt: day(2) },
+          { id: '1', title: 'Catch the AI: revenue since November', track: 'sql', difficulty: 'easy', isCorrect: true, xpEarned: 15, attemptedOn: day(0).slice(0, 10) },
+          { id: '2', title: 'Duplicate rows after a join', track: 'sql', difficulty: 'medium', isCorrect: false, xpEarned: 5, attemptedOn: day(1).slice(0, 10) },
+          { id: '3', title: 'COUNT versus COUNT DISTINCT', track: 'sql', difficulty: 'easy', isCorrect: true, xpEarned: 15, attemptedOn: day(2).slice(0, 10) },
         ]}
       />
       <BottomNav current="/dashboard" />
