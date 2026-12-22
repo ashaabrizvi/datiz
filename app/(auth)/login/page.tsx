@@ -1,8 +1,9 @@
 'use client'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/Input'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { AlertIcon } from '@/components/ui/Icons'
@@ -38,11 +39,14 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
       <main className="w-full max-w-[400px]">
-        <Link href="/" className="mb-8 inline-flex min-h-12 items-center font-display text-[22px] font-bold text-text">
-          Datiz
+        <Link href="/" aria-label="Datiz home" className="mb-8 inline-flex min-h-12 items-center">
+          <Logo />
         </Link>
         <h1 className="mb-2 font-display text-[28px] font-semibold text-text">Welcome back</h1>
         <p className="mb-8 text-[15px] text-muted">Sign in to continue your streak.</p>
+        <Suspense fallback={null}>
+          <LinkError />
+        </Suspense>
 
         {/* Google OAuth */}
         <button
@@ -88,6 +92,17 @@ export default function LoginPage() {
         </p>
       </main>
     </div>
+  )
+}
+
+/** Shown when an email link or Google sign in sends the learner back without a session. */
+function LinkError() {
+  if (useSearchParams().get('error') !== 'callback') return null
+  return (
+    <p role="alert" className="-mt-4 mb-6 flex items-start gap-2 text-[14px] text-error">
+      <AlertIcon className="mt-0.5 shrink-0" />
+      <span>That sign in did not finish. If you opened a link from an email, your address may already be confirmed. Try signing in below.</span>
+    </p>
   )
 }
 

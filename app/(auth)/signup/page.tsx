@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/Input'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { AlertIcon } from '@/components/ui/Icons'
@@ -14,6 +15,7 @@ export default function SignupPage() {
   const [username, setUsername] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [sentTo, setSentTo] = useState<string | null>(null)
   const [googleLoading, setGoogleLoading] = useState(false)
 
   async function submit(e: React.FormEvent) {
@@ -22,12 +24,14 @@ export default function SignupPage() {
     if (password.length < 8) { setError('Password must be at least 8 characters'); return }
     setLoading(true)
     const supabase = createClient()
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { username } },
+      options: { data: { username }, emailRedirectTo: `${window.location.origin}/callback` },
     })
     if (error) { setError(error.message); setLoading(false); return }
+    // No session means the address has to be confirmed by email first.
+    if (!data.session) { setSentTo(email); setLoading(false); return }
     router.push('/dashboard')
     router.refresh()
   }
@@ -41,11 +45,30 @@ export default function SignupPage() {
     })
   }
 
+  if (sentTo) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
+        <main className="w-full max-w-[400px]">
+          <Link href="/" aria-label="Datiz home" className="mb-8 inline-flex min-h-12 items-center">
+            <Logo />
+          </Link>
+          <div role="status">
+            <h1 className="mb-2 font-display text-[28px] font-semibold text-text">Check your email</h1>
+            <p className="mb-6 text-[15px] leading-relaxed text-muted">
+              To finish, open the link we sent to <span className="font-semibold break-words text-text">{sentTo}</span>. Use this browser if you can. If nothing arrives, look in spam, or you may already have an account.
+            </p>
+          </div>
+          <Link href="/login" className={buttonClass({ variant: 'outline', size: 'lg', className: 'w-full' })}>Go to sign in</Link>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
       <main className="w-full max-w-[400px]">
-        <Link href="/" className="mb-8 inline-flex min-h-12 items-center font-display text-[22px] font-bold text-text">
-          Datiz
+        <Link href="/" aria-label="Datiz home" className="mb-8 inline-flex min-h-12 items-center">
+          <Logo />
         </Link>
         <h1 className="mb-2 font-display text-[28px] font-semibold text-text">Start your streak</h1>
         <p className="mb-8 text-[15px] text-muted">Create an account. It&apos;s free, forever.</p>
