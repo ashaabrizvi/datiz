@@ -1383,7 +1383,7 @@ GROUP BY c.city;
 
 ## Puzzle 31: December book revenue
 
-Date 2027-02-01 · medium · bug type `union_vs_union_all` · status draft
+Date 2027-01-31 · medium · bug type `union_vs_union_all` · status draft
 
 **Request.** The bookshop keeps till sales and web orders in two tables. Each row is one sale, each sale is in only one table, and the same book often sells at the same price more than once on a day. The owner wants total revenue for December 2026. The AI wrote this query.
 
@@ -1432,7 +1432,7 @@ WHERE sale_date >= '2026-12-01'
 
 ## Puzzle 32: January tickets by price band
 
-Date 2027-02-02 · easy · bug type `case_without_else` · status draft
+Date 2027-02-01 · easy · bug type `case_without_else` · status draft
 
 **Request.** The cinema wants the number of tickets sold in January 2027 in each price band: 'Child' for prices under 8, 'Standard' for 8 up to and including 12, and 'Other' for every remaining ticket, such as recliner seats. The AI wrote this query.
 
@@ -1484,7 +1484,7 @@ GROUP BY band;
 
 ## Puzzle 33: Best selling bouquet each day
 
-Date 2027-02-03 · medium · bug type `rank_vs_row_number` · status draft
+Date 2027-02-02 · medium · bug type `rank_vs_row_number` · status draft
 
 **Request.** The florist wants exactly one row per day showing that day's best selling bouquet, to plan the window display. If two bouquets sell the same number on a day, show the one whose name comes first alphabetically. The AI wrote this query.
 
@@ -1543,7 +1543,7 @@ WHERE  rnk = 1;
 
 ## Puzzle 34: Customers who earned a free wash
 
-Date 2027-02-04 · hard · bug type `running_total_no_partition` · status draft
+Date 2027-02-03 · hard · bug type `running_total_no_partition` · status draft
 
 **Request.** The car wash gives a free wash once a customer's total spend reaches 100. For each customer who has got there, it wants the date of the wash that took their spend to 100 or more. A customer washes at most once a day. The AI wrote this query.
 
@@ -1603,7 +1603,7 @@ GROUP BY customer_id;
 
 ## Puzzle 35: November attendance at Flow classes
 
-Date 2027-02-05 · easy · bug type `like_wildcard_too_wide` · status draft
+Date 2027-02-04 · easy · bug type `like_wildcard_too_wide` · status draft
 
 **Request.** The yoga studio timetable has five classes: 'Flow Beginners', 'Flow Open', 'Slow Flow', 'Power Flow' and 'Yin'. The studio wants the total number of attendees in November 2026 across its Flow classes, meaning Flow Beginners and Flow Open. The AI wrote this query.
 
@@ -1646,7 +1646,7 @@ WHERE  class_name LIKE 'Flow%'
 
 ## Puzzle 36: Bookings made in one December week
 
-Date 2027-02-06 · medium · bug type `between_with_timestamps` · status draft
+Date 2027-02-05 · medium · bug type `between_with_timestamps` · status draft
 
 **Request.** The hotel wants the number of bookings made from 7 to 13 December 2026, both days included, for each room type. booked_at holds the date and time each booking was made, such as '2026-12-09 14:20:00'. The AI wrote this query.
 
@@ -1690,7 +1690,7 @@ GROUP BY room_type;
 
 ## Puzzle 37: December fare revenue by route
 
-Date 2027-02-07 · medium · bug type `round_before_sum` · status draft
+Date 2027-02-06 · medium · bug type `round_before_sum` · status draft
 
 **Request.** The ferry company wants total fare revenue for each route in December 2026, with each route's total rounded to a whole number for a slide. Fares are stored with two decimal places, such as 7.45. The AI wrote this query.
 
@@ -1735,7 +1735,7 @@ GROUP BY route;
 
 ## Puzzle 38: Largest fine per library member
 
-Date 2027-02-08 · easy · bug type `numbers_stored_as_text` · status draft
+Date 2027-02-07 · easy · bug type `numbers_stored_as_text` · status draft
 
 **Request.** The library wants the largest single fine each member has been charged. The fines table was imported from a spreadsheet, so amount_cents is stored as text, for example '2500'. The AI wrote this query.
 
@@ -1776,7 +1776,7 @@ GROUP BY member_id;
 
 ## Puzzle 39: Dental claims to follow up
 
-Date 2027-02-09 · medium · bug type `null_not_equal` · status draft
+Date 2027-02-08 · medium · bug type `null_not_equal` · status draft
 
 **Request.** A dental clinic wants, per insurer, the number of claims to follow up: every claim where the amount paid differs from the amount claimed, including claims the insurer has not paid at all. paid_amount is NULL until the insurer pays. The AI wrote this query.
 
@@ -1820,7 +1820,7 @@ GROUP BY insurer_id;
 
 ## Puzzle 40: Teacher bonuses at the music school
 
-Date 2027-02-10 · easy · bug type `or_without_parentheses` · status draft
+Date 2027-02-09 · easy · bug type `or_without_parentheses` · status draft
 
 **Request.** A music school pays a teacher a bonus of 10 for each lesson held at the weekend or in an evening slot, but only if the lesson took place. is_weekend, is_evening and took_place are 1 for yes and 0 for no. It wants the bonus per teacher. The AI wrote this query.
 
@@ -1866,7 +1866,7 @@ GROUP BY teacher_id;
 
 ## Puzzle 41: December jobs per mechanic
 
-Date 2027-02-11 · easy · bug type `count_star_vs_distinct` · status draft
+Date 2027-02-10 · easy · bug type `count_star_vs_distinct` · status draft
 
 **Request.** A bike repair shop wants the number of repair jobs each mechanic finished in December 2026. The shop's export has one row for each part fitted, and every job fits at least one part. The AI wrote this query.
 
@@ -1911,7 +1911,7 @@ GROUP BY mechanic_id;
 
 ## Puzzle 42: Laundromat machines out on 10 December
 
-Date 2027-02-12 · medium · bug type `date_boundary_off_by_one` · status draft
+Date 2027-02-11 · medium · bug type `date_boundary_off_by_one` · status draft
 
 **Request.** A laundromat wants the list of machines that were out of use on 10 Dec 2026. Each outage row has out_from and out_to, both plain dates with no time, and the machine was out of use on both of those days and every day between. The AI wrote this query.
 
@@ -1952,7 +1952,7 @@ WHERE  out_from <= '2026-12-10'
 
 ## Puzzle 43: Farm shop sales and delivery fees
 
-Date 2027-02-13 · medium · bug type `join_fanout_double_count` · status draft
+Date 2027-02-12 · medium · bug type `join_fanout_double_count` · status draft
 
 **Request.** A farm shop wants, for each order date, total produce sales and total delivery fees. Each order has one delivery fee and one or more product lines. The AI wrote this query.
 
@@ -2002,7 +2002,7 @@ GROUP BY o.order_date;
 
 ## Puzzle 44: Price per player at the escape room
 
-Date 2027-02-14 · easy · bug type `integer_division` · status draft
+Date 2027-02-13 · easy · bug type `integer_division` · status draft
 
 **Request.** An escape room wants every booking listed with the price each player paid, in dollars rounded to 2 decimals. price is the whole booking price in whole dollars, and players is the group size. Every booking has at least one player. The AI wrote this query.
 
@@ -2043,7 +2043,7 @@ FROM   bookings;
 
 ## Puzzle 45: Shelter animals and their adopters
 
-Date 2027-02-15 · medium · bug type `left_join_made_inner` · status draft
+Date 2027-02-14 · medium · bug type `left_join_made_inner` · status draft
 
 **Request.** The animal shelter wants every animal listed with its adopter's name, leaving the adopter empty (NULL) for animals not adopted yet. Only adoptions with status 'completed' count; 'pending' and 'cancelled' rows are not adoptions. Each animal has at most one completed adoption. The AI wrote this query.
 
@@ -2089,7 +2089,7 @@ LEFT JOIN adoptions ad
 
 ## Puzzle 46: Ice cream flavours to restock
 
-Date 2027-02-16 · easy · bug type `null_arithmetic` · status draft
+Date 2027-02-15 · easy · bug type `null_arithmetic` · status draft
 
 **Request.** The ice cream parlour wants today's restock list: every flavour with less than 5 litres left, showing the litres left. Litres left is opening stock minus litres sold minus litres thrown away. wasted_litres is left empty (NULL) when nothing was thrown away. The AI wrote this query.
 
@@ -2130,7 +2130,7 @@ WHERE  opening_litres - sold_litres - COALESCE(wasted_litres, 0) < 5;
 
 ## Puzzle 47: March takings for the food truck
 
-Date 2027-02-17 · hard · bug type `timezone_cutoff` · status draft
+Date 2027-02-16 · hard · bug type `timezone_cutoff` · status draft
 
 **Request.** A food truck in Chicago wants its number of sales and revenue for March 2026, by Chicago local time. It often trades past midnight. Timestamps are stored in UTC. Chicago is on UTC-6 until clocks go forward on 8 March 2026, and on UTC-5 after that. The AI wrote this query.
 
@@ -2173,7 +2173,7 @@ WHERE  sold_at_utc >= '2026-03-01 06:00:00'
 
 ## Puzzle 48: Quiet swim classes in January
 
-Date 2027-02-18 · easy · bug type `where_vs_having` · status draft
+Date 2027-02-17 · easy · bug type `where_vs_having` · status draft
 
 **Request.** The swimming pool wants every class whose average attendance per session in January 2027 was below 5, with that average rounded to one decimal, so it can review quiet classes. The AI wrote this query.
 
@@ -2220,7 +2220,7 @@ HAVING AVG(attendance) < 5;
 
 ## Puzzle 49: Free desks at the co-working space
 
-Date 2027-02-19 · medium · bug type `not_in_with_nulls` · status draft
+Date 2027-02-18 · medium · bug type `not_in_with_nulls` · status draft
 
 **Request.** The co-working space wants the number of dedicated desks that are free right now. A desk is taken while a membership on it has no end_date. Hot-desk members have no fixed desk, so their desk_id is NULL. The AI wrote this query.
 
@@ -2268,7 +2268,7 @@ WHERE  NOT EXISTS (
 
 ## Puzzle 50: Recording studio earnings per hour
 
-Date 2027-02-20 · medium · bug type `average_of_averages` · status draft
+Date 2027-02-19 · medium · bug type `average_of_averages` · status draft
 
 **Request.** The recording studio wants its earnings per booked hour for January 2027: all session fees that month divided across all the hours booked that month, rounded to 2 decimals. The AI wrote this query.
 
@@ -2309,7 +2309,7 @@ WHERE  session_date >= '2027-01-01'
 
 ## Puzzle 51: Each level's share of the day
 
-Date 2027-02-21 · hard · bug type `window_frame_default` · status draft
+Date 2027-02-20 · hard · bug type `window_frame_default` · status draft
 
 **Request.** The parking garage counts the cars parked on each level once a day. It wants every count shown with that level's share of the whole day's cars, as a percentage rounded to one decimal. The AI wrote this query.
 
@@ -2357,7 +2357,7 @@ FROM   level_counts;
 
 ## Puzzle 52: Runner-up bonus at the dry cleaner
 
-Date 2027-02-22 · medium · bug type `order_by_ties_limit` · status draft
+Date 2027-02-21 · medium · bug type `order_by_ties_limit` · status draft
 
 **Request.** A dry cleaner pays a bonus for second place in garments pressed in January 2027. Second place means the second highest total, and every staff member with that total gets the bonus. The AI wrote this query.
 
@@ -2415,7 +2415,7 @@ WHERE  place = 2;
 
 ## Puzzle 53: League night score sheet
 
-Date 2027-02-23 · easy · bug type `distinct_hides_problem` · status draft
+Date 2027-02-22 · easy · bug type `distinct_hides_problem` · status draft
 
 **Request.** A bowling alley prints a score sheet for league night on 12 February 2027, with one line per game showing the bowler name and the score. Each bowler plays several games. The AI wrote this query.
 
@@ -2458,7 +2458,7 @@ WHERE  g.played_on = '2027-02-12';
 
 ## Puzzle 54: Monthly alteration revenue
 
-Date 2027-02-24 · easy · bug type `wrong_group_by_column` · status draft
+Date 2027-02-23 · easy · bug type `wrong_group_by_column` · status draft
 
 **Request.** A tailor wants total alteration revenue for each month from July to December 2026, one row per month. paid_on is stored as text such as '2026-07-03', with no time part. The AI wrote this query.
 
@@ -2503,7 +2503,7 @@ GROUP BY substr(paid_on, 1, 7);
 
 ## Puzzle 55: Daily museum visits
 
-Date 2027-02-25 · medium · bug type `union_vs_union_all` · status draft
+Date 2027-02-24 · medium · bug type `union_vs_union_all` · status draft
 
 **Request.** A museum wants the number of visits per day for 1 to 7 February 2027. Members scan a card and everyone else scans a day ticket, and every scan is one visit. Member numbers and ticket numbers are two separate series, each starting at 1. The AI wrote this query.
 
@@ -2556,7 +2556,7 @@ GROUP BY scanned_on;
 
 ## Puzzle 56: Value of delivered orders
 
-Date 2027-02-26 · medium · bug type `case_without_else` · status draft
+Date 2027-02-25 · medium · bug type `case_without_else` · status draft
 
 **Request.** A hardware store wants the total value of orders that were delivered rather than picked up in store. Every order has one fulfilment value: pickup, van, courier or parcel. The AI wrote this query.
 
@@ -2612,7 +2612,7 @@ WHERE  in_store = 'no';
 
 ## Puzzle 57: Monthly care plan revenue
 
-Date 2027-02-27 · hard · bug type `rank_vs_row_number` · status draft
+Date 2027-02-26 · hard · bug type `rank_vs_row_number` · status draft
 
 **Request.** A vet clinic wants this month's care plan revenue: the price of each pet's current tier, added up. The current tier is the pet's latest change. If two changes for a pet share the same changed_at, the one with the higher change_id is current. The AI wrote this query.
 
@@ -2667,7 +2667,7 @@ WHERE  r.rn = 1;
 
 ## Puzzle 58: Waiting lists for language courses
 
-Date 2027-02-28 · medium · bug type `running_total_no_partition` · status draft
+Date 2027-02-27 · medium · bug type `running_total_no_partition` · status draft
 
 **Request.** Each course at a language school has 10 seats. Seats go in the order people enrol, and enrolment_id goes up in that order. Anyone after the 10th enrolment on a course goes on its waiting list. The school wants the enrolment_id of every waitlisted enrolment. The AI wrote this query.
 

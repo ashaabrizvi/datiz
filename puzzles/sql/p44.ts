@@ -2,7 +2,7 @@ import type { PuzzleSource } from '@/lib/puzzles/types'
 
 const puzzle: PuzzleSource = {
   number: 44,
-  publishDate: '2027-02-14',
+  publishDate: '2027-02-13',
   difficulty: 'easy',
   bugType: 'integer_division',
   status: 'draft',
