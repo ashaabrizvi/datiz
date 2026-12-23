@@ -324,5 +324,6 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   different rows, pairs counted twice, IN meaning any not all, EXISTS not tied to the outer row,
   months merged across years, LIMIT applied too early, LAG over missing days, CASE branch order.
 - A "wrong denominator" bug type was left out because the sample puzzle at /sample uses it.
-- The seed is `017_puzzle_seed_march.sql`. It is not applied. The owner approves the puzzles first,
-  then an approval migration follows, as in February.
+- The seed is `017_puzzle_seed_march.sql`. The owner approved all 32 on 2026-12-23.
+  It was applied to the live database in three parts, then `018_approve_march_puzzles.sql`. A checksum of
+  all 32 live rows matches the repo.

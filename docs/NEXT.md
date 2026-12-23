@@ -2,8 +2,7 @@
 Updated 2026-12-23
 
 ## Now (at most 3, in order)
-1. Approve the 32 March puzzles (docs/PUZZLE_REVIEW.md, puzzles 59 to 90) and load them. Why: the live puzzles run out on 27 February. Done when: migration 017 and an approval migration are applied to the live database.
-2. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
+1. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
 
 ## Waiting on the owner
 - Edit the launch posts in docs/LAUNCH_POSTS.md. Only you can fill in the lines in brackets.
@@ -26,10 +25,10 @@ Updated 2026-12-23
 
 ## Dates to watch
 - 2027-01-01: daily puzzles start. LAUNCH_DATE in lib/site.ts.
-- 2027-02-27: last scheduled puzzle. March puzzles are written and must be approved and loaded before this.
+- 2027-03-31: last scheduled puzzle. April puzzles must be loaded before this.
 
 ## Done recently
-- 2026-12-23: 32 March puzzles written and reviewed, launch posts drafted
+- 2026-12-23: 32 March puzzles approved and loaded in the live database, launch posts drafted (PR #28)
 - 2026-12-23: password reset, private names, faster pages, domain guide covers account emails
 - 2026-12-22: launch check and fixes, icon on the login and signup pages
 - 2026-12-21: 28 February puzzles approved and loaded in the live database (PR #24)
