@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { loadClient } from '@/lib/supabase/lazy'
 
 const ITEMS = [
   { href: '/dashboard', label: 'Progress' },
@@ -42,7 +42,7 @@ export function AccountMenu() {
   async function signOut() {
     setSigningOut(true)
     try {
-      await createClient().auth.signOut()
+      await (await loadClient()).auth.signOut()
     } finally {
       setOpen(false)
       setSigningOut(false)

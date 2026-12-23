@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { AccountMenu } from '@/components/nav/AccountMenu'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { buttonClass } from '@/components/ui/Button'
-import { createClient } from '@/lib/supabase/client'
+import { hasSessionCookie, loadClient } from '@/lib/supabase/lazy'
 
 /**
  * Right side of the site header. Visitors see Sign in and Early access; signed-in people see
@@ -19,15 +19,19 @@ export function HeaderNav() {
       const id = window.setTimeout(() => setSignedIn(true), 0)
       return () => window.clearTimeout(id)
     }
-    const supabase = createClient()
+    // Most visitors are signed out, so they never download the sign in library.
+    if (!hasSessionCookie(document.cookie)) return
     let live = true
-    supabase.auth.getSession().then(({ data }) => {
-      if (live) setSignedIn(Boolean(data.session))
-    })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)))
+    let stop = () => {}
+    loadClient().then(supabase => {
+      if (!live) return
+      // Fires once straight away with the current session, then on every change.
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)))
+      stop = () => data.subscription.unsubscribe()
+    }).catch(() => {})
     return () => {
       live = false
-      sub.subscription.unsubscribe()
+      stop()
     }
   }, [])
 

@@ -1,12 +1,14 @@
 'use client'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { loadClient } from '@/lib/supabase/lazy'
 import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/Input'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { AlertIcon } from '@/components/ui/Icons'
+
+const LOAD_ERROR = 'Something went wrong. Check your connection and try again.'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -16,24 +18,39 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
+  // Fetch the sign in library once the page is usable, so the first press is quick.
+  useEffect(() => { loadClient().catch(() => {}) }, [])
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) { setError(error.message); setLoading(false); return }
-    router.push('/dashboard')
-    router.refresh()
+    try {
+      const supabase = await loadClient()
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) { setError(error.message); setLoading(false); return }
+      router.push('/dashboard')
+      router.refresh()
+    } catch {
+      setError(LOAD_ERROR)
+      setLoading(false)
+    }
   }
 
   async function signInWithGoogle() {
     setGoogleLoading(true)
-    const supabase = createClient()
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/callback` },
-    })
+    setError('')
+    try {
+      const supabase = await loadClient()
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/callback` },
+      })
+      if (error) throw error
+    } catch {
+      setError(LOAD_ERROR)
+      setGoogleLoading(false)
+    }
   }
 
   return (
@@ -74,6 +91,7 @@ export default function LoginPage() {
           <div>
             <label htmlFor="password" className="mb-1.5 block text-[14px] font-semibold text-text">Password</label>
             <Input id="password" name="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
+            <Link href="/forgot-password" className="mt-1 inline-flex min-h-12 items-center text-[14px] font-semibold text-accent underline underline-offset-2">Forgot your password?</Link>
           </div>
           {error && (
             <p role="alert" className="flex items-start gap-2 text-[14px] text-error">

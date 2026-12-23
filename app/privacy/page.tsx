@@ -12,13 +12,16 @@ const H = ({ children }: { children: React.ReactNode }) => (
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="20 December 2026">
+    <LegalPage title="Privacy policy" updated="23 December 2026">
       <p>We collect only what we need to run Datiz. We do not sell your data and we do not use advertising cookies.</p>
 
       <H>What we collect</H>
       <ul className="list-disc space-y-2 pl-5">
         <li>Your email, if you join early access or create an account, and your name and picture if you sign in with Google.</li>
-        <li>Your answers, streak and XP, if you have an account.</li>
+        <li>
+          Your answers, streak and XP, if you have an account. Other signed-in players can see your public name, level, weekly XP,
+          correct answers and streak on the leaderboard. They cannot see your real name or email.
+        </li>
         <li>
           Anonymous page events, such as &quot;a puzzle was solved&quot;, linked to a random id that is deleted when you
           close the tab.

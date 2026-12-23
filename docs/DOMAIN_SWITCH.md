@@ -9,6 +9,7 @@ Nothing here touches Supabase data or the Worker secrets you already set.
 ## Before you start
 
 - Budget: buying a domain costs money every year. Cloudflare Registrar sells at cost with no markup; check the price at checkout. Everything else in this guide is free on the plans you use now.
+- Order: Parts 1 and 2 first, then 3.2 and 3.3. Email sign up does not work for the public until 3.3 is done.
 - Time: about 45 minutes of your time, plus up to a few hours of waiting for DNS and email checks.
 
 ## Part 1: get the domain
@@ -70,13 +71,13 @@ On your phone and laptop:
 1. https://datizdaily.com loads with a padlock. Answer the sample challenge.
 2. https://www.datizdaily.com and https://dailydatiz.com end up on https://datizdaily.com.
 3. Sign in with Google. You should land on the dashboard at datizdaily.com, not workers.dev.
-4. Answer today's challenge wrong and tap **Explain it another way**.
+4. From 1 January, answer the day's puzzle wrong and tap **Explain it another way**.
 
 Then ask Claude to check the Supabase auth logs and the Worker logs for errors.
 
 ## Part 3: email
 
-Two separate jobs: receiving mail at `hello@datizdaily.com`, and Datiz sending the waitlist confirmation.
+Three jobs: receiving mail at `hello@datizdaily.com`, sending the waitlist confirmation, and sending the account emails (confirm your address, reset your password).
 
 ### 3.1 Receive mail (You)
 
@@ -102,13 +103,33 @@ Datiz sends with Resend.
 
 Test: join the waitlist with a fresh address. The confirmation should arrive within a minute. Ask Claude to check the Worker logs if it does not.
 
-### 3.3 Show the address on the site (Claude)
+### 3.3 Account emails (You)
+
+Supabase sends the account emails. Until this step, it only sends to members of your own Supabase team, so nobody else can finish an email sign up or reset a password.
+
+1. Resend > **API Keys**: create a second key, sending access only, named `supabase`. Keep it separate from the one in 3.2 so you can replace either one alone.
+2. Supabase > project `datiz` > **Authentication > Emails > SMTP Settings** > turn on custom SMTP:
+   - Sender email: `hello@datizdaily.com`
+   - Sender name: `Datiz`
+   - Host: `smtp.resend.com`
+   - Port: `465`
+   - Username: `resend`
+   - Password: the `supabase` key. Paste it there only, never in chat.
+3. Supabase > **Authentication > Rate Limits**: emails start at 30 an hour. Raise it before you post about the launch, or sign ups past 30 in an hour will fail. Check your Resend plan's daily limit too.
+4. Resend > the domain's settings: keep click tracking off. It rewrites links and can break the ones in account emails.
+
+Test with an address that is not on your Supabase team:
+
+1. Sign up with email. The confirmation arrives, and its link lands on the dashboard.
+2. Sign out, tap **Forgot your password?**, and open the link in the same browser. You should be able to choose a new password.
+
+### 3.4 Show the address on the site (Claude)
 
 When 3.1 works, tell Claude "email works". Claude opens one PR that:
 
 - sets `CONTACT_EMAIL_LIVE = true` in `lib/contact.ts`, so the address returns on the contact, privacy and terms pages;
 - changes the waitlist success message to match what actually happens (today it says "Check your inbox" even though no email is sent);
-- adds Resend and Cloudflare Email Routing to the privacy policy's list of providers, worded to match what is switched on.
+- adds Resend (waitlist and account emails) and Cloudflare Email Routing to the privacy policy's list of providers, worded to match what is switched on.
 
 ## Part 4: tidy up
 
@@ -130,6 +151,8 @@ Google Search Console > Add property > Domain > `datizdaily.com`. It gives a TXT
 | Site loads but links still say workers.dev | Build ran before 2.2 | Retry the build |
 | Google sign-in lands on workers.dev or errors | Supabase Site URL or Redirect URLs not updated | Redo 2.3 |
 | Redirect loop | A Page Rule or proxy setting fighting the Worker | Ask Claude to read the zone settings |
+| Sign up or reset email never arrives | SMTP not saved, or the hourly limit was reached | Check 3.3, then ask Claude to read the Supabase auth logs |
+| Email link goes to the wrong site or fails | Redirect URLs do not include the site | Redo 2.3 |
 | Waitlist works but no email | Resend not verified, or the key is missing | Check 3.2, then the Worker logs |
 
 ## Undo

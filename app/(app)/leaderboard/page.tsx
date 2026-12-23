@@ -8,7 +8,6 @@ import { buttonClass } from '@/components/ui/Button'
 interface LeaderboardRow {
   id: string
   username: string
-  display_name: string | null
   level: number
   weekly_xp: number
   correct_count: number
@@ -60,7 +59,7 @@ export default async function LeaderboardPage() {
                     <tr key={row.id} className="border-b border-border text-[15px] last:border-b-0" aria-current={isMe ? 'true' : undefined}>
                       <td className="px-4 py-3 font-mono text-muted sm:px-6">{i + 1}</td>
                       <td className="px-2 py-3">
-                        <span className={isMe ? 'font-semibold text-text' : 'text-text'}>{row.display_name ?? row.username}</span>
+                        <span className={isMe ? 'font-semibold text-text' : 'text-text'}>{row.username}</span>
                         {isMe && <span className="ml-2 rounded-control border border-control px-1.5 text-[12px] font-semibold text-chip">You</span>}
                         <div className="text-[13px] text-muted">Level {row.level}</div>
                       </td>
