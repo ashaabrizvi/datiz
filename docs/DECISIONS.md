@@ -314,3 +314,15 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   exists. On a simulated mid-range phone on 4G, buttons respond in about 1.7 to 2.0 seconds,
   down from 2.2. The Today page with a puzzle is right at the 2 second limit.
 - No unused packages are left. The list in docs/AUDIT.md was already dealt with.
+
+## March 2027 puzzles (2026-12-23)
+
+- 32 drafts (puzzles 59 to 90, 28 February to 31 March) written by four puzzle-writer agents from
+  one plan, then reviewed by one puzzle-reviewer in a single pass: 27 approve, 5 edits, 0 reject.
+  All 5 edits were applied and every puzzle re-verified.
+- Mix: 11 easy, 16 medium, 5 hard. All 24 earlier bug types appear once, plus 8 new ones: MAX from
+  different rows, pairs counted twice, IN meaning any not all, EXISTS not tied to the outer row,
+  months merged across years, LIMIT applied too early, LAG over missing days, CASE branch order.
+- A "wrong denominator" bug type was left out because the sample puzzle at /sample uses it.
+- The seed is `017_puzzle_seed_march.sql`. It is not applied. The owner approves the puzzles first,
+  then an approval migration follows, as in February.
