@@ -2,17 +2,21 @@
 Updated 2026-12-23
 
 ## Now (at most 3, in order)
-1. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
+1. Test Google sign in with an account that is not yours. Why: it is the only way to sign up at launch. Done when: a second person lands on the dashboard.
+2. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
 
 ## Waiting on the owner
 - Edit the launch posts in docs/LAUNCH_POSTS.md. Only you can fill in the lines in brackets.
-- Email sign up and password reset before launch: do docs/DOMAIN_SWITCH.md 3.3 after buying the domain. If the domain is not ready by about 28 December, launch with Google sign in only.
+- Account emails: do docs/DOMAIN_SWITCH.md 3.3 after buying the domain. Until then the site offers Google sign in only.
+- A way for people to contact you: either the domain inbox (DOMAIN_SWITCH 3.1) or another inbox you are happy to show. The privacy page sends delete requests to the contact page, which has no address yet.
 - Confirm in Supabase > Authentication > URL Configuration that the Site URL and Redirect URLs use the current site address.
 - Buy the domain (costs money). Follow docs/DOMAIN_SWITCH.md.
 - Add RESEND_API_KEY as a Cloudflare Worker secret once the domain email works, then set CONTACT_EMAIL_LIVE to true.
 - Try Google sign in once with an account that is not yours. The provider is on; check the Google consent screen is published, not in testing.
 
 ## Next
+- Review the 26 Practice questions, fix the wrong answer keys, then set PRACTICE_LIVE to true in lib/features.ts.
+- When account emails work (DOMAIN_SWITCH 3.3), set EMAIL_AUTH_LIVE to true in lib/features.ts.
 - Turn on email after the domain: check that joining the waitlist sends the confirmation email with the icon.
 - Add Resend back to the privacy page once email is sent (noted in docs/DECISIONS.md).
 - Check share previews on LinkedIn and X once the domain is live.
@@ -28,6 +32,7 @@ Updated 2026-12-23
 - 2027-03-31: last scheduled puzzle. April puzzles must be loaded before this.
 
 ## Done recently
+- 2026-12-23: launch review of the whole site and its fixes
 - 2026-12-23: 32 March puzzles approved and loaded in the live database, launch posts drafted (PR #28)
 - 2026-12-23: password reset, private names, faster pages, domain guide covers account emails
 - 2026-12-22: launch check and fixes, icon on the login and signup pages

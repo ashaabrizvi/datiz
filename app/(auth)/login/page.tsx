@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { EMAIL_AUTH_LIVE } from '@/lib/features'
 import { loadClient } from '@/lib/supabase/lazy'
 import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/Input'
@@ -60,7 +61,7 @@ export default function LoginPage() {
           <Logo />
         </Link>
         <h1 className="mb-2 font-display text-[28px] font-semibold text-text">Welcome back</h1>
-        <p className="mb-8 text-[15px] text-muted">Sign in to continue your streak.</p>
+        <p className="mb-8 text-[15px] text-muted">{EMAIL_AUTH_LIVE ? 'Sign in to continue your streak.' : 'Sign in with Google to continue your streak.'}</p>
         <Suspense fallback={null}>
           <LinkError />
         </Suspense>
@@ -76,33 +77,38 @@ export default function LoginPage() {
           {googleLoading ? 'Redirecting…' : 'Continue with Google'}
         </button>
 
-        {/* Divider */}
-        <div className="mb-5 flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-border" />
-          <span className="text-[13px] text-muted">or</span>
-          <span className="h-px flex-1 bg-border" />
-        </div>
+        {error && (
+          <p role="alert" className="mb-4 flex items-start gap-2 text-[14px] text-error">
+            <AlertIcon className="mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </p>
+        )}
 
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="email" className="mb-1.5 block text-[14px] font-semibold text-text">Email</label>
-            <Input id="email" name="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
-          </div>
-          <div>
-            <label htmlFor="password" className="mb-1.5 block text-[14px] font-semibold text-text">Password</label>
-            <Input id="password" name="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
-            <Link href="/forgot-password" className="mt-1 inline-flex min-h-12 items-center text-[14px] font-semibold text-accent underline underline-offset-2">Forgot your password?</Link>
-          </div>
-          {error && (
-            <p role="alert" className="flex items-start gap-2 text-[14px] text-error">
-              <AlertIcon className="mt-0.5 shrink-0" />
-              <span>{error}</span>
-            </p>
-          )}
-          <Button type="submit" size="lg" disabled={loading} className="w-full mt-2">
-            {loading ? 'Signing in…' : 'Sign in'}
-          </Button>
-        </form>
+        {EMAIL_AUTH_LIVE && (
+          <>
+            {/* Divider */}
+            <div className="mb-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-[13px] text-muted">or</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+
+            <form onSubmit={submit} className="flex flex-col gap-4">
+              <div>
+                <label htmlFor="email" className="mb-1.5 block text-[14px] font-semibold text-text">Email</label>
+                <Input id="email" name="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
+              </div>
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-[14px] font-semibold text-text">Password</label>
+                <Input id="password" name="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
+                <Link href="/forgot-password" className="mt-1 inline-flex min-h-12 items-center text-[14px] font-semibold text-accent underline underline-offset-2">Forgot your password?</Link>
+              </div>
+              <Button type="submit" size="lg" disabled={loading} className="w-full mt-2">
+                {loading ? 'Signing in…' : 'Sign in'}
+              </Button>
+            </form>
+          </>
+        )}
 
         <p className="mt-6 text-center text-[15px] text-muted">
           No account?{' '}
@@ -119,7 +125,11 @@ function LinkError() {
   return (
     <p role="alert" className="-mt-4 mb-6 flex items-start gap-2 text-[14px] text-error">
       <AlertIcon className="mt-0.5 shrink-0" />
-      <span>That sign in did not finish. If you opened a link from an email, your address may already be confirmed. Try signing in below.</span>
+      <span>
+        {EMAIL_AUTH_LIVE
+          ? 'That sign in did not finish. If you opened a link from an email, your address may already be confirmed. Try signing in below.'
+          : 'That sign in did not finish. Please try again.'}
+      </span>
     </p>
   )
 }

@@ -31,7 +31,7 @@ export default async function LeaderboardPage() {
           <h1 className="font-display text-[30px] font-semibold text-text sm:text-[34px]">Leaderboard</h1>
         </div>
 
-        <Card className="p-0 sm:p-0">
+        <Card flush>
           {!rows?.length ? (
             <div className="px-6 py-10 text-center">
               <h2 className="font-display text-[20px] font-semibold text-text">No scores yet this week</h2>
@@ -58,16 +58,19 @@ export default async function LeaderboardPage() {
                   return (
                     <tr key={row.id} className="border-b border-border text-[15px] last:border-b-0" aria-current={isMe ? 'true' : undefined}>
                       <td className="px-4 py-3 font-mono text-muted sm:px-6">{i + 1}</td>
-                      <td className="px-2 py-3">
-                        <span className={isMe ? 'font-semibold text-text' : 'text-text'}>{row.username}</span>
-                        {isMe && <span className="ml-2 rounded-control border border-control px-1.5 text-[12px] font-semibold text-chip">You</span>}
+                      {/* w-full with max-w-0 lets this column shrink, so a long name is cut instead of widening the page. */}
+                      <td className="w-full max-w-0 px-2 py-3">
+                        <div className="flex items-center gap-2">
+                          <span title={row.username} className={`truncate ${isMe ? 'font-semibold text-text' : 'text-text'}`}>{row.username}</span>
+                          {isMe && <span className="shrink-0 rounded-control border border-control px-1.5 text-[12px] font-semibold text-chip">You</span>}
+                        </div>
                         <div className="text-[13px] text-muted">Level {row.level}</div>
                       </td>
                       <td className="px-2 py-3 text-right font-mono text-text">{row.weekly_xp}</td>
                       <td className="hidden px-2 py-3 text-right font-mono text-text sm:table-cell">{row.correct_count}</td>
                       <td className="px-4 py-3 text-right font-mono sm:px-6">
                         <span className="text-streak">{row.current_streak}</span>
-                        <span className="sr-only"> days</span>
+                        <span className="sr-only">{row.current_streak === 1 ? ' day' : ' days'}</span>
                       </td>
                     </tr>
                   )

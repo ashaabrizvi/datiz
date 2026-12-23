@@ -53,6 +53,8 @@ export function TodayView({ today, date, prelaunch, signedIn, prior, answerUrl }
         )}
       </main>
       <SiteFooter />
+      {/* Room so the fixed phone nav never covers the footer. */}
+      {signedIn && <div aria-hidden="true" className="h-20 md:hidden" />}
       {signedIn && <BottomNav />}
     </div>
   )
@@ -68,8 +70,8 @@ function PreLaunch() {
         </Link>
       </div>
       <section id="early-access" aria-labelledby="today-early-access" className="mt-4 scroll-mt-20 rounded-card border border-border bg-card p-6 text-center">
-        <h2 id="today-early-access" className="mb-2 font-display text-[20px] font-semibold text-text">Early access</h2>
-        <p className="mx-auto mb-5 max-w-[440px] text-[15px] text-muted">Join the list and we will tell you when daily puzzles start.</p>
+        <h2 id="today-early-access" className="mb-2 font-display text-[20px] font-semibold text-text">Join the list</h2>
+        <p className="mx-auto mb-5 max-w-[440px] text-[15px] text-muted">Daily puzzles start on {launchLabel()}. Join the list for news about Datiz.</p>
         <div className="flex justify-center">
           <EarlyAccessForm source="today" />
         </div>

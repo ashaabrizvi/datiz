@@ -160,7 +160,8 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
             <Badge className="capitalize">{puzzle.difficulty}</Badge>
             <Badge>SQL</Badge>
           </div>
-          <QuietTimer startedAt={startedAt} stoppedAt={phase === 'done' ? (stoppedAt ?? startedAt) : null} />
+          {/* Hidden when an earlier answer is shown, since nothing was timed on this visit. */}
+          {(phase !== 'done' || stoppedAt !== null) && <QuietTimer startedAt={startedAt} stoppedAt={phase === 'done' ? stoppedAt : null} />}
         </div>
 
         <div className="space-y-4 p-5 sm:p-6">
@@ -313,9 +314,9 @@ function SolvedPanel({ number, correct, seconds, streak, siteUrl, signedIn, show
 
       {showSignup && !signedIn && (
         <div className="rounded-control border border-border bg-bg p-4">
-          <p className="text-[15px] font-semibold text-text">Want to keep your streak?</p>
+          <p className="text-[15px] font-semibold text-text">Want your streak on every device?</p>
           <p className="mt-1 text-[15px] leading-relaxed text-muted">
-            Your results live in this browser for now. With a free account, your streak counts from the day you join and works on every device.
+            Your results are saved in this browser only. With a free account, a new streak starts the day you join and works on every device.
           </p>
           <Link
             href="/signup"

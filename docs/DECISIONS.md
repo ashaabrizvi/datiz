@@ -327,3 +327,16 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - The seed is `017_puzzle_seed_march.sql`. The owner approved all 32 on 2026-12-23.
   It was applied to the live database in three parts, then `018_approve_march_puzzles.sql`. A checksum of
   all 32 live rows matches the repo.
+
+## Launch review fixes (2026-12-23)
+
+- Practice is hidden (`PRACTICE_LIVE` in `lib/features.ts`). At least one Python question marks a correct answer
+  as wrong, an Excel one does the same for current Excel, and it serves tracks the home page calls "coming soon".
+  `/challenge` goes to `/today` and the submit route refuses answers, so hidden questions cannot earn XP.
+  The questions stay in the database.
+- Email sign up, email sign in and password reset are hidden (`EMAIL_AUTH_LIVE`) until account emails work.
+  Both existing accounts use Google, so nobody is locked out.
+- The early offer now reads "the paid plan free for 12 months from the day it starts". The old wording counted from
+  launch, when no paid plan exists. Approved by the owner on 2026-12-23.
+- "Early access" is now "Join the list", because from 1 January the site is open to everyone.
+- The correct answer is outlined in the success color. It used the accent red, too close to the error red.

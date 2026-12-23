@@ -13,13 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const n = today?.puzzle.number
   const title = n ? `Puzzle ${n}: spot the bug` : "Today's puzzle"
   const description = n ? `Datiz puzzle ${n}, can you spot the bug?` : `Daily puzzles launch ${launchLabel()}. One puzzle a day. About 60 seconds. Free.`
-  const images = n ? [{ url: `/puzzle/${n}/opengraph-image`, width: 1200, height: 630, alt: description }] : undefined
+  const images = n ? [{ url: `/puzzle/${n}/opengraph-image`, width: 1200, height: 630, alt: description }] : [{ url: '/opengraph-image', width: 1200, height: 630, alt: description }]
   return {
     title,
     description,
     alternates: { canonical: '/today' },
     openGraph: { title: description, description: 'One puzzle a day. About 60 seconds. Free.', url: `${SITE_URL}/today`, images },
-    twitter: { card: 'summary_large_image', title: description, images: images?.map(i => i.url) },
+    twitter: { card: 'summary_large_image', title: description, images: images.map(i => i.url) },
   }
 }
 

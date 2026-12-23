@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { PRACTICE_LIVE } from '@/lib/features'
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
@@ -9,7 +10,7 @@ import { Logo } from '@/components/brand/Logo'
 
 const APP_LINKS = [
   { href: '/today', label: 'Today' },
-  { href: '/challenge', label: 'Practice' },
+  ...(PRACTICE_LIVE ? [{ href: '/challenge', label: 'Practice' }] : []),
   { href: '/dashboard', label: 'Progress' },
   { href: '/leaderboard', label: 'Ranks' },
   { href: '/profile', label: 'Profile' },

@@ -1,6 +1,9 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { FIRST_CHALLENGE as C, checkFirstChallenge } from '@/lib/firstChallenge'
+import { browserTimeZone } from '@/components/puzzle/useLearnerDay'
+import { isBeforeLaunch } from '@/lib/launch'
+import { localDate } from '@/lib/puzzles/date'
 import { trackOnce } from '@/lib/analytics/client'
 import { OptionButton } from '@/components/challenge/OptionButton'
 import { buttonClass } from '@/components/ui/Button'
@@ -93,7 +96,8 @@ export function SampleChallenge() {
             </div>
 
             <div className="sticky bottom-3 md:static">
-              <a href="#early-access" className={buttonClass({ size: 'lg', className: 'w-full sm:w-auto' })}>
+              {/* Only drawn after a tap, so reading the player's own date here is safe. */}
+              <a href={isBeforeLaunch(localDate(new Date(), browserTimeZone())) ? '#early-access' : '/today'} className={buttonClass({ size: 'lg', className: 'w-full sm:w-auto' })}>
                 Get one of these every day
                 <ArrowIcon />
               </a>

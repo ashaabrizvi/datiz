@@ -1,4 +1,4 @@
-import { addDays, inStreak } from '@/lib/puzzles/date'
+import { addDays, dayCount, inStreak } from '@/lib/puzzles/date'
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
@@ -41,7 +41,7 @@ export function StreakCalendar({ today, currentStreak, longestStreak, lastActive
             } ${day.isToday ? 'outline-2 outline-offset-2 outline-text' : ''}`}
           >
             <span aria-hidden="true">{day.label}</span>
-            <span className="sr-only">{day.isToday ? 'Today' : `${27 - i} days ago`}{day.done ? ', done' : ''}</span>
+            <span className="sr-only">{day.isToday ? 'Today' : `${dayCount(27 - i)} ago`}{day.done ? ', done' : ''}</span>
           </li>
         ))}
       </ol>

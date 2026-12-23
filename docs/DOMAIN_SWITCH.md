@@ -118,7 +118,7 @@ Supabase sends the account emails. Until this step, it only sends to members of 
 3. Supabase > **Authentication > Rate Limits**: emails start at 30 an hour. Raise it before you post about the launch, or sign ups past 30 in an hour will fail. Check your Resend plan's daily limit too.
 4. Resend > the domain's settings: keep click tracking off. It rewrites links and can break the ones in account emails.
 
-Test with an address that is not on your Supabase team:
+The email forms are hidden until `EMAIL_AUTH_LIVE` is true (see 3.4). Ask Claude to turn them on, then test at once, using an address that is not on your Supabase team:
 
 1. Sign up with email. The confirmation arrives, and its link lands on the dashboard.
 2. Sign out, tap **Forgot your password?**, and open the link in the same browser. You should be able to choose a new password.
@@ -128,7 +128,7 @@ Test with an address that is not on your Supabase team:
 When 3.1 works, tell Claude "email works". Claude opens one PR that:
 
 - sets `CONTACT_EMAIL_LIVE = true` in `lib/contact.ts`, so the address returns on the contact, privacy and terms pages;
-- changes the waitlist success message to match what actually happens (today it says "Check your inbox" even though no email is sent);
+- once 3.3 is tested, sets `EMAIL_AUTH_LIVE = true` in `lib/features.ts`, so email sign up, email sign in and password reset return;
 - adds Resend (waitlist and account emails) and Cloudflare Email Routing to the privacy policy's list of providers, worded to match what is switched on.
 
 ## Part 4: tidy up

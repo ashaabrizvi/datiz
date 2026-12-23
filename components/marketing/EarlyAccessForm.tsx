@@ -88,7 +88,7 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
           disabled={status === 'loading'}
           className={buttonClass({ className: 'whitespace-nowrap' })}
         >
-          {status === 'loading' ? 'Joining...' : 'Join early access'}
+          {status === 'loading' ? 'Joining...' : 'Join the list'}
         </button>
       </div>
 
@@ -108,7 +108,7 @@ export function EarlyAccessForm({ source = 'landing' }: { source?: string }) {
           className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
         />
         <span>
-          Email me about Datiz early access and launch. Unsubscribe any time. See the{' '}
+          Email me news about Datiz, including the paid plan. Unsubscribe any time. See the{' '}
           <Link href="/privacy" className="text-accent underline underline-offset-2">privacy policy</Link>.
         </span>
       </label>

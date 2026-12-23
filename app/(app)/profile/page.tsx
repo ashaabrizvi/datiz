@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { liveStreak, localDate } from '@/lib/puzzles/date'
+import { dayCount, liveStreak, localDate } from '@/lib/puzzles/date'
 import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -96,8 +96,8 @@ export default async function ProfilePage() {
           {[
             { label: 'Total XP', value: (profile?.xp_total ?? 0).toLocaleString(), streak: false },
             { label: 'Accuracy', value: `${accuracy}%`, streak: false },
-            { label: 'Streak', value: `${currentStreak} days`, streak: true },
-            { label: 'Best streak', value: `${streak?.longest_streak ?? 0} days`, streak: false },
+            { label: 'Streak', value: dayCount(currentStreak), streak: true },
+            { label: 'Best streak', value: dayCount(streak?.longest_streak ?? 0), streak: false },
           ].map(({ label, value, streak: isStreak }) => (
             <div key={label} className="rounded-card border border-border bg-card px-4 py-4">
               <div className={`font-display text-[24px] font-semibold ${isStreak ? 'text-streak' : 'text-text'}`}>{value}</div>
@@ -133,9 +133,9 @@ export default async function ProfilePage() {
         {/* Empty state */}
         {totalAttempts === 0 && (
           <Card className="px-6 py-10 text-center">
-            <h2 className="font-display text-[20px] font-semibold text-text">No challenges completed yet</h2>
+            <h2 className="font-display text-[20px] font-semibold text-text">No puzzles completed yet</h2>
             <p className="mx-auto mt-2 mb-6 max-w-[38ch] text-[15px] text-muted">
-              Finish your first challenge and your stats by track show up here.
+              Finish your first puzzle and your stats show up here.
             </p>
             <Link href="/today" className={buttonClass({ size: 'lg' })}>Play today&apos;s puzzle</Link>
           </Card>
