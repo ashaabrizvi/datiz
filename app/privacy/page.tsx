@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
       <H>What we collect</H>
       <ul className="list-disc space-y-2 pl-5">
-        <li>Your email, if you join early access or create an account, and your name and picture if you sign in with Google.</li>
+        <li>Your email, if you join the list or create an account, and your name and picture if you sign in with Google.</li>
         <li>
           Your answers, streak and XP, if you have an account. Other signed-in players can see your public name, level, weekly XP,
           correct answers and streak on the leaderboard. They cannot see your real name or email.

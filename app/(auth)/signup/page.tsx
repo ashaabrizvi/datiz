@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { EMAIL_AUTH_LIVE } from '@/lib/features'
 import { loadClient } from '@/lib/supabase/lazy'
 import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/Input'
@@ -90,7 +91,9 @@ export default function SignupPage() {
           <Logo />
         </Link>
         <h1 className="mb-2 font-display text-[28px] font-semibold text-text">Start your streak</h1>
-        <p className="mb-8 text-[15px] text-muted">Create an account. It&apos;s free, forever.</p>
+        <p className="mb-8 text-[15px] text-muted">
+          {EMAIL_AUTH_LIVE ? 'Create an account. The daily puzzle is free, forever.' : 'Create an account with Google. The daily puzzle is free, forever. You can change your public name in Settings.'}
+        </p>
 
         {/* Google OAuth */}
         <button
@@ -103,37 +106,42 @@ export default function SignupPage() {
           {googleLoading ? 'Redirecting…' : 'Continue with Google'}
         </button>
 
-        {/* Divider */}
-        <div className="mb-5 flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-border" />
-          <span className="text-[13px] text-muted">or</span>
-          <span className="h-px flex-1 bg-border" />
-        </div>
+        {error && (
+          <p role="alert" className="mb-4 flex items-start gap-2 text-[14px] text-error">
+            <AlertIcon className="mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </p>
+        )}
 
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="username" className="mb-1.5 block text-[14px] font-semibold text-text">Username</label>
-            <Input id="username" name="username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="datasniper" required minLength={3} maxLength={20} aria-describedby="username-hint" />
-            <p id="username-hint" className="mt-1.5 text-[13px] text-muted">Other players see this on the leaderboard.</p>
-          </div>
-          <div>
-            <label htmlFor="email" className="mb-1.5 block text-[14px] font-semibold text-text">Email</label>
-            <Input id="email" name="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
-          </div>
-          <div>
-            <label htmlFor="password" className="mb-1.5 block text-[14px] font-semibold text-text">Password</label>
-            <Input id="password" name="password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="min 8 characters" required minLength={8} />
-          </div>
-          {error && (
-            <p role="alert" className="flex items-start gap-2 text-[14px] text-error">
-              <AlertIcon className="mt-0.5 shrink-0" />
-              <span>{error}</span>
-            </p>
-          )}
-          <Button type="submit" size="lg" disabled={loading} className="w-full mt-2">
-            {loading ? 'Creating account…' : 'Create account'}
-          </Button>
-        </form>
+        {EMAIL_AUTH_LIVE && (
+          <>
+            {/* Divider */}
+            <div className="mb-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-[13px] text-muted">or</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+
+            <form onSubmit={submit} className="flex flex-col gap-4">
+              <div>
+                <label htmlFor="username" className="mb-1.5 block text-[14px] font-semibold text-text">Username</label>
+                <Input id="username" name="username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="datasniper" required minLength={3} maxLength={20} aria-describedby="username-hint" />
+                <p id="username-hint" className="mt-1.5 text-[13px] text-muted">Other players see this on the leaderboard.</p>
+              </div>
+              <div>
+                <label htmlFor="email" className="mb-1.5 block text-[14px] font-semibold text-text">Email</label>
+                <Input id="email" name="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
+              </div>
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-[14px] font-semibold text-text">Password</label>
+                <Input id="password" name="password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="min 8 characters" required minLength={8} />
+              </div>
+              <Button type="submit" size="lg" disabled={loading} className="w-full mt-2">
+                {loading ? 'Creating account…' : 'Create account'}
+              </Button>
+            </form>
+          </>
+        )}
 
         <p className="mt-6 text-center text-[15px] text-muted">
           Already have one?{' '}

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { dayCount } from '@/lib/puzzles/date'
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar'
 import { LearnerDay } from '@/components/puzzle/useLearnerDay'
 import { TopNav } from '@/components/nav/TopNav'
@@ -61,7 +62,7 @@ export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentS
             {currentStreak ? (
               <><span className="font-semibold text-streak">{currentStreak}-day</span> streak. {completedToday ? 'See you tomorrow.' : 'Keep it going today.'}</>
             ) : completedToday
-              ? 'Challenge done for today. See you tomorrow.'
+              ? 'Puzzle done for today. See you tomorrow.'
               : "Play today's puzzle to start your streak."}
           </p>
         </div>
@@ -88,8 +89,8 @@ export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentS
           {[
             { label: 'Total XP', value: xpTotal.toLocaleString() },
             { label: 'Level', value: `${xpInfo.level}` },
-            { label: 'Accuracy', value: `${accuracy}%` },
-            { label: 'Best streak', value: `${longestStreak} days` },
+            { label: 'Accuracy, last 10', value: `${accuracy}%` },
+            { label: 'Best streak', value: dayCount(longestStreak) },
           ].map(({ label, value }) => (
             <div key={label} className="rounded-card border border-border bg-card px-4 py-4">
               <div className="font-display text-[26px] font-semibold text-text">{value}</div>
@@ -160,7 +161,7 @@ export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentS
           </Card>
         ) : (
           <Card className="px-6 py-10 text-center">
-            <h2 className="font-display text-[20px] font-semibold text-text">No challenges yet</h2>
+            <h2 className="font-display text-[20px] font-semibold text-text">No puzzles yet</h2>
             <p className="mx-auto mt-2 mb-6 max-w-[36ch] text-[15px] text-muted">
               Your first one takes about a minute. It starts your streak and your XP.
             </p>

@@ -1,10 +1,11 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { PRACTICE_LIVE } from '@/lib/features'
 
 const ITEMS = [
   { href: '/today', label: 'Today', icon: <path d="M12 3v3M12 18v3M4.2 7l2.6 1.5M17.2 15.5l2.6 1.5M4.2 17l2.6-1.5M17.2 8.5 19.8 7M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /> },
-  { href: '/challenge', label: 'Practice', icon: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" /> },
+  ...(PRACTICE_LIVE ? [{ href: '/challenge', label: 'Practice', icon: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" /> }] : []),
   { href: '/dashboard', label: 'Progress', icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
   { href: '/leaderboard', label: 'Ranks', icon: <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4" /> },
   { href: '/profile', label: 'Profile', icon: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" /> },

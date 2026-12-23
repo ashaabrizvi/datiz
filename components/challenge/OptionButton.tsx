@@ -3,8 +3,8 @@ import { CheckIcon, CrossIcon } from '@/components/ui/Icons'
 export type OptionState = 'idle' | 'selected' | 'checking' | 'correct' | 'wrong' | 'dim'
 
 /**
- * One answer. Selected or correct: accent outline and a check. Wrong: error
- * outline, a cross and a word. Never color alone.
+ * One answer. Selected: accent outline. Correct: success outline and a check.
+ * Wrong: error outline and a cross. Each has a word. Never color alone.
  */
 export function OptionButton({ label, text, state, disabled, onClick }: {
   label: string
@@ -15,7 +15,8 @@ export function OptionButton({ label, text, state, disabled, onClick }: {
 }) {
   const strong = state === 'correct' || state === 'checking' || state === 'selected' || state === 'wrong'
   const ring =
-    state === 'correct' || state === 'checking' || state === 'selected' ? 'border-2 border-accent'
+    state === 'correct' ? 'border-2 border-success'
+    : state === 'checking' || state === 'selected' ? 'border-2 border-accent'
     : state === 'wrong' ? 'border-2 border-error'
     : 'border border-control enabled:hover:border-text'
   // Keep the text in place when the border grows from 1px to 2px.
@@ -37,7 +38,7 @@ export function OptionButton({ label, text, state, disabled, onClick }: {
         </span>
       )}
       {state === 'correct' && (
-        <span aria-hidden="true" className="anim-fade-in inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent">
+        <span aria-hidden="true" className="anim-fade-in inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-success">
           <CheckIcon /> Correct
         </span>
       )}

@@ -1,9 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { PRACTICE_LIVE } from '@/lib/features'
 import { TopNav } from '@/components/nav/TopNav'
 import { ChallengeScreen } from '@/components/challenge/ChallengeScreen'
 
 export default async function ChallengePage() {
+  if (!PRACTICE_LIVE) redirect('/today')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')

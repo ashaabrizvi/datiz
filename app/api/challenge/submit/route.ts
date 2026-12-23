@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { PRACTICE_LIVE } from '@/lib/features'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -13,6 +14,7 @@ const schema = z.object({
 // Grading and XP happen in the record_attempt database function, using the
 // stored answer key. The browser never sees which option is correct before submitting.
 export async function POST(req: NextRequest) {
+  if (!PRACTICE_LIVE) return NextResponse.json({ error: 'Practice is not open yet' }, { status: 404 })
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
 

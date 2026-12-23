@@ -7,7 +7,7 @@ import { buttonClass } from '@/components/ui/Button'
 import { hasSessionCookie, loadClient } from '@/lib/supabase/lazy'
 
 /**
- * Right side of the site header. Visitors see Sign in and Early access; signed-in people see
+ * Right side of the site header. Visitors see Sign in and Join the list; signed-in people see
  * Today and their account menu. The session is read in the browser so marketing pages stay static.
  */
 export function HeaderNav() {
@@ -56,7 +56,7 @@ export function HeaderNav() {
         Sign in
       </Link>
       <Link href="/#early-access" className={buttonClass({ variant: 'outline', size: 'sm' })}>
-        Early access
+        Join the list
       </Link>
       <ThemeToggle />
     </nav>

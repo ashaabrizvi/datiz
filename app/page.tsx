@@ -51,7 +51,7 @@ export default function LandingPage() {
               Play today&apos;s puzzle
             </a>
             <a href="#early-access" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">
-              Join early access
+              Join the list
             </a>
           </div>
           <p className="mt-2 text-[13px] text-muted">
@@ -129,16 +129,16 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Early access */}
+        {/* The list */}
         <section id="early-access" className="scroll-mt-16 border-t border-border bg-card">
           <div className="mx-auto flex max-w-[620px] flex-col items-center px-4 py-16 text-center sm:px-6 sm:py-20">
-            <p className="mb-3 text-[14px] font-semibold text-muted">Early access</p>
+            <p className="mb-3 text-[14px] font-semibold text-muted">Join the list</p>
             <h2 className="mb-4 font-display text-[clamp(26px,4vw,38px)] leading-tight font-semibold text-text">
-              The first {EARLY_OFFER_SEATS} get premium free for 12 months
+              The first {EARLY_OFFER_SEATS} get the paid plan free for 12 months
             </h2>
             <p className="mb-8 max-w-[480px] text-[15px] leading-relaxed text-muted">
-              Join the list and we will email you when Datiz opens. The first {EARLY_OFFER_SEATS} people on the list
-              get every premium feature free for a year from launch. The free plan, with one daily challenge and your streak, stays free forever.
+              Datiz is free to play. We plan to add a paid plan later. The first {EARLY_OFFER_SEATS} people on this list
+              get it free for 12 months from the day it starts. The daily puzzle and your streak stay free forever.
             </p>
             <EarlyAccessForm source="landing" />
           </div>

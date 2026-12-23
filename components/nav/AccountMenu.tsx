@@ -1,12 +1,12 @@
 'use client'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { PRACTICE_LIVE } from '@/lib/features'
 import { useEffect, useId, useRef, useState } from 'react'
-import { loadClient } from '@/lib/supabase/lazy'
+import { useSignOut } from './useSignOut'
 
 const ITEMS = [
   { href: '/dashboard', label: 'Progress' },
-  { href: '/challenge', label: 'Practice' },
+  ...(PRACTICE_LIVE ? [{ href: '/challenge', label: 'Practice' }] : []),
   { href: '/profile', label: 'Profile' },
   { href: '/settings', label: 'Settings' },
 ]
@@ -14,11 +14,10 @@ const ITEMS = [
 /** Account button for the site header. Opens a short list of app links and Sign out. */
 export function AccountMenu() {
   const [open, setOpen] = useState(false)
-  const [signingOut, setSigningOut] = useState(false)
+  const { signOut, signingOut } = useSignOut()
   const wrap = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const listId = useId()
-  const router = useRouter()
 
   useEffect(() => {
     if (!open) return
@@ -38,18 +37,6 @@ export function AccountMenu() {
       document.removeEventListener('mousedown', onClick)
     }
   }, [open])
-
-  async function signOut() {
-    setSigningOut(true)
-    try {
-      await (await loadClient()).auth.signOut()
-    } finally {
-      setOpen(false)
-      setSigningOut(false)
-      router.replace('/')
-      router.refresh()
-    }
-  }
 
   return (
     <div ref={wrap} className="relative">

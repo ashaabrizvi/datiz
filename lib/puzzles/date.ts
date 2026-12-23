@@ -78,3 +78,8 @@ export function formatCountdown(ms: number): string {
   const s = total % 60
   return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
+
+/** "1 day", "2 days". */
+export function dayCount(n: number): string {
+  return `${n} ${n === 1 ? 'day' : 'days'}`
+}
