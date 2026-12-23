@@ -297,3 +297,20 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   instead of failing (migration 015).
 - An anonymous streak is not moved into a new account, because the browser's copy cannot be
   trusted. The sign up prompt now says the streak counts from the day you join.
+
+## Accounts, names and speed (2026-12-23)
+
+- Anyone with the public API key could read every profile, including the full name Google sends.
+  Migration 016 limits each person to their own profile. The leaderboard shows the username only.
+- The username is the public name, and people can change it in Settings. The database enforces the
+  rule (3 to 20 letters, numbers, dots, dashes or underscores) and treats Sam and sam as the same.
+- New accounts without a typed username get a neutral one such as learner-3e22f3, not part of
+  their email. Existing usernames are not changed.
+- The real name is kept only to greet its owner on their own pages.
+- Password reset: the reset page answers the same way whether or not an account exists. The email
+  link carries a fixed word, not a path, so it cannot send anyone to another site. Saving a new
+  password signs out every other device.
+- The Supabase browser library loads only when needed: on the sign in pages, or when a session cookie
+  exists. On a simulated mid-range phone on 4G, buttons respond in about 1.7 to 2.0 seconds,
+  down from 2.2. The Today page with a puzzle is right at the 2 second limit.
+- No unused packages are left. The list in docs/AUDIT.md was already dealt with.

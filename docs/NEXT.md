@@ -1,12 +1,12 @@
 # What next
-Updated 2026-12-22
+Updated 2026-12-23
 
 ## Now (at most 3, in order)
 1. Write and review 32 puzzles for 28 February to 31 March 2027 with puzzle-writer then puzzle-reviewer. Why: the 58 approved puzzles run out on 27 February. Done when: puzzles 59 to 90 pass the verifier and the review, are approved and loaded.
 2. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
 
 ## Waiting on the owner
-- Email sign up before launch: Supabase's built in email only reaches project team members. Either connect an email service (needs the domain) or launch with Google sign in only.
+- Email sign up and password reset before launch: do docs/DOMAIN_SWITCH.md 3.3 after buying the domain. If the domain is not ready by about 28 December, launch with Google sign in only.
 - Confirm in Supabase > Authentication > URL Configuration that the Site URL and Redirect URLs use the current site address.
 - Buy the domain (costs money). Follow docs/DOMAIN_SWITCH.md.
 - Add RESEND_API_KEY as a Cloudflare Worker secret once the domain email works, then set CONTACT_EMAIL_LIVE to true.
@@ -17,7 +17,6 @@ Updated 2026-12-22
 - Add Resend back to the privacy page once email is sent (noted in docs/DECISIONS.md).
 - Check share previews on LinkedIn and X once the domain is live.
 - Delete the old index.html once the domain redirect is done (docs/AUDIT.md).
-- Remove unused dependencies to help the 2 second bar (docs/AUDIT.md lists them).
 
 ## Later (not this phase)
 - Python, Excel and Business Case tracks.
@@ -29,6 +28,7 @@ Updated 2026-12-22
 - 2027-02-27: last scheduled puzzle. March puzzles must be approved and loaded before this.
 
 ## Done recently
+- 2026-12-23: password reset, private names, faster pages, domain guide covers account emails
 - 2026-12-22: launch check and fixes, icon on the login and signup pages
 - 2026-12-21: 28 February puzzles approved and loaded in the live database (PR #24)
 - 2026-12-21: bug type spacing rule, 10 days apart (PR #23)

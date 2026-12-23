@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { applyThemePref, readThemePref, resolvedTheme, syncThemeColor, THEME_EVENT, type ThemePref } from '@/lib/theme'
-import { createClient } from '@/lib/supabase/client'
+import { hasSessionCookie, loadClient } from '@/lib/supabase/lazy'
 
 function subscribe(onChange: () => void) {
   const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -31,10 +31,10 @@ export function useTheme() {
   const setPref = useCallback((next: ThemePref) => {
     applyThemePref(next)
     // Save to the profile when signed in. Failure is fine: localStorage already has it.
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return
-      return supabase.from('profiles').update({ theme_pref: next }).eq('id', user.id)
+    if (!hasSessionCookie(document.cookie)) return
+    loadClient().then(async supabase => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) await supabase.from('profiles').update({ theme_pref: next }).eq('id', user.id)
     }).catch(() => {})
   }, [])
 

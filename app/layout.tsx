@@ -25,6 +25,8 @@ const plexMono = IBM_Plex_Mono({
   weight: ['400', '600'],
   variable: '--font-plex-mono',
   display: 'swap',
+  // Used for code and numbers only, so it should not compete with the scripts that make buttons work.
+  preload: false,
 })
 
 export const metadata: Metadata = {

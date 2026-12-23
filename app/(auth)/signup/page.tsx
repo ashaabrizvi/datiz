@@ -1,12 +1,15 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { loadClient } from '@/lib/supabase/lazy'
 import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/Input'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { AlertIcon } from '@/components/ui/Icons'
+import { USERNAME_HINT, USERNAME_PATTERN } from '@/lib/username'
+
+const LOAD_ERROR = 'Something went wrong. Check your connection and try again.'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -18,31 +21,47 @@ export default function SignupPage() {
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [googleLoading, setGoogleLoading] = useState(false)
 
+  // Fetch the sign in library once the page is usable, so the first press is quick.
+  useEffect(() => { loadClient().catch(() => {}) }, [])
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
+    if (!USERNAME_PATTERN.test(username.trim())) { setError(`Username: ${USERNAME_HINT}`); return }
     if (password.length < 8) { setError('Password must be at least 8 characters'); return }
     setLoading(true)
-    const supabase = createClient()
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { username }, emailRedirectTo: `${window.location.origin}/callback` },
-    })
-    if (error) { setError(error.message); setLoading(false); return }
-    // No session means the address has to be confirmed by email first.
-    if (!data.session) { setSentTo(email); setLoading(false); return }
-    router.push('/dashboard')
-    router.refresh()
+    try {
+      const supabase = await loadClient()
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { username: username.trim() }, emailRedirectTo: `${window.location.origin}/callback` },
+      })
+      if (error) { setError(error.message); setLoading(false); return }
+      // No session means the address has to be confirmed by email first.
+      if (!data.session) { setSentTo(email); setLoading(false); return }
+      router.push('/dashboard')
+      router.refresh()
+    } catch {
+      setError(LOAD_ERROR)
+      setLoading(false)
+    }
   }
 
   async function signInWithGoogle() {
     setGoogleLoading(true)
-    const supabase = createClient()
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/callback` },
-    })
+    setError('')
+    try {
+      const supabase = await loadClient()
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/callback` },
+      })
+      if (error) throw error
+    } catch {
+      setError(LOAD_ERROR)
+      setGoogleLoading(false)
+    }
   }
 
   if (sentTo) {
@@ -94,7 +113,8 @@ export default function SignupPage() {
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div>
             <label htmlFor="username" className="mb-1.5 block text-[14px] font-semibold text-text">Username</label>
-            <Input id="username" name="username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="datasniper" required minLength={3} maxLength={20} />
+            <Input id="username" name="username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="datasniper" required minLength={3} maxLength={20} aria-describedby="username-hint" />
+            <p id="username-hint" className="mt-1.5 text-[13px] text-muted">Other players see this on the leaderboard.</p>
           </div>
           <div>
             <label htmlFor="email" className="mb-1.5 block text-[14px] font-semibold text-text">Email</label>
