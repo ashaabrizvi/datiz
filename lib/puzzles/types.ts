@@ -32,6 +32,15 @@ export const BUG_TYPES = [
   'between_with_timestamps',
   'round_before_sum',
   'numbers_stored_as_text',
+  // Added for March 2027.
+  'max_from_different_rows',
+  'pairs_counted_twice',
+  'in_means_any_not_all',
+  'exists_not_correlated',
+  'month_without_year',
+  'limit_applied_too_early',
+  'lag_skips_missing_days',
+  'case_branch_order',
 ] as const
 export type BugType = (typeof BUG_TYPES)[number]
 

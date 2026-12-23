@@ -8,6 +8,7 @@ import { seedSql } from '../scripts/puzzles/seedSql'
 const SEEDS = [
   { file: '008_puzzle_seed.sql', from: 1, to: 30 },
   { file: '012_puzzle_seed_february.sql', from: 31, to: 58 },
+  { file: '017_puzzle_seed_march.sql', from: 59, to: 90 },
 ]
 
 describe('puzzle seed migrations', () => {
