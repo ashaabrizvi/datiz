@@ -1,9 +1,10 @@
 # What next
-Updated 2026-12-23
+Updated 2026-12-24
 
 ## Now (at most 3, in order)
 1. Test Google sign in with an account that is not yours. Why: it is the only way to sign up at launch. Done when: a second person lands on the dashboard.
 2. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
+3. Launch growth, step 3: let anyone play the last 7 days. Why: someone who joins late has only one puzzle to play. Done when: past puzzles can be played, a late answer never changes a streak, and no puzzle opens before its day.
 
 ## Waiting on the owner
 - Edit the launch posts in docs/LAUNCH_POSTS.md. Only you can fill in the lines in brackets.
@@ -15,6 +16,9 @@ Updated 2026-12-23
 - Try Google sign in once with an account that is not yours. The provider is on; check the Google consent screen is published, not in testing.
 
 ## Next
+- Launch growth, step 4: a public page for each past puzzle, in the sitemap.
+- Launch growth, step 5: daily reminder email, switched off until the domain email works.
+- Launch growth, step 6: docs/METRICS.md. Target for 31 January: 300 players, 25% back within 7 days.
 - Review the 26 Practice questions, fix the wrong answer keys, then set PRACTICE_LIVE to true in lib/features.ts.
 - When account emails work (DOMAIN_SWITCH 3.3), set EMAIL_AUTH_LIVE to true in lib/features.ts.
 - Turn on email after the domain: check that joining the waitlist sends the confirmation email with the icon.
@@ -29,10 +33,13 @@ Updated 2026-12-23
 
 ## Dates to watch
 - 2027-01-01: daily puzzles start. LAUNCH_DATE in lib/site.ts.
+- 2027-01-02: first card at /daily-card to post on LinkedIn, after 13:30 India time.
 - 2027-03-31: last scheduled puzzle. April puzzles must be loaded before this.
 
 ## Done recently
-- 2026-12-23: launch review of the whole site and its fixes
+- 2026-12-24: share card after answering, and /daily-card for posting yesterday's puzzle
+- 2026-12-24: new headline, "AI wrote the query. Find the mistake." (PR #30)
+- 2026-12-23: launch review of the whole site and its fixes (PR #29)
 - 2026-12-23: 32 March puzzles approved and loaded in the live database, launch posts drafted (PR #28)
 - 2026-12-23: password reset, private names, faster pages, domain guide covers account emails
 - 2026-12-22: launch check and fixes, icon on the login and signup pages

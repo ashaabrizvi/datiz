@@ -4,10 +4,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { track, trackOnce } from '@/lib/analytics/client'
 import { localDate } from '@/lib/puzzles/date'
 import { loadResult, localStreak, localWins, markSignupFromWin, saveResult, takeSignupFromWin } from '@/lib/puzzles/localStore'
-import { shareText } from '@/lib/puzzles/share'
+import { resultWords, shareText } from '@/lib/puzzles/share'
+import { copyText } from '@/lib/share/copy'
 import type { AnswerResult, OptionId, PublicPuzzle } from '@/lib/puzzles/types'
 import { OptionButton, type OptionState } from '@/components/challenge/OptionButton'
 import { Badge } from '@/components/ui/Badge'
+import { useCard } from '@/components/share/useCard'
 import { buttonClass } from '@/components/ui/Button'
 import { AlertIcon, CheckIcon, StatusLine } from '@/components/ui/Icons'
 import { browserTimeZone, useLearnerDay } from './useLearnerDay'
@@ -243,7 +245,7 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
 
       {phase === 'done' && result && (
         <SolvedPanel
-          number={puzzle.number}
+          puzzle={puzzle}
           correct={result.correct}
           seconds={seconds}
           streak={streak}
@@ -256,8 +258,8 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
   )
 }
 
-function SolvedPanel({ number, correct, seconds, streak, siteUrl, signedIn, showSignup }: {
-  number: number
+function SolvedPanel({ puzzle, correct, seconds, streak, siteUrl, signedIn, showSignup }: {
+  puzzle: PublicPuzzle
   correct: boolean
   seconds: number | null
   streak: number
@@ -266,32 +268,34 @@ function SolvedPanel({ number, correct, seconds, streak, siteUrl, signedIn, show
   showSignup: boolean
 }) {
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const canShare = useSyncExternalStore(noSubscribe, canUseWebShare, () => false)
+  const number = puzzle.number
+  const { card } = useCard({
+    number,
+    prompt: puzzle.prompt,
+    aiQuery: puzzle.aiQuery,
+    host: new URL(siteUrl).host,
+    result: { correct, seconds, streak },
+  })
 
   async function share() {
     const text = shareText({ number, correct, seconds, streak, siteUrl })
     if (canShare) {
       track('share_clicked', { puzzle: number, method: 'share' })
       try {
-        await navigator.share({ text })
+        // With the image where the phone allows it, otherwise the text alone.
+        const files = card && navigator.canShare?.({ files: [card.file] }) ? { files: [card.file] } : {}
+        await navigator.share({ text, ...files })
         return
       } catch (e) {
         if (e instanceof Error && e.name === 'AbortError') return
       }
     }
     track('share_clicked', { puzzle: number, method: 'copy' })
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      const area = document.createElement('textarea')
-      area.value = text
-      document.body.appendChild(area)
-      area.select()
-      try {
-        document.execCommand('copy')
-      } catch {}
-      area.remove()
-    }
+    const ok = await copyText(text)
+    setCopyFailed(!ok)
+    if (!ok) return
     setCopied(true)
     window.setTimeout(() => setCopied(false), 2500)
   }
@@ -328,14 +332,34 @@ function SolvedPanel({ number, correct, seconds, streak, siteUrl, signedIn, show
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-        <div className="sticky bottom-3 z-10 order-first md:static">
-          <button type="button" onClick={share} className={buttonClass({ size: 'lg', className: 'w-full sm:w-auto' })}>
-            {copied ? <><CheckIcon /> Copied</> : canShare ? 'Share your result' : 'Copy your result'}
-          </button>
-        </div>
+      {card && (
+        // eslint-disable-next-line @next/next/no-img-element -- a local blob, nothing to optimise
+        <img
+          src={card.url}
+          alt={`Your card for puzzle ${number}. It shows the question, not the answer. ${resultWords({ correct, seconds, streak })}`}
+          width={1080}
+          height={1350}
+          className="anim-fade-in h-auto w-full max-w-[300px] rounded-control border border-border"
+        />
+      )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <button type="button" onClick={share} className={buttonClass({ size: 'lg', className: 'w-full sm:w-auto' })}>
+          {copied ? <><CheckIcon /> Copied</> : canShare ? 'Share your result' : 'Copy result text'}
+        </button>
+        {card && (
+          <a
+            href={card.url}
+            download={card.file.name}
+            onClick={() => track('share_clicked', { puzzle: number, method: 'save' })}
+            className={buttonClass({ variant: 'outline', size: 'lg', className: 'w-full sm:w-auto' })}
+          >
+            Save image
+          </a>
+        )}
       </div>
-      <p className="sr-only" role="status">{copied ? 'Result copied' : ''}</p>
+      <p className={copyFailed ? 'text-[15px] text-text' : 'sr-only'} role="status">
+        {copyFailed ? 'Could not copy. Try again.' : copied ? 'Result copied' : ''}
+      </p>
     </section>
   )
 }
