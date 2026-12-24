@@ -4,7 +4,7 @@ Updated 2026-12-24
 ## Now (at most 3, in order)
 1. Test Google sign in with an account that is not yours. Why: it is the only way to sign up at launch. Done when: a second person lands on the dashboard.
 2. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
-3. Launch growth, step 4: a public page for each past puzzle. Why: people searching for these SQL mistakes can find Datiz. Done when: each past puzzle has a page with the question, the fix and why, listed in the sitemap, and today's and future puzzles stay hidden.
+3. Launch growth, step 5: daily reminder email, switched off until the domain email works. Why: it brings players back the next day. Done when: players can opt in, stop with one tap, and the switch is in lib/features.ts.
 
 ## Waiting on the owner
 - Edit the launch posts in docs/LAUNCH_POSTS.md. Only you can fill in the lines in brackets.
@@ -16,7 +16,6 @@ Updated 2026-12-24
 - Try Google sign in once with an account that is not yours. The provider is on; check the Google consent screen is published, not in testing.
 
 ## Next
-- Launch growth, step 5: daily reminder email, switched off until the domain email works.
 - Launch growth, step 6: docs/METRICS.md. Target for 31 January: 300 players, 25% back within 7 days.
 - Review the 26 Practice questions, fix the wrong answer keys, then set PRACTICE_LIVE to true in lib/features.ts.
 - When account emails work (DOMAIN_SWITCH 3.3), set EMAIL_AUTH_LIVE to true in lib/features.ts.
@@ -33,9 +32,11 @@ Updated 2026-12-24
 ## Dates to watch
 - 2027-01-01: daily puzzles start. LAUNCH_DATE in lib/site.ts.
 - 2027-01-02: first card at /daily-card to post on LinkedIn, after 13:30 India time.
+- 2027-01-09: first puzzle page that shows its answer openly (puzzle 1). Check it loads.
 - 2027-03-31: last scheduled puzzle. April puzzles must be loaded before this.
 
 ## Done recently
+- 2026-12-24: a public page for each past puzzle, listed in the sitemap
 - 2026-12-24: past puzzles from the last 7 days, and the late answer rule (migration 019)
 - 2026-12-24: share card after answering, and /daily-card for posting yesterday's puzzle (PR #31)
 - 2026-12-24: new headline, "AI wrote the query. Find the mistake." (PR #30)

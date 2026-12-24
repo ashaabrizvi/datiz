@@ -386,3 +386,16 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   cannot read the SQL, it asks.
 - Creating or deleting Supabase projects and branches also asks, because these can cost money or remove data.
 - This only controls prompts. Migrations on the live database still need the owner's yes first.
+
+## Launch growth: public puzzle pages (2026-12-24)
+
+- Every past puzzle has one address, `/puzzle/N`, for good. For 7 days it can be played, with the answer folded under
+  it. After that it shows the question, the bug, the fix and why AI makes the mistake. This replaces the step 3 rule
+  that older numbers go to `/today`. Today's, future and unknown numbers still do.
+- An answer goes public at 12:00 UTC the day after, when the puzzle's day has ended in every time zone. Until then the
+  page has no answer in it and asks search engines not to list it. The rule is `isAnswerPublic` in `lib/puzzles/date.ts`.
+- The server checks that a puzzle is approved and its day is over before it reads out the answer. The database still
+  refuses the answer columns to visitors, so no migration was needed.
+- While a puzzle can be played, its title does not name the bug. Link previews never do. Older pages are titled by topic
+  (`lib/puzzles/topics.ts`), because that is what people search for. A topic must be true for every puzzle of its type.
+- The sitemap is built on each request and lists every puzzle with a public answer. `/past` links to all of them.
