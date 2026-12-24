@@ -399,3 +399,21 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - While a puzzle can be played, its title does not name the bug. Link previews never do. Older pages are titled by topic
   (`lib/puzzles/topics.ts`), because that is what people search for. A topic must be true for every puzzle of its type.
 - The sitemap is built on each request and lists every puzzle with a public answer. `/past` links to all of them.
+
+## Launch growth: daily email (2026-12-24)
+
+- Built and switched off. `DAILY_REMINDER_LIVE` in `lib/features.ts` controls the offer, the Settings card, the privacy
+  text and the hourly job. Turn it on with docs/DOMAIN_SWITCH.md 3.5.
+- Only signed in players can turn it on, for their own confirmed address, so nobody can sign up someone else. There is
+  no second confirmation email.
+- It is offered after today's answer, and again in Settings. It is never on by default.
+- One email a day at most, from 8 in the morning where the player is, and only if they have not played today's puzzle.
+  If sending fails, later runs try again until noon.
+- Each email is marked as sent before it is sent. If the mail service refuses the batch, it is put back. If the answer is
+  unclear, it is not, because one missed email is better than two in a day.
+- Turning it off deletes the row, so no time zone or date is kept. The link in the email needs no sign in. Only a POST
+  stops the email, because mail scanners open links. The page sends it by itself, so it is still one tap for a person.
+- The time zone is saved when the player turns the email on. Someone who moves turns it off and on again.
+- `cloudflare/worker.mjs` is now what Cloudflare runs. It passes every request to the OpenNext worker and adds the
+  hourly job. The job calls `/api/reminder/send` with a key derived from `SUPABASE_SECRET_KEY`, so there is no new secret.
+- The table and its functions (migration 020) can only be used by the server.

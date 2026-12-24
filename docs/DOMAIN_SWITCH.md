@@ -101,6 +101,8 @@ Datiz sends with Resend.
    - `RESEND_API_KEY`: type **Secret**, paste the key there. Never in chat, never in git.
    - `EMAIL_FROM`: type Text, `Datiz <hello@datizdaily.com>`
 
+Waitlist confirmations start as soon as the key is there, so tell Claude first: the privacy page should list Resend by then.
+
 Test: join the waitlist with a fresh address. The confirmation should arrive within a minute. Ask Claude to check the Worker logs if it does not.
 
 ### 3.3 Account emails (You)
@@ -130,6 +132,17 @@ When 3.1 works, tell Claude "email works". Claude opens one PR that:
 - sets `CONTACT_EMAIL_LIVE = true` in `lib/contact.ts`, so the address returns on the contact, privacy and terms pages;
 - once 3.3 is tested, sets `EMAIL_AUTH_LIVE = true` in `lib/features.ts`, so email sign up, email sign in and password reset return;
 - adds Resend (waitlist and account emails) and Cloudflare Email Routing to the privacy policy's list of providers, worded to match what is switched on.
+
+### 3.5 Turn on the daily email (You, then Claude)
+
+Do this only after a waitlist confirmation has arrived in your inbox (3.2).
+
+1. Check your Resend plan's daily and monthly limits (You). Each player who turns on the email can get one a day, and waitlist and account emails may count towards the same limit. A bigger plan costs money, so decide this before you turn it on.
+2. Tell Claude "turn on the daily email". Claude checks that migration 020 is live, then opens a PR that sets `DAILY_REMINDER_LIVE = true` in `lib/features.ts`, updates the test that says it is off, and sets the date on the privacy page. The words on the privacy page and in Settings change by themselves.
+3. Turn it on for your own account in Settings, and do not play the next morning (You). One email should arrive a little after 8. Open it, then tap **Stop these emails**. Settings should then say Off.
+4. Look at the first runs in Workers & Pages > datiz > **Observability** (Claude). Each run logs how many emails went out and holds no addresses. A failed run shows as an error.
+
+To stop all daily emails quickly, set the switch back to `false`. Stop links in emails already sent keep working.
 
 ## Part 4: tidy up
 
