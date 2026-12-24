@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
-  description: `${SUBLINE} An AI wrote a SQL query with one subtle bug. Spot it, see the fix, keep your streak.`,
+  description: `${SUBLINE} An AI wrote a query with one subtle bug. Spot it, see the fix, keep your streak.`,
   alternates: { canonical: '/' },
   openGraph: {
     title: `${SITE_NAME}: ${HEADLINE}`,

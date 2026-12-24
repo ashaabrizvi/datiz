@@ -40,7 +40,7 @@ export default function LandingPage() {
           <p className="mb-2 text-[14px] font-semibold text-muted">
             Daily puzzle for people who work with data
           </p>
-          <h1 className="mb-3 font-display text-[clamp(28px,4.4vw,44px)] leading-[1.1] font-semibold tracking-[-0.01em] text-text">
+          <h1 className="mb-3 text-balance font-display text-[clamp(28px,4.4vw,44px)] leading-[1.1] font-semibold tracking-[-0.01em] text-text">
             {HEADLINE}
           </h1>
           <p className="mx-auto mb-5 max-w-[520px] text-[16px] leading-relaxed text-text sm:text-[17px]">
