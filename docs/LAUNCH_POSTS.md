@@ -11,6 +11,10 @@ Before posting:
 - LinkedIn does not format code. Post the query as an image, with this alt text: SQL query that calculates a refund rate per store. Its WHERE clause keeps only orders with status refunded.
 - `[...]` marks a line only you can write. Fill it in or delete it.
 
+## Every day from 2 January: yesterday's puzzle
+
+Open `[link]/daily-card`, after 13:30 India time. Save the image, copy the post text, and paste the image description as the alt text on LinkedIn.
+
 ## 1. LinkedIn, 30 or 31 December (teaser)
 
 Say you ask an AI for the refund rate per store, and it writes this:

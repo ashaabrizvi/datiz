@@ -347,3 +347,16 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   line said "Write the query", which nobody does in the product. The subline now says SQL, the only live track.
 - "AI wrote the query" is the setup of the puzzle. The bugs are planted on purpose, so posts must not claim they
   were found in real AI output.
+
+## Launch growth: share card (2026-12-24)
+
+- The card is drawn in the player's browser. No result is sent to or kept on a server, and it costs nothing to run.
+- The card data has no field for the options, the answer, the bug type or the explanation, so they cannot be
+  drawn. A test draws all 90 puzzles and checks that nothing is cut off and no answer appears.
+- It says whether the player caught the bug, their time and their streak. Unknown time or streak is left out.
+- The time is measured in the browser and is only for sharing. It never earns XP.
+- Phones share the image and the text together where the browser allows it. Every browser can save the image.
+- `/daily-card` shows the previous day's puzzle as an image with post text. It is not linked and is kept out of
+  search. Anyone may open it, because that puzzle is already public. Post after 13:30 India time, when the day has also
+  ended in Los Angeles.
+- The site address is printed on the card. Until the domain is live it is the workers.dev address.

@@ -96,6 +96,26 @@ export async function getTodayPuzzle(tz: string | null, now: Date = new Date()):
   return { puzzle: toPublic(p), isToday: p.publishDate === date, date }
 }
 
+/** Yesterday's puzzle for a time zone, without the answer. Null when there was none. */
+export async function getYesterdayPuzzle(tz: string | null, now: Date = new Date()): Promise<PublicPuzzle | null> {
+  const date = addDays(servableUntil(now, tz), -1)
+  if (isLocalPuzzleMode()) {
+    const p = (await localPuzzles(now)).find(x => x.publishDate === date)
+    return p ? toPublic(p) : null
+  }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('challenges')
+    .select(PUBLIC_COLUMNS)
+    .eq('kind', 'puzzle')
+    .eq('status', 'approved')
+    .eq('published_at', date)
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(`puzzle lookup failed: ${error.code ?? ''} ${error.message}`)
+  return data ? toPublic(fromRow(data as unknown as Row)) : null
+}
+
 /** Full puzzle including the key. Server only, for grading. */
 export async function getPuzzleWithKey(number: number, now: Date = new Date()): Promise<StoredPuzzle | null> {
   if (isLocalPuzzleMode()) return (await localPuzzles(now)).find(p => p.number === number) ?? null
