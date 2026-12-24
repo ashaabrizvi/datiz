@@ -1,6 +1,6 @@
 # Datiz
 
-Daily reps for people who work with data. Write the query. Then catch what the AI got wrong.
+Daily reps for people who work with data. AI wrote the query. Find the mistake.
 
 Hosted on Cloudflare Workers with the OpenNext adapter: https://datiz.ashaabrizvi11.workers.dev. Every push to the watched branch deploys through Workers Builds. See `docs/CLOUDFLARE_AUDIT.md`.
 

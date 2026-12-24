@@ -340,3 +340,10 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   launch, when no paid plan exists. Approved by the owner on 2026-12-23.
 - "Early access" is now "Join the list", because from 1 January the site is open to everyone.
 - The correct answer is outlined in the success color. It used the accent red, too close to the error red.
+
+## Launch growth: positioning (2026-12-24)
+
+- Headline: "AI wrote the query. Find the mistake." Chosen by the owner from three options. The old positioning
+  line said "Write the query", which nobody does in the product. The subline now says SQL, the only live track.
+- "AI wrote the query" is the setup of the puzzle. The bugs are planted on purpose, so posts must not claim they
+  were found in real AI output.

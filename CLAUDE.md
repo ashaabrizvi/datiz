@@ -3,7 +3,7 @@
 # Datiz: rules for every session
 
 Datiz is a daily practice app for people who work with data.
-Positioning line: "Daily reps for people who work with data. Write the query. Then catch what the AI got wrong."
+Positioning line: "Daily reps for people who work with data. AI wrote the query. Find the mistake."
 Website: datizdaily.com (dailydatiz.com redirects to it).
 Founder: Ashaab, solo, about one hour a day. Work in phases and stop at the end of each phase for review.
 
