@@ -1,6 +1,6 @@
 import type { AnswerResult, OptionId, PuzzleSource, StoredPuzzle } from './types'
 import { OPTION_IDS, toReveal } from './types'
-import { servableUntil } from './date'
+import { localDate, servableUntil } from './date'
 
 /** Deterministic check against the stored key. No model is involved. */
 export function grade(p: Pick<PuzzleSource, 'options'>, selected: OptionId): boolean {
@@ -55,6 +55,7 @@ export async function answerPuzzle(
     streak: recorded ? recorded.streak : null,
     alreadyAnswered: recorded ? recorded.alreadyAnswered : false,
     signedIn: recorded !== null,
+    late: p.publishDate !== localDate(now, input.tz),
     ...toReveal(p),
   }
 }

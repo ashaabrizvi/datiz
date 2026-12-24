@@ -6,12 +6,13 @@ import { localDate } from '@/lib/puzzles/date'
 import { loadResult, localStreak, localWins, markSignupFromWin, saveResult, takeSignupFromWin } from '@/lib/puzzles/localStore'
 import { resultWords, shareText } from '@/lib/puzzles/share'
 import { copyText } from '@/lib/share/copy'
-import type { AnswerResult, OptionId, PublicPuzzle } from '@/lib/puzzles/types'
+import type { AnswerResult, OptionId, PastPuzzle, PublicPuzzle } from '@/lib/puzzles/types'
 import { OptionButton, type OptionState } from '@/components/challenge/OptionButton'
 import { Badge } from '@/components/ui/Badge'
 import { useCard } from '@/components/share/useCard'
 import { buttonClass } from '@/components/ui/Button'
 import { AlertIcon, CheckIcon, StatusLine } from '@/components/ui/Icons'
+import { MorePuzzles, type Played } from './PastPuzzles'
 import { browserTimeZone, useLearnerDay } from './useLearnerDay'
 import { CodeBlock, Countdown, QuietTimer, TableList } from './parts'
 
@@ -36,17 +37,25 @@ export interface TodayPuzzleProps {
   puzzle: PublicPuzzle
   /** False when there is no puzzle for the learner's date yet and the latest earlier one is shown. */
   isToday: boolean
+  /** 'past' is a puzzle opened from the last 7 days: no streak, no countdown. */
+  mode?: 'today' | 'past'
   /** The date the server picked for. */
   date: string
   signedIn: boolean
   /** Signed in learners who already answered: their scored result. */
   prior: AnswerResult | null
+  /** The last 7 days, offered after answering. */
+  past?: PastPuzzle[]
+  played?: Played
   siteUrl: string
   /** Where answers go. The dev preview points this at a failing URL to show the error state. */
   answerUrl?: string
 }
 
-export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, answerUrl = '/api/puzzle/answer' }: TodayPuzzleProps) {
+const NO_PAST: PastPuzzle[] = []
+const NOT_PLAYED: Played = {}
+
+export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, prior, past = NO_PAST, played = NOT_PLAYED, siteUrl, answerUrl = '/api/puzzle/answer' }: TodayPuzzleProps) {
   const [phase, setPhase] = useState<Phase>(prior ? 'done' : 'idle')
   const [choice, setChoice] = useState<OptionId | null>(prior?.selected ?? null)
   const [result, setResult] = useState<AnswerResult | null>(prior)
@@ -61,7 +70,7 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
 
   // Use the learner's own date. After answering, pick up the next puzzle at midnight,
   // but never swap the puzzle while someone is still solving it.
-  useLearnerDay(date, phase === 'done')
+  useLearnerDay(date, phase === 'done' && mode === 'today')
 
   // On first view: start the timer and restore an earlier answer.
   useEffect(() => {
@@ -113,15 +122,16 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
       setResult(r)
       setChoice(r.selected)
       setPhase('done')
-      track('puzzle_answered', { puzzle: puzzle.number, correct: r.correct, ...(secs !== null ? { seconds: secs } : {}) })
+      track('puzzle_answered', { puzzle: puzzle.number, correct: r.correct, late: Boolean(r.late), ...(secs !== null ? { seconds: secs } : {}) })
 
       if (r.signedIn) {
         setStreak(r.streak ?? 0)
       } else {
         const today = localDate(new Date(), tz)
-        saveResult({ date: today, seconds: secs, result: r })
-        setStreak(Math.max(1, localStreak(today)))
-        if (r.correct && localWins() >= 1) {
+        saveResult({ date: today, seconds: secs, result: r, ...(r.late ? { late: true } : {}) })
+        // The answer to today's puzzle counts even when browser storage is blocked.
+        setStreak(r.late ? localStreak(today) : Math.max(1, localStreak(today)))
+        if (mode === 'today' && r.correct && localWins() >= 1) {
           setShowSignup(true)
           trackOnce('signup_prompt_shown', { puzzle: puzzle.number })
         }
@@ -146,7 +156,7 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
 
   return (
     <div className="space-y-5">
-      {!isToday && (
+      {!isToday && mode === 'today' && (
         <p className="flex items-start gap-2 rounded-card border border-border bg-card px-4 py-3 text-[15px] text-text">
           <AlertIcon className="mt-0.5 shrink-0 text-muted" />
           <span>
@@ -161,6 +171,7 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
             <h1 id="puzzle-title" className="text-[15px] font-semibold text-text">Puzzle {puzzle.number}</h1>
             <Badge className="capitalize">{puzzle.difficulty}</Badge>
             <Badge>SQL</Badge>
+            {mode === 'past' && <span className="text-[13px] text-muted">{prettyDate(puzzle.publishDate)}</span>}
           </div>
           {/* Hidden when an earlier answer is shown, since nothing was timed on this visit. */}
           {(phase !== 'done' || stoppedAt !== null) && <QuietTimer startedAt={startedAt} stoppedAt={phase === 'done' ? stoppedAt : null} />}
@@ -248,21 +259,26 @@ export function TodayPuzzle({ puzzle, isToday, date, signedIn, prior, siteUrl, a
           puzzle={puzzle}
           correct={result.correct}
           seconds={seconds}
-          streak={streak}
+          streak={mode === 'past' ? 0 : streak}
+          mode={mode}
+          late={Boolean(result.late)}
           siteUrl={siteUrl}
           signedIn={result.signedIn || signedIn}
           showSignup={showSignup}
         />
       )}
+      {phase === 'done' && <MorePuzzles puzzles={past} signedIn={signedIn} played={played} except={puzzle.number} late={Boolean(result?.late)} />}
     </div>
   )
 }
 
-function SolvedPanel({ puzzle, correct, seconds, streak, siteUrl, signedIn, showSignup }: {
+function SolvedPanel({ puzzle, correct, seconds, streak, mode, late, siteUrl, signedIn, showSignup }: {
   puzzle: PublicPuzzle
   correct: boolean
   seconds: number | null
   streak: number
+  mode: 'today' | 'past'
+  late: boolean
   siteUrl: string
   signedIn: boolean
   showSignup: boolean
@@ -280,7 +296,7 @@ function SolvedPanel({ puzzle, correct, seconds, streak, siteUrl, signedIn, show
   })
 
   async function share() {
-    const text = shareText({ number, correct, seconds, streak, siteUrl })
+    const text = shareText({ number, correct, seconds, streak, siteUrl, ...(mode === 'past' ? { path: `/puzzle/${number}` } : {}) })
     if (canShare) {
       track('share_clicked', { puzzle: number, method: 'share' })
       try {
@@ -304,10 +320,17 @@ function SolvedPanel({ puzzle, correct, seconds, streak, siteUrl, signedIn, show
     <section aria-labelledby="tomorrow-heading" className="space-y-4 rounded-card border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="tomorrow-heading" className="font-display text-[22px] font-semibold text-text">Come back tomorrow</h2>
+          <h2 id="tomorrow-heading" className="font-display text-[22px] font-semibold text-text">
+            {mode === 'past' ? 'Share this one' : 'Come back tomorrow'}
+          </h2>
           <p className="mt-1 text-[15px] text-muted">
-            Next puzzle in <Countdown />
+            {mode === 'past' ? (
+              <>A new puzzle comes out every day. <Link href="/today" className="font-semibold text-accent underline underline-offset-4">Go to today&apos;s puzzle</Link></>
+            ) : (
+              <>Next puzzle in <Countdown /></>
+            )}
           </p>
+          {late && <p className="mt-1 text-[15px] text-muted">This answer came after the puzzle&apos;s own day, so it does not change your streak or earn XP.</p>}
         </div>
         {streak > 0 && (
           <p className="text-[15px] text-text">

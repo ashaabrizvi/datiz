@@ -1,14 +1,13 @@
 import Link from 'next/link'
-import { SiteFooter, SiteHeader } from '@/components/marketing/SiteChrome'
 import { EarlyAccessForm } from '@/components/marketing/EarlyAccessForm'
-import { BottomNav } from '@/components/nav/BottomNav'
-import { TopNav } from '@/components/nav/TopNav'
+import type { Played } from '@/components/puzzle/PastPuzzles'
+import { PuzzleShell } from '@/components/puzzle/PuzzleShell'
 import { LearnerDay } from '@/components/puzzle/useLearnerDay'
 import { TodayPuzzle } from '@/components/puzzle/TodayPuzzle'
 import { buttonClass } from '@/components/ui/Button'
 import { ArrowIcon } from '@/components/ui/Icons'
 import { launchLabel } from '@/lib/launch'
-import type { AnswerResult, PublicPuzzle } from '@/lib/puzzles/types'
+import type { AnswerResult, PastPuzzle, PublicPuzzle } from '@/lib/puzzles/types'
 import { SITE_URL } from '@/lib/site'
 
 export interface TodayViewProps {
@@ -19,44 +18,41 @@ export interface TodayViewProps {
   prelaunch: boolean
   signedIn: boolean
   prior: AnswerResult | null
+  /** The last 7 days, offered after answering. */
+  past?: PastPuzzle[]
+  played?: Played
   answerUrl?: string
 }
 
 /** The /today page body, shared with the local design preview. */
-export function TodayView({ today, date, prelaunch, signedIn, prior, answerUrl }: TodayViewProps) {
+export function TodayView({ today, date, prelaunch, signedIn, prior, past = [], played = {}, answerUrl }: TodayViewProps) {
   return (
-    <div className="min-h-screen bg-bg">
-      {/* Signed-in visitors keep the app navigation; everyone else sees the site header. */}
-      {signedIn ? <TopNav isAuth /> : <SiteHeader />}
-      <main className="mx-auto w-full max-w-[720px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 md:pb-16">
-        {!today && <LearnerDay date={date} />}
-        {today ? (
-          <TodayPuzzle
-            // Remount when the server picks a different puzzle (for example after the time zone is known).
-            key={today.puzzle.number}
-            puzzle={today.puzzle}
-            isToday={today.isToday}
-            date={today.date}
-            signedIn={signedIn}
-            prior={prior}
-            siteUrl={SITE_URL}
-            answerUrl={answerUrl}
-          />
-        ) : prelaunch ? (
-          <PreLaunch />
-        ) : (
-          <div className="rounded-card border border-border bg-card p-6 text-center">
-            <h1 className="mb-2 font-display text-[24px] font-semibold text-text">No puzzle today</h1>
-            <p className="mb-5 text-[15px] text-muted">The next one is on its way. Come back tomorrow.</p>
-            <Link href="/sample" className={buttonClass({ variant: 'outline', size: 'lg' })}>Try the preview puzzle</Link>
-          </div>
-        )}
-      </main>
-      <SiteFooter />
-      {/* Room so the fixed phone nav never covers the footer. */}
-      {signedIn && <div aria-hidden="true" className="h-20 md:hidden" />}
-      {signedIn && <BottomNav />}
-    </div>
+    <PuzzleShell signedIn={signedIn}>
+      {!today && <LearnerDay date={date} />}
+      {today ? (
+        <TodayPuzzle
+          // Remount when the server picks a different puzzle (for example after the time zone is known).
+          key={today.puzzle.number}
+          puzzle={today.puzzle}
+          isToday={today.isToday}
+          date={today.date}
+          signedIn={signedIn}
+          prior={prior}
+          past={past}
+          played={played}
+          siteUrl={SITE_URL}
+          answerUrl={answerUrl}
+        />
+      ) : prelaunch ? (
+        <PreLaunch />
+      ) : (
+        <div className="rounded-card border border-border bg-card p-6 text-center">
+          <h1 className="mb-2 font-display text-[24px] font-semibold text-text">No puzzle today</h1>
+          <p className="mb-5 text-[15px] text-muted">The next one is on its way. Come back tomorrow.</p>
+          <Link href="/sample" className={buttonClass({ variant: 'outline', size: 'lg' })}>Try the preview puzzle</Link>
+        </div>
+      )}
+    </PuzzleShell>
   )
 }
 

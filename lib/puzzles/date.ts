@@ -65,6 +65,14 @@ export function pickForDate<T extends Dated>(puzzles: T[], date: string): { puzz
   return best ? { puzzle: best, isToday: best.publishDate === date } : null
 }
 
+/** How many past days stay playable. */
+export const ARCHIVE_DAYS = 7
+
+/** True for the last 7 days before today. Never true for today or a future date. */
+export function inArchive(publishDate: string, today: string): boolean {
+  return publishDate < today && publishDate >= addDays(today, -ARCHIVE_DAYS)
+}
+
 /** Milliseconds until the next local midnight, for the "come back tomorrow" countdown. */
 export function msUntilLocalMidnight(now: Date): number {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)

@@ -119,6 +119,16 @@ export interface AnswerResult extends PuzzleReveal {
   streak: number | null
   alreadyAnswered: boolean
   signedIn: boolean
+  /** Answered on another day than the puzzle's own. Never changes a streak. */
+  late?: boolean
+}
+
+/** One line in the list of past puzzles. The title never names the bug. */
+export interface PastPuzzle {
+  number: number
+  title: string
+  difficulty: Difficulty
+  publishDate: string
 }
 
 export function toPublic(p: StoredPuzzle): PublicPuzzle {

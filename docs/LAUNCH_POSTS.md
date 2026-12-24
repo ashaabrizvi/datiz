@@ -102,7 +102,8 @@ Today's puzzle: [link]/today
 ## Replies to have ready
 
 - **Is it free?** Yes. The daily puzzle and your streak stay free.
-- **Do I need an account?** No. Without one, your streak stays in your browser. With a free account, your streak counts from the day you join and works on every device. Correct answers also earn XP.
+- **I missed a day. Can I still play it?** Yes, for 7 days, at [link]/past. Late answers do not change your streak.
+- **Do I need an account?** No. Without one, your streak stays in your browser. With a free account, your streak counts from the day you join and works on every device. Correct answers on the puzzle's own day also earn XP.
 - **Does an AI check my answer?** No. Each puzzle has one correct answer, set in advance and tested on sample data. Your pick is checked against it.
 - **Which SQL is it?** Standard SQL that reads like Postgres. You read queries, you do not write them yet.
 - **When do Python and Excel come?** No date yet. SQL first.

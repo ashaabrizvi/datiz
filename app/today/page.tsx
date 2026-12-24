@@ -3,7 +3,7 @@ import { TodayView } from '@/components/puzzle/TodayView'
 import { isBeforeLaunch, launchLabel } from '@/lib/launch'
 import { localDate } from '@/lib/puzzles/date'
 import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
-import { currentUserId, getPriorAnswer, getPuzzleWithKey } from '@/lib/puzzles/server'
+import { currentUserId, getPastPuzzles, getPlayed, getPriorAnswer, getPuzzleWithKey } from '@/lib/puzzles/server'
 import { toReveal, type AnswerResult } from '@/lib/puzzles/types'
 import { SITE_URL, SUBLINE } from '@/lib/site'
 import { loadToday } from './data'
@@ -24,12 +24,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TodayPage() {
-  const today = await loadToday()
-  const date = today?.date ?? localDate(new Date(), await learnerTimeZone())
+  const tz = await learnerTimeZone()
+  // The list of past puzzles is an extra, so a failure there never hides today's puzzle.
+  const [today, past] = await Promise.all([loadToday(), getPastPuzzles(tz).catch(() => [])])
+  const date = today?.date ?? localDate(new Date(), tz)
   const prelaunch = !today && isBeforeLaunch(date)
 
   const userId = await currentUserId()
   let prior: AnswerResult | null = null
+  const played = userId && past.length > 0 ? await getPlayed(userId) : {}
   if (today && userId) {
     const full = await getPuzzleWithKey(today.puzzle.number)
     const done = full ? await getPriorAnswer(userId, full) : null
@@ -38,5 +41,5 @@ export default async function TodayPage() {
     }
   }
 
-  return <TodayView today={today} date={date} prelaunch={prelaunch} signedIn={Boolean(userId)} prior={prior} />
+  return <TodayView today={today} date={date} prelaunch={prelaunch} signedIn={Boolean(userId)} prior={prior} past={past} played={played} />
 }
