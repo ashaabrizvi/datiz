@@ -13,7 +13,7 @@ const H = ({ children }: { children: React.ReactNode }) => (
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="23 December 2026">
+    <LegalPage title="Privacy policy" updated="24 December 2026">
       <p>We collect only what we need to run Datiz. We do not sell your data and we do not use advertising cookies.</p>
 
       <H>What we collect</H>
@@ -32,6 +32,11 @@ export default function PrivacyPage() {
         <li>
           Anonymous page events, such as &quot;a puzzle was solved&quot;, linked to a random id that is deleted when you
           close the tab.
+        </li>
+        <li>
+          The first day you played, the day you play and how many days you have played, so we can count how many players come
+          back. Your browser keeps this record and sends it with your first answer of a day. It is sent with the random id
+          above, but not your name or email.
         </li>
         <li>
           If you play without an account, your answers stay in your browser. A small cookie remembers your time zone so

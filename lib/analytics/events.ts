@@ -4,7 +4,8 @@ export const EVENT_NAMES = [
   'first_challenge_started',
   'first_challenge_solved',
   'waitlist_joined',
-  // Daily puzzle. Props: puzzle number, correct, seconds, method. Never personal data.
+  // Daily puzzle. Props: puzzle number, correct, seconds, method, signed_in, and the play days
+  // from ./playDays. Never personal data. docs/METRICS.md reads these names, so keep them in step.
   'puzzle_viewed',
   'puzzle_answered',
   'share_clicked',
