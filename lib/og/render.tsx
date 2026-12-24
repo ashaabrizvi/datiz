@@ -34,7 +34,7 @@ export function renderSocialImage() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1, maxWidth: 980 }}>{HEADLINE}</div>
+          <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1, maxWidth: 980, textWrap: 'balance' }}>{HEADLINE}</div>
           <div style={{ fontSize: 34, marginTop: 24, color: c.muted, maxWidth: 980 }}>{SUBLINE}</div>
         </div>
 
