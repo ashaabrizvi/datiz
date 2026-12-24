@@ -417,3 +417,15 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - `cloudflare/worker.mjs` is now what Cloudflare runs. It passes every request to the OpenNext worker and adds the
   hourly job. The job calls `/api/reminder/send` with a key derived from `SUPABASE_SECRET_KEY`, so there is no new secret.
 - The table and its functions (migration 020) can only be used by the server.
+
+## Launch growth: metrics (2026-12-24)
+
+- `docs/METRICS.md` holds the queries. They are read only and are pasted into the Supabase SQL Editor. No admin page.
+- Returning players could not be counted before this. The random id is deleted with the tab, and accounts miss everyone who
+  plays signed out.
+- The browser now keeps its first and last playing day and how many days it has played (`lib/analytics/playDays.ts`). It
+  sends the dates with the first answer of each day. There is still no lasting visitor id, only the one that goes with the tab, and no user id.
+- It works the same signed in or not, so a player who creates an account is still one player.
+- A player is a browser that has answered at least one puzzle, today's or a past one. Coming back means a later day, at
+  most 7 days after the first. Only players whose 7 days are over count towards the 25% target.
+- This had to be live before 1 January. Returns cannot be worked out afterwards.
