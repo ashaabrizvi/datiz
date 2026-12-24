@@ -5,6 +5,7 @@ import { localDate } from '@/lib/puzzles/date'
 import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
 import { currentUserId, getPastPuzzles, getPlayed, getPriorAnswer, getPuzzleWithKey } from '@/lib/puzzles/server'
 import { toReveal, type AnswerResult } from '@/lib/puzzles/types'
+import { getReminder } from '@/lib/reminder/server'
 import { SITE_URL, SUBLINE } from '@/lib/site'
 import { loadToday } from './data'
 
@@ -32,7 +33,7 @@ export default async function TodayPage() {
 
   const userId = await currentUserId()
   let prior: AnswerResult | null = null
-  const played = userId && past.length > 0 ? await getPlayed(userId) : {}
+  const [played, reminder] = userId ? await Promise.all([past.length > 0 ? getPlayed(userId) : {}, getReminder(userId)]) : [{}, null]
   if (today && userId) {
     const full = await getPuzzleWithKey(today.puzzle.number)
     const done = full ? await getPriorAnswer(userId, full) : null
@@ -41,5 +42,5 @@ export default async function TodayPage() {
     }
   }
 
-  return <TodayView today={today} date={date} prelaunch={prelaunch} signedIn={Boolean(userId)} prior={prior} past={past} played={played} />
+  return <TodayView today={today} date={date} prelaunch={prelaunch} signedIn={Boolean(userId)} prior={prior} past={past} played={played} reminder={reminder} />
 }

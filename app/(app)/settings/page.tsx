@@ -5,6 +5,8 @@ import { TopNav } from '@/components/nav/TopNav'
 import { Card } from '@/components/ui/Card'
 import { PublicNameForm } from '@/components/settings/PublicNameForm'
 import { SignOutButton } from '@/components/settings/SignOutButton'
+import { DailyEmailSetting } from '@/components/reminder/DailyEmailSetting'
+import { getReminder } from '@/lib/reminder/server'
 import { ThemeSettings } from '@/components/theme/ThemeSettings'
 
 export const metadata: Metadata = { title: 'Settings' }
@@ -13,7 +15,10 @@ export default async function SettingsPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
-  const { data: profile } = await supabase.from('profiles').select('username').eq('id', user.id).maybeSingle()
+  const [{ data: profile }, reminder] = await Promise.all([
+    supabase.from('profiles').select('username').eq('id', user.id).maybeSingle(),
+    getReminder(user.id),
+  ])
 
   return (
     <div className="min-h-screen bg-bg">
@@ -25,6 +30,12 @@ export default async function SettingsPage() {
             <h2 className="mb-1 text-[17px] font-semibold text-text">Public name</h2>
             <p className="mb-4 text-[14px] text-muted">Other players see this name on the leaderboard. They never see your real name or email.</p>
             <PublicNameForm userId={user.id} username={profile.username} />
+          </Card>
+        )}
+        {reminder && (
+          <Card className="mb-4">
+            <h2 className="mb-1 text-[17px] font-semibold text-text">Daily email</h2>
+            <DailyEmailSetting initial={reminder} />
           </Card>
         )}
         <Card>
