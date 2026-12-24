@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { track, trackOnce } from '@/lib/analytics/client'
+import { recordPlayDay } from '@/lib/analytics/playDays'
 import { localDate } from '@/lib/puzzles/date'
 import { loadResult, localStreak, localWins, markSignupFromWin, saveResult, takeSignupFromWin } from '@/lib/puzzles/localStore'
 import { resultWords, shareText } from '@/lib/puzzles/share'
@@ -128,12 +129,19 @@ export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, p
       setResult(r)
       setChoice(r.selected)
       setPhase('done')
-      track('puzzle_answered', { puzzle: puzzle.number, correct: r.correct, late: Boolean(r.late), ...(secs !== null ? { seconds: secs } : {}) })
+      const today = localDate(new Date(), tz)
+      track('puzzle_answered', {
+        puzzle: puzzle.number,
+        correct: r.correct,
+        late: Boolean(r.late),
+        signed_in: Boolean(r.signedIn),
+        ...(secs !== null ? { seconds: secs } : {}),
+        ...recordPlayDay(today),
+      })
 
       if (r.signedIn) {
         setStreak(r.streak ?? 0)
       } else {
-        const today = localDate(new Date(), tz)
         saveResult({ date: today, seconds: secs, result: r, ...(r.late ? { late: true } : {}) })
         // The answer to today's puzzle counts even when browser storage is blocked.
         setStreak(r.late ? localStreak(today) : Math.max(1, localStreak(today)))

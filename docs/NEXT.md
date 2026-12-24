@@ -4,7 +4,7 @@ Updated 2026-12-24
 ## Now (at most 3, in order)
 1. Test Google sign in with an account that is not yours. Why: it is the only way to sign up at launch. Done when: a second person lands on the dashboard.
 2. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
-3. Launch growth, step 6: docs/METRICS.md. Why: you need the numbers from day one to know if players come back. Done when: you can run a query for players per day, 7 day return, shares and sign ups. Target for 31 January: 300 players, 25% back within 7 days.
+3. Run query 1 in docs/METRICS.md once a week from 1 January. Why: it shows if players come back. Done when: you have read it on 9 January after 5:30 pm India time, the first day it has a return rate. Target for 31 January: 300 players, 25% back within 7 days.
 
 ## Waiting on the owner
 - Edit the launch posts in docs/LAUNCH_POSTS.md. Only you can fill in the lines in brackets.
@@ -30,12 +30,14 @@ Updated 2026-12-24
 - AI for Data track (phase 3).
 
 ## Dates to watch
+- 2026-12-31: last day to get the return count live. It cannot be added afterwards.
 - 2027-01-01: daily puzzles start. LAUNCH_DATE in lib/site.ts.
 - 2027-01-02: first card at /daily-card to post on LinkedIn, after 13:30 India time.
 - 2027-01-09: first puzzle page that shows its answer openly (puzzle 1). Check it loads.
 - 2027-03-31: last scheduled puzzle. April puzzles must be loaded before this.
 
 ## Done recently
+- 2026-12-24: docs/METRICS.md, and a private count of returning players
 - 2026-12-24: daily email built, switched off (DAILY_REMINDER_LIVE, migration 020)
 - 2026-12-24: a public page for each past puzzle, listed in the sitemap
 - 2026-12-24: past puzzles from the last 7 days, and the late answer rule (migration 019)
