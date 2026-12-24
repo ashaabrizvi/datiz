@@ -3,7 +3,7 @@
   // Secrets are set with `npx wrangler secret put NAME` or in the dashboard, never in this file.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "datiz",
-  "main": ".open-next/worker.js",
+  "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -16,6 +16,10 @@
       "service": "datiz"
     }
   ],
+  // Every hour, five minutes past. The job does nothing until DAILY_REMINDER_LIVE is true.
+  "triggers": {
+    "crons": ["5 * * * *"]
+  },
   "observability": {
     "enabled": true
   }
