@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { DAILY_REMINDER_LIVE } from '@/lib/features'
 import { LegalPage } from '@/components/marketing/SiteChrome'
 
 export const metadata: Metadata = {
@@ -22,6 +23,12 @@ export default function PrivacyPage() {
           Your answers, streak and XP, if you have an account. Other signed-in players can see your public name, level, weekly XP,
           correct answers and streak on the leaderboard. They cannot see your real name or email.
         </li>
+        {DAILY_REMINDER_LIVE && (
+          <li>
+            If you turn on the daily email: your time zone, the date you turned it on, the date of the last email and a private
+            code for the stop link. We delete all of these when you turn it off.
+          </li>
+        )}
         <li>
           Anonymous page events, such as &quot;a puzzle was solved&quot;, linked to a random id that is deleted when you
           close the tab.
@@ -34,7 +41,7 @@ export default function PrivacyPage() {
 
       <H>Who helps us run it</H>
       <p>
-        Supabase stores the data and handles sign in. Cloudflare hosts the site. Google is used only if you sign in with Google. When you ask for an AI explanation,
+        Supabase stores the data and handles sign in. Cloudflare hosts the site. Google is used only if you sign in with Google. {DAILY_REMINDER_LIVE && 'Resend sends our emails. It receives your email address and what the email says, such as your streak. '}When you ask for an AI explanation,
         Anthropic receives the puzzle and the answers, never your email or name.
       </p>
 

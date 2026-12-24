@@ -4,7 +4,7 @@ Updated 2026-12-24
 ## Now (at most 3, in order)
 1. Test Google sign in with an account that is not yours. Why: it is the only way to sign up at launch. Done when: a second person lands on the dashboard.
 2. Buy the Datiz domain and set up its email. Why: the contact page, waitlist emails and share links all wait on it. Done when: datizdaily.com serves the site and mail to the contact address arrives.
-3. Launch growth, step 5: daily reminder email, switched off until the domain email works. Why: it brings players back the next day. Done when: players can opt in, stop with one tap, and the switch is in lib/features.ts.
+3. Launch growth, step 6: docs/METRICS.md. Why: you need the numbers from day one to know if players come back. Done when: you can run a query for players per day, 7 day return, shares and sign ups. Target for 31 January: 300 players, 25% back within 7 days.
 
 ## Waiting on the owner
 - Edit the launch posts in docs/LAUNCH_POSTS.md. Only you can fill in the lines in brackets.
@@ -16,7 +16,7 @@ Updated 2026-12-24
 - Try Google sign in once with an account that is not yours. The provider is on; check the Google consent screen is published, not in testing.
 
 ## Next
-- Launch growth, step 6: docs/METRICS.md. Target for 31 January: 300 players, 25% back within 7 days.
+- Turn on the daily email once the domain email works (DOMAIN_SWITCH 3.5). Needs migration 020 live and a look at the Resend plan limits first.
 - Review the 26 Practice questions, fix the wrong answer keys, then set PRACTICE_LIVE to true in lib/features.ts.
 - When account emails work (DOMAIN_SWITCH 3.3), set EMAIL_AUTH_LIVE to true in lib/features.ts.
 - Turn on email after the domain: check that joining the waitlist sends the confirmation email with the icon.
@@ -36,6 +36,7 @@ Updated 2026-12-24
 - 2027-03-31: last scheduled puzzle. April puzzles must be loaded before this.
 
 ## Done recently
+- 2026-12-24: daily email built, switched off (DAILY_REMINDER_LIVE, migration 020)
 - 2026-12-24: a public page for each past puzzle, listed in the sitemap
 - 2026-12-24: past puzzles from the last 7 days, and the late answer rule (migration 019)
 - 2026-12-24: share card after answering, and /daily-card for posting yesterday's puzzle (PR #31)

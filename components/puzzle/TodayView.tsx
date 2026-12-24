@@ -8,6 +8,7 @@ import { buttonClass } from '@/components/ui/Button'
 import { ArrowIcon } from '@/components/ui/Icons'
 import { launchLabel } from '@/lib/launch'
 import type { AnswerResult, PastPuzzle, PublicPuzzle } from '@/lib/puzzles/types'
+import type { ReminderState } from '@/lib/reminder/server'
 import { SITE_URL } from '@/lib/site'
 
 export interface TodayViewProps {
@@ -21,11 +22,12 @@ export interface TodayViewProps {
   /** The last 7 days, offered after answering. */
   past?: PastPuzzle[]
   played?: Played
+  reminder?: ReminderState | null
   answerUrl?: string
 }
 
 /** The /today page body, shared with the local design preview. */
-export function TodayView({ today, date, prelaunch, signedIn, prior, past = [], played = {}, answerUrl }: TodayViewProps) {
+export function TodayView({ today, date, prelaunch, signedIn, prior, past = [], played = {}, reminder = null, answerUrl }: TodayViewProps) {
   return (
     <PuzzleShell signedIn={signedIn}>
       {!today && <LearnerDay date={date} />}
@@ -40,6 +42,7 @@ export function TodayView({ today, date, prelaunch, signedIn, prior, past = [], 
           prior={prior}
           past={past}
           played={played}
+          reminder={reminder}
           siteUrl={SITE_URL}
           answerUrl={answerUrl}
         />

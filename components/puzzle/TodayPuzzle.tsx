@@ -7,8 +7,10 @@ import { loadResult, localStreak, localWins, markSignupFromWin, saveResult, take
 import { resultWords, shareText } from '@/lib/puzzles/share'
 import { copyText } from '@/lib/share/copy'
 import type { AnswerResult, OptionId, PastPuzzle, PublicPuzzle } from '@/lib/puzzles/types'
+import type { ReminderState } from '@/lib/reminder/server'
 import { OptionButton, type OptionState } from '@/components/challenge/OptionButton'
 import { Badge } from '@/components/ui/Badge'
+import { ReminderOffer } from '@/components/reminder/ReminderOffer'
 import { useCard } from '@/components/share/useCard'
 import { buttonClass } from '@/components/ui/Button'
 import { AlertIcon, CheckIcon, StatusLine } from '@/components/ui/Icons'
@@ -48,6 +50,8 @@ export interface TodayPuzzleProps {
   past?: PastPuzzle[]
   played?: Played
   siteUrl: string
+  /** Signed in learners, when the daily email is live: whether they get it. */
+  reminder?: ReminderState | null
   /** The answer, folded away, for people who only want to read it. Gone once they have answered. */
   answerFold?: React.ReactNode
   /** Where answers go. The dev preview points this at a failing URL to show the error state. */
@@ -57,7 +61,7 @@ export interface TodayPuzzleProps {
 const NO_PAST: PastPuzzle[] = []
 const NOT_PLAYED: Played = {}
 
-export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, prior, past = NO_PAST, played = NOT_PLAYED, siteUrl, answerFold, answerUrl = '/api/puzzle/answer' }: TodayPuzzleProps) {
+export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, prior, past = NO_PAST, played = NOT_PLAYED, siteUrl, reminder = null, answerFold, answerUrl = '/api/puzzle/answer' }: TodayPuzzleProps) {
   const [phase, setPhase] = useState<Phase>(prior ? 'done' : 'idle')
   const [choice, setChoice] = useState<OptionId | null>(prior?.selected ?? null)
   const [result, setResult] = useState<AnswerResult | null>(prior)
@@ -256,6 +260,7 @@ export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, p
           siteUrl={siteUrl}
           signedIn={result.signedIn || signedIn}
           showSignup={showSignup}
+          reminder={mode === 'today' ? reminder : null}
         />
       )}
       {phase === 'done' && <MorePuzzles puzzles={past} signedIn={signedIn} played={played} except={puzzle.number} late={Boolean(result?.late)} />}
@@ -263,7 +268,7 @@ export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, p
   )
 }
 
-function SolvedPanel({ puzzle, correct, seconds, streak, mode, late, siteUrl, signedIn, showSignup }: {
+function SolvedPanel({ puzzle, correct, seconds, streak, mode, late, siteUrl, signedIn, showSignup, reminder }: {
   puzzle: PublicPuzzle
   correct: boolean
   seconds: number | null
@@ -273,6 +278,7 @@ function SolvedPanel({ puzzle, correct, seconds, streak, mode, late, siteUrl, si
   siteUrl: string
   signedIn: boolean
   showSignup: boolean
+  reminder: ReminderState | null
 }) {
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
@@ -345,6 +351,8 @@ function SolvedPanel({ puzzle, correct, seconds, streak, mode, late, siteUrl, si
           </Link>
         </div>
       )}
+
+      {signedIn && reminder && <ReminderOffer initial={reminder} />}
 
       {card && (
         // eslint-disable-next-line @next/next/no-img-element -- a local blob, nothing to optimise
