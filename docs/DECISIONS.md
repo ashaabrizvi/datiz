@@ -375,3 +375,14 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - "Done for today" on the progress page now means today's puzzle, not any puzzle answered today.
 - After an answer, up to three puzzles not played yet are offered. A failure loading them never hides today's puzzle.
 - `/puzzle/N` stays out of search until step 4 adds the fix to the page.
+
+## Supabase connector permissions (2026-12-24)
+
+- The owner asked for reads and plain CREATE statements to run without a prompt. `.claude/settings.json` runs
+  `.claude/hooks/supabase-sql.mjs` before each SQL call. It allows SELECT and new tables, indexes, views, types,
+  sequences, schemas and functions.
+- It asks before anything that changes or removes data (INSERT, UPDATE, DELETE, DROP, TRUNCATE, ALTER), changes
+  access, overwrites something (CREATE OR REPLACE), or calls a function it does not know to be read only. If it
+  cannot read the SQL, it asks.
+- Creating or deleting Supabase projects and branches also asks, because these can cost money or remove data.
+- This only controls prompts. Migrations on the live database still need the owner's yes first.
