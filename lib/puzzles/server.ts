@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { ARCHIVE_DAYS, addDays, inArchive, pickForDate, servableUntil } from './date'
+import { ARCHIVE_DAYS, addDays, answersPublicBefore, inArchive, isAnswerPublic, pickForDate, servableUntil } from './date'
 import type { RecordOutcome } from './grade'
 import { OPTION_IDS, toPublic, type OptionId, type PastPuzzle, type PublicPuzzle, type PuzzleTable, type StoredPuzzle } from './types'
 
@@ -158,6 +158,32 @@ export async function getPastPuzzle(number: number, tz: string | null, now: Date
     puzzle = data ? toPublic(fromRow(data as unknown as Row)) : null
   }
   return puzzle && inArchive(puzzle.publishDate, today) ? puzzle : null
+}
+
+/** Every puzzle whose answer is public, newest first. For the sitemap and the list of older puzzles. */
+export async function getPublicAnswers(now: Date = new Date()): Promise<PastPuzzle[]> {
+  if (isLocalPuzzleMode()) {
+    return (await localPuzzles(now))
+      .filter(p => isAnswerPublic(p.publishDate, now))
+      .map(({ number, title, difficulty, publishDate }) => ({ number, title, difficulty, publishDate }))
+      .reverse()
+  }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('challenges')
+    .select('puzzle_number, title, difficulty, published_at')
+    .eq('kind', 'puzzle')
+    .eq('status', 'approved')
+    .lt('published_at', answersPublicBefore(now))
+    .order('published_at', { ascending: false })
+  if (error) throw new Error(`public answers lookup failed: ${error.code ?? ''} ${error.message}`)
+  return (data ?? []).map(r => ({ number: r.puzzle_number, title: r.title, difficulty: r.difficulty, publishDate: r.published_at }))
+}
+
+/** A puzzle with its answer, for a public page. Null unless it is approved and its day has ended everywhere. */
+export async function getPublicAnswer(number: number, now: Date = new Date()): Promise<StoredPuzzle | null> {
+  const p = await getPuzzleWithKey(number, now)
+  return p && p.status === 'approved' && isAnswerPublic(p.publishDate, now) ? p : null
 }
 
 /** Full puzzle including the key. Server only, for grading. */

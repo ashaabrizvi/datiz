@@ -14,7 +14,7 @@ import { buttonClass } from '@/components/ui/Button'
 import { AlertIcon, CheckIcon, StatusLine } from '@/components/ui/Icons'
 import { MorePuzzles, type Played } from './PastPuzzles'
 import { browserTimeZone, useLearnerDay } from './useLearnerDay'
-import { CodeBlock, Countdown, QuietTimer, TableList } from './parts'
+import { CodeBlock, Countdown, QuietTimer, Reveal, TableList } from './parts'
 
 type Phase = 'idle' | 'checking' | 'error' | 'done'
 
@@ -48,6 +48,8 @@ export interface TodayPuzzleProps {
   past?: PastPuzzle[]
   played?: Played
   siteUrl: string
+  /** The answer, folded away, for people who only want to read it. Gone once they have answered. */
+  answerFold?: React.ReactNode
   /** Where answers go. The dev preview points this at a failing URL to show the error state. */
   answerUrl?: string
 }
@@ -55,7 +57,7 @@ export interface TodayPuzzleProps {
 const NO_PAST: PastPuzzle[] = []
 const NOT_PLAYED: Played = {}
 
-export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, prior, past = NO_PAST, played = NOT_PLAYED, siteUrl, answerUrl = '/api/puzzle/answer' }: TodayPuzzleProps) {
+export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, prior, past = NO_PAST, played = NOT_PLAYED, siteUrl, answerFold, answerUrl = '/api/puzzle/answer' }: TodayPuzzleProps) {
   const [phase, setPhase] = useState<Phase>(prior ? 'done' : 'idle')
   const [choice, setChoice] = useState<OptionId | null>(prior?.selected ?? null)
   const [result, setResult] = useState<AnswerResult | null>(prior)
@@ -235,24 +237,13 @@ export function TodayPuzzle({ puzzle, isToday, mode = 'today', date, signedIn, p
                 )}
               </div>
 
-              <section aria-labelledby="bug-heading">
-                <h3 id="bug-heading" className="mb-1 text-[13px] font-semibold text-muted">The bug</h3>
-                <p className="text-[15px] leading-relaxed text-text">{result.explanation}</p>
-              </section>
-
-              <section aria-labelledby="fix-heading">
-                <h3 id="fix-heading" className="mb-2 text-[13px] font-semibold text-muted">The fix</h3>
-                <CodeBlock code={result.fixedQuery} label="Fixed query" />
-              </section>
-
-              <section aria-labelledby="why-heading">
-                <h3 id="why-heading" className="mb-1 text-[13px] font-semibold text-muted">Why AI makes this mistake</h3>
-                <p className="text-[15px] leading-relaxed text-text">{result.whyAi}</p>
-              </section>
+              <Reveal explanation={result.explanation} fixedQuery={result.fixedQuery} whyAi={result.whyAi} />
             </div>
           )}
         </div>
       </article>
+
+      {phase !== 'done' && answerFold}
 
       {phase === 'done' && result && (
         <SolvedPanel

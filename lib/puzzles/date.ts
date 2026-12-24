@@ -73,6 +73,19 @@ export function inArchive(publishDate: string, today: string): boolean {
   return publishDate < today && publishDate >= addDays(today, -ARCHIVE_DAYS)
 }
 
+/**
+ * True once a puzzle's own day has ended everywhere, which is 12:00 UTC the day
+ * after. Only then may its answer be on a public page.
+ */
+export function isAnswerPublic(publishDate: string, now: Date): boolean {
+  return publishDate < answersPublicBefore(now)
+}
+
+/** Answers to puzzles dated before this day are public. The date it is now in the last time zone, UTC-12. */
+export function answersPublicBefore(now: Date): string {
+  return new Date(now.getTime() - DAY_MS / 2).toISOString().slice(0, 10)
+}
+
 /** Milliseconds until the next local midnight, for the "come back tomorrow" countdown. */
 export function msUntilLocalMidnight(now: Date): number {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)

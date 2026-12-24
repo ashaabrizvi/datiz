@@ -35,6 +35,11 @@ export function PastPuzzles({ puzzles, signedIn, played }: { puzzles: PastPuzzle
   return <Rows puzzles={puzzles} played={usePlayed(puzzles, signedIn, played)} />
 }
 
+/** Puzzles older than 7 days. They can be read, not played. */
+export function OlderPuzzles({ puzzles }: { puzzles: PastPuzzle[] }) {
+  return <Rows puzzles={puzzles} played={{}} action="Read" />
+}
+
 /** Up to three puzzles not played yet, shown after an answer. */
 export function MorePuzzles({ puzzles, signedIn, played, except, late }: { puzzles: PastPuzzle[]; signedIn: boolean; played: Played; except: number; late: boolean }) {
   const done = usePlayed(puzzles, signedIn, played)
@@ -47,12 +52,12 @@ export function MorePuzzles({ puzzles, signedIn, played, except, late }: { puzzl
         <p className="mt-1 text-[15px] text-muted">{late ? 'More from the last 7 days.' : 'Past puzzles are extra practice. They do not change your streak or earn XP.'}</p>
       </div>
       <Rows puzzles={next} played={{}} />
-      <Link href="/past" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">See the last 7 days</Link>
+      <Link href="/past" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">See all past puzzles</Link>
     </section>
   )
 }
 
-function Rows({ puzzles, played }: { puzzles: PastPuzzle[]; played: Played }) {
+function Rows({ puzzles, played, action = 'Play' }: { puzzles: PastPuzzle[]; played: Played; action?: 'Play' | 'Read' }) {
   return (
     <ul className="divide-y divide-border rounded-card border border-border bg-card">
       {puzzles.map(p => (
@@ -72,7 +77,7 @@ function Rows({ puzzles, played }: { puzzles: PastPuzzle[]; played: Played }) {
                   <><CrossIcon className="text-error" /> Not caught</>
                 )
               ) : (
-                <>Play <ArrowIcon /></>
+                <>{action} <ArrowIcon /></>
               )}
             </span>
           </Link>

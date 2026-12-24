@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { formatCountdown, msUntilLocalMidnight } from '@/lib/puzzles/date'
 import { formatSeconds } from '@/lib/puzzles/share'
-import type { PuzzleTable } from '@/lib/puzzles/types'
+import type { PuzzleReveal, PuzzleTable } from '@/lib/puzzles/types'
 
 /** A code block that scrolls sideways on small screens and can be focused to scroll with keys. */
 export function CodeBlock({ code, label }: { code: string; label: string }) {
@@ -26,6 +26,29 @@ export function TableList({ tables }: { tables: PuzzleTable[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** The bug, the fix and why AI makes the mistake. `answer` is the right option, for readers who did not play. */
+export function Reveal({ explanation, fixedQuery, whyAi, answer }: Omit<PuzzleReveal, 'correctOption'> & { answer?: string }) {
+  return (
+    <>
+      <section aria-labelledby="bug-heading">
+        <h3 id="bug-heading" className="mb-1 text-[13px] font-semibold text-muted">The bug</h3>
+        {answer && <p className="mb-2 text-[16px] leading-relaxed font-semibold text-text">{answer}</p>}
+        <p className="text-[15px] leading-relaxed text-text">{explanation}</p>
+      </section>
+
+      <section aria-labelledby="fix-heading">
+        <h3 id="fix-heading" className="mb-2 text-[13px] font-semibold text-muted">The fix</h3>
+        <CodeBlock code={fixedQuery} label="Fixed query" />
+      </section>
+
+      <section aria-labelledby="why-heading">
+        <h3 id="why-heading" className="mb-1 text-[13px] font-semibold text-muted">Why AI makes this mistake</h3>
+        <p className="text-[15px] leading-relaxed text-text">{whyAi}</p>
+      </section>
+    </>
   )
 }
 
