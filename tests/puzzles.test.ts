@@ -124,6 +124,14 @@ describe('grading', () => {
     expect(attempts.size).toBe(0)
   })
 
+  it('marks an answer given on another day than the puzzle as late', async () => {
+    const { deps } = fakeDb()
+    const ask = async (tz: string) => (await answerPuzzle(deps(null, live), { number: 1, selected: 'b', tz }, now)) as AnswerResult
+    expect((await ask('UTC')).late).toBe(false)
+    // Already 20 December in Kiritimati.
+    expect((await ask('Pacific/Kiritimati')).late).toBe(true)
+  })
+
   it('refuses drafts, future and unknown puzzles', async () => {
     const { deps } = fakeDb()
     expect(await answerPuzzle(deps(null, [{ ...P1, publishDate: '2026-12-01' }]), { number: 1, selected: 'b', tz: 'UTC' }, now)).toEqual({ error: 'not_available' })
@@ -137,7 +145,7 @@ describe('share text', () => {
     const text = shareText({ number: 14, correct: true, seconds: 42, streak: 12, siteUrl: 'https://datizdaily.com/' })
     expect(text).toBe('Datiz puzzle 14. Caught the AI bug in 42s. Streak 12.\nhttps://datizdaily.com/today')
     expect(shareText({ number: 3, correct: false, seconds: 95, streak: 0, siteUrl: 'https://x.test' }))
-      .toBe('Datiz puzzle 3. The AI bug got past me today.\nhttps://x.test/today')
+      .toBe('Datiz puzzle 3. The AI bug got past me.\nhttps://x.test/today')
     expect(shareText({ number: 3, correct: true, seconds: 95, streak: 1, siteUrl: 'https://x.test' })).toContain('in 1m 35s')
     expect(text).not.toMatch(/[\u2013\u2014]/)
   })

@@ -1,9 +1,9 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { addDays, pickForDate, servableUntil } from './date'
+import { ARCHIVE_DAYS, addDays, inArchive, pickForDate, servableUntil } from './date'
 import type { RecordOutcome } from './grade'
-import { OPTION_IDS, toPublic, type OptionId, type PublicPuzzle, type PuzzleTable, type StoredPuzzle } from './types'
+import { OPTION_IDS, toPublic, type OptionId, type PastPuzzle, type PublicPuzzle, type PuzzleTable, type StoredPuzzle } from './types'
 
 // Puzzles come from Supabase. In local development only, DATIZ_LOCAL_PUZZLES=1
 // serves the repo's puzzles instead (drafts included, dates moved so puzzle 14
@@ -116,6 +116,50 @@ export async function getYesterdayPuzzle(tz: string | null, now: Date = new Date
   return data ? toPublic(fromRow(data as unknown as Row)) : null
 }
 
+/** The puzzles of the last 7 days, newest first, for the past puzzles list. */
+export async function getPastPuzzles(tz: string | null, now: Date = new Date()): Promise<PastPuzzle[]> {
+  const today = servableUntil(now, tz)
+  if (isLocalPuzzleMode()) {
+    return (await localPuzzles(now))
+      .filter(p => inArchive(p.publishDate, today))
+      .map(({ number, title, difficulty, publishDate }) => ({ number, title, difficulty, publishDate }))
+      .reverse()
+  }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('challenges')
+    .select('puzzle_number, title, difficulty, published_at')
+    .eq('kind', 'puzzle')
+    .eq('status', 'approved')
+    .gte('published_at', addDays(today, -ARCHIVE_DAYS))
+    .lte('published_at', addDays(today, -1))
+    .order('published_at', { ascending: false })
+  if (error) throw new Error(`past puzzles lookup failed: ${error.code ?? ''} ${error.message}`)
+  return (data ?? []).map(r => ({ number: r.puzzle_number, title: r.title, difficulty: r.difficulty, publishDate: r.published_at }))
+}
+
+/** One puzzle from the last 7 days, without the answer. Null for today's, future and older ones. */
+export async function getPastPuzzle(number: number, tz: string | null, now: Date = new Date()): Promise<PublicPuzzle | null> {
+  const today = servableUntil(now, tz)
+  let puzzle: PublicPuzzle | null = null
+  if (isLocalPuzzleMode()) {
+    const p = (await localPuzzles(now)).find(x => x.number === number)
+    puzzle = p ? toPublic(p) : null
+  } else {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from('challenges')
+      .select(PUBLIC_COLUMNS)
+      .eq('kind', 'puzzle')
+      .eq('status', 'approved')
+      .eq('puzzle_number', number)
+      .maybeSingle()
+    if (error) throw new Error(`puzzle lookup failed: ${error.code ?? ''} ${error.message}`)
+    puzzle = data ? toPublic(fromRow(data as unknown as Row)) : null
+  }
+  return puzzle && inArchive(puzzle.publishDate, today) ? puzzle : null
+}
+
 /** Full puzzle including the key. Server only, for grading. */
 export async function getPuzzleWithKey(number: number, now: Date = new Date()): Promise<StoredPuzzle | null> {
   if (isLocalPuzzleMode()) return (await localPuzzles(now)).find(p => p.number === number) ?? null
@@ -163,6 +207,20 @@ export async function recordAnswer(userId: string, p: StoredPuzzle, selected: Op
   // A repeat: report the first, scored answer and the current streak.
   const prior = await getPriorAnswer(userId, p)
   return { selected: prior?.selected ?? selected, correct: prior?.correct ?? Boolean(data.is_correct), streak: prior?.streak ?? null, alreadyAnswered: true }
+}
+
+/** Which recent puzzles a signed in learner has played: puzzle number to right or wrong. */
+export async function getPlayed(userId: string, now: Date = new Date()): Promise<Record<number, boolean>> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('user_attempts')
+    .select('is_correct, challenges(puzzle_number)')
+    .eq('user_id', userId)
+    // A puzzle in the list cannot have been answered before it was published.
+    .gte('attempted_at', addDays(now.toISOString().slice(0, 10), -ARCHIVE_DAYS - 2))
+  if (error) return {}
+  const rows = (data ?? []) as unknown as { is_correct: boolean; challenges: { puzzle_number: number | null } | null }[]
+  return Object.fromEntries(rows.flatMap(r => (r.challenges?.puzzle_number ? [[r.challenges.puzzle_number, Boolean(r.is_correct)]] : [])))
 }
 
 /** A signed in learner's scored answer to this puzzle, if any. */

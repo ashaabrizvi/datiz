@@ -360,3 +360,18 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
   search. Anyone may open it, because that puzzle is already public. Post after 13:30 India time, when the day has also
   ended in Los Angeles.
 - The site address is printed on the card. Until the domain is live it is the workers.dev address.
+
+## Launch growth: past puzzles (2026-12-24)
+
+- Anyone can play the 7 days before today at `/past`, free and without an account. Each opens at `/puzzle/N`. Today's,
+  future and older numbers go to `/today`, so no puzzle opens before its own day. The database also refuses to show a
+  puzzle more than one day ahead of UTC.
+- A late answer is one given on any day but the puzzle's own, on the learner's calendar. It is saved and scored once,
+  but it never changes a streak, earns no XP and does not count on the leaderboard. No XP because step 4 will
+  show the answers to past puzzles in public. This also covers a puzzle finished just after midnight.
+- Before migration 019 the database counted every answer for the streak and XP. 019 adds `is_late` to
+  `user_attempts` and applies the rule in `record_attempt()`. It must be live before past puzzles are.
+- 019 also fixes flying west: a streak is now kept, where it used to restart at 1.
+- "Done for today" on the progress page now means today's puzzle, not any puzzle answered today.
+- After an answer, up to three puzzles not played yet are offered. A failure loading them never hides today's puzzle.
+- `/puzzle/N` stays out of search until step 4 adds the fix to the page.

@@ -14,7 +14,7 @@ export default async function DashboardPage() {
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('streaks').select('*').eq('user_id', user.id).maybeSingle(),
     supabase.from('user_attempts')
-      .select('*, challenges(title, track, difficulty, kind)')
+      .select('*, challenges(title, track, difficulty, kind, published_at)')
       .eq('user_id', user.id)
       .order('attempted_at', { ascending: false })
       .limit(10),
@@ -27,7 +27,7 @@ export default async function DashboardPage() {
   // The learner's own calendar, the same one streaks use.
   const tz = await learnerTimeZone()
   const today = localDate(new Date(), tz)
-  const completedToday = recentAttempts?.some(a => a.challenges?.kind === 'puzzle' && localDate(new Date(a.attempted_at), tz) === today)
+  const completedToday = recentAttempts?.some(a => a.challenges?.kind === 'puzzle' && a.challenges.published_at === today)
 
   return (
     <DashboardView

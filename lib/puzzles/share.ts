@@ -8,20 +8,21 @@ export interface ShareResult {
   streak: number
 }
 
-export function shareText({ number, correct, seconds, streak, siteUrl }: {
+export function shareText({ number, correct, seconds, streak, siteUrl, path = '/today' }: {
   number: number
   correct: boolean
   seconds: number | null
   streak: number
   siteUrl: string
+  path?: string
 }): string {
   const time = seconds !== null && Number.isFinite(seconds) && seconds >= 0 ? formatSeconds(seconds) : null
   const line = correct
     ? `Caught the AI bug${time ? ` in ${time}` : ''}.`
-    : 'The AI bug got past me today.'
+    : 'The AI bug got past me.'
   const parts = [`Datiz puzzle ${number}.`, line]
   if (streak > 0) parts.push(`Streak ${streak}.`)
-  return `${parts.join(' ')}\n${siteUrl.replace(/\/$/, '')}/today`
+  return `${parts.join(' ')}\n${siteUrl.replace(/\/$/, '')}${path}`
 }
 
 export function formatSeconds(seconds: number): string {

@@ -24,6 +24,7 @@ export function SiteFooter() {
         </Link>
         {/* The contact email returns once the domain is owned. See docs/DECISIONS.md. */}
         <nav aria-label="Footer" className="flex flex-wrap gap-x-2">
+          <Link href="/past" className="inline-flex min-h-12 items-center px-2 hover:text-text">Past puzzles</Link>
           <Link href="/privacy" className="inline-flex min-h-12 items-center px-2 hover:text-text">Privacy</Link>
           <Link href="/terms" className="inline-flex min-h-12 items-center px-2 hover:text-text">Terms</Link>
           <Link href="/contact" className="inline-flex min-h-12 items-center px-2 hover:text-text">Contact</Link>

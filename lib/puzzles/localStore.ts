@@ -11,6 +11,8 @@ export interface StoredResult {
   date: string
   seconds: number | null
   result: AnswerResult
+  /** A past puzzle, or one finished after midnight. Does not count for the streak. */
+  late?: boolean
 }
 
 type Store = Record<string, StoredResult>
@@ -54,10 +56,10 @@ export function saveResult(entry: StoredResult, storage: Storage | null = defaul
 /**
  * Days in a row with a played puzzle, ending today (or yesterday, so the
  * streak is not shown as broken before today's puzzle is played).
- * Same rule as the database: right or wrong, playing counts.
+ * Same rule as the database: right or wrong, playing counts, late answers do not.
  */
 export function localStreak(today: string, storage: Storage | null = defaultStorage()): number {
-  const days = new Set(Object.values(read(storage)).map(r => r.date))
+  const days = new Set(Object.values(read(storage)).filter(r => !r.late).map(r => r.date))
   let day = days.has(today) ? today : addDays(today, -1)
   let n = 0
   while (days.has(day)) {
