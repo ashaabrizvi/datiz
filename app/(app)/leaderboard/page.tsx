@@ -1,5 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { PRACTICE_LIVE } from '@/lib/features'
+import { practiceFirst } from '@/lib/practice'
+import { localDate } from '@/lib/puzzles/date'
+import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
 import { TopNav } from '@/components/nav/TopNav'
 import Link from 'next/link'
 import { Card } from '@/components/ui/Card'
@@ -21,6 +25,7 @@ export default async function LeaderboardPage() {
 
   const { data } = await supabase.rpc('leaderboard_week', { p_limit: 50 })
   const rows = (data ?? []) as LeaderboardRow[]
+  const practice = practiceFirst(localDate(new Date(), await learnerTimeZone()))
 
   return (
     <div className="min-h-screen bg-bg">
@@ -36,9 +41,11 @@ export default async function LeaderboardPage() {
             <div className="px-6 py-10 text-center">
               <h2 className="font-display text-[20px] font-semibold text-text">No scores yet this week</h2>
               <p className="mx-auto mt-2 mb-6 max-w-[36ch] text-[15px] text-muted">
-                Answer today&apos;s puzzle and your name goes on the board.
+                Answer {practice ? 'a Practice question' : PRACTICE_LIVE ? "today's puzzle or a Practice question" : "today's puzzle"} and your name goes on the board.
               </p>
-              <Link href="/today" className={buttonClass({ size: 'lg' })}>Play today&apos;s puzzle</Link>
+              <Link href={practice ? '/challenge' : '/today'} className={buttonClass({ size: 'lg' })}>
+                {practice ? 'Go to Practice' : "Play today's puzzle"}
+              </Link>
             </div>
           ) : (
             <table className="w-full border-collapse text-left">

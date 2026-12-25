@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { PRACTICE_LIVE } from '@/lib/features'
+import { PRACTICE_TRACKS } from '@/lib/practice'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -24,6 +25,17 @@ export async function POST(req: NextRequest) {
 
   const { challenge_id, selected_option, time_taken_ms, tz } = parsed.data
   const admin = createAdminClient()
+  // Only open Practice questions. Daily puzzles have their own route, which checks their date.
+  const { data: question, error: readError } = await admin
+    .from('challenges').select('kind, track').eq('id', challenge_id).maybeSingle()
+  if (readError) {
+    console.error('[submit]', readError.code, readError.message)
+    return NextResponse.json({ error: 'Could not save your answer' }, { status: 500 })
+  }
+  if (question?.kind !== 'practice' || !PRACTICE_TRACKS.includes(question.track)) {
+    return NextResponse.json({ error: 'Challenge not found' }, { status: 404 })
+  }
+
   const { data, error } = await admin.rpc('record_attempt', {
     p_user: user.id,
     p_challenge: challenge_id,

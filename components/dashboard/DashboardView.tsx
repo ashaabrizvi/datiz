@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { launchLabel } from '@/lib/launch'
+import { practiceFirst } from '@/lib/practice'
 import { dayCount } from '@/lib/puzzles/date'
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar'
 import { LearnerDay } from '@/components/puzzle/useLearnerDay'
@@ -42,6 +44,8 @@ function formatDay(date: string, options: Intl.DateTimeFormatOptions): string {
 
 /** Progress page markup. Data comes from the page (or the design preview). */
 export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentStreak, longestStreak, lastActiveDate, completedToday, attempts }: Props) {
+  // Until daily puzzles start, Practice takes the place of today's puzzle.
+  const practice = practiceFirst(today)
   const xpPct = Math.min(100, (xpInfo.current / xpInfo.needed) * 100)
 
   return (
@@ -63,7 +67,9 @@ export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentS
               <><span className="font-semibold text-streak">{currentStreak}-day</span> streak. {completedToday ? 'See you tomorrow.' : 'Keep it going today.'}</>
             ) : completedToday
               ? 'Puzzle done for today. See you tomorrow.'
-              : "Play today's puzzle to start your streak."}
+              : practice
+                ? `Daily puzzles start on ${launchLabel()}. Practice is open now.`
+                : "Play today's puzzle to start your streak."}
           </p>
         </div>
 
@@ -73,14 +79,14 @@ export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentS
             <h2 className="font-display text-[20px] font-semibold text-text">
               {completedToday ? (
                 <span className="inline-flex items-center gap-2"><CheckIcon className="text-success" /> Done for today</span>
-              ) : "Today's puzzle"}
+              ) : practice ? 'Practice' : "Today's puzzle"}
             </h2>
             <p className="mt-1 text-[14px] text-muted">
-              {completedToday ? 'Come back tomorrow to keep your streak.' : 'About 60 seconds. One question.'}
+              {completedToday ? 'Come back tomorrow to keep your streak.' : practice ? 'Short SQL questions. A right answer earns XP.' : 'About 60 seconds. One question.'}
             </p>
           </div>
-          <Link href="/today" className={buttonClass({ size: 'lg', variant: completedToday ? 'outline' : 'primary', className: 'w-full sm:w-auto' })}>
-            {completedToday ? "See today's puzzle" : "Play today's puzzle"}
+          <Link href={practice ? '/challenge' : '/today'} className={buttonClass({ size: 'lg', variant: completedToday ? 'outline' : 'primary', className: 'w-full sm:w-auto' })}>
+            {completedToday ? "See today's puzzle" : practice ? 'Go to Practice' : "Play today's puzzle"}
           </Link>
         </Card>
 
@@ -161,11 +167,15 @@ export function DashboardView({ today, name, xpTotal, xpInfo, accuracy, currentS
           </Card>
         ) : (
           <Card className="px-6 py-10 text-center">
-            <h2 className="font-display text-[20px] font-semibold text-text">No puzzles yet</h2>
+            <h2 className="font-display text-[20px] font-semibold text-text">Nothing here yet</h2>
             <p className="mx-auto mt-2 mb-6 max-w-[36ch] text-[15px] text-muted">
-              Your first one takes about a minute. It starts your streak and your XP.
+              {practice
+                ? 'Answer your first Practice question and it shows up here.'
+                : 'Your first puzzle takes about a minute. It starts your streak, and a right answer earns XP.'}
             </p>
-            <Link href="/today" className={buttonClass({ size: 'lg' })}>Play today&apos;s puzzle</Link>
+            <Link href={practice ? '/challenge' : '/today'} className={buttonClass({ size: 'lg' })}>
+              {practice ? 'Go to Practice' : "Play today's puzzle"}
+            </Link>
           </Card>
         )}
       </main>

@@ -49,7 +49,7 @@ export function MorePuzzles({ puzzles, signedIn, played, except, late }: { puzzl
     <section aria-labelledby="more-heading" className="space-y-3 rounded-card border border-border bg-card p-5 sm:p-6">
       <div>
         <h2 id="more-heading" className="font-display text-[20px] font-semibold text-text">Want another one?</h2>
-        <p className="mt-1 text-[15px] text-muted">{late ? 'More from the last 7 days.' : 'Past puzzles are extra practice. They do not change your streak or earn XP.'}</p>
+        <p className="mt-1 text-[15px] text-muted">{late ? 'More from the last 7 days.' : 'Past puzzles are extra. They do not change your streak or earn XP.'}</p>
       </div>
       <Rows puzzles={next} played={{}} />
       <Link href="/past" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">See all past puzzles</Link>

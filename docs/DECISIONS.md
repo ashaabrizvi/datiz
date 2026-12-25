@@ -441,3 +441,17 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - Opinion questions ("most Pythonic", "best metric") became questions with one right answer.
 - The migration refuses to run once anyone has answered a Practice question, because the options move.
 - Practice stays hidden (`PRACTICE_LIVE`). Opening it is the owner's decision.
+
+## Practice opens with SQL only (2026-12-25)
+
+- `PRACTICE_TRACKS` in `lib/practice.ts` is `['sql']`: 10 questions, easy ones first, then a score. The other 16 stay
+  in the database until their tracks open. The page and the answer route both use this list.
+- A Practice answer no longer starts or keeps a streak (migration `022_practice_streak.sql`). Before this, someone could
+  skip the daily puzzle and keep a streak. Approved by the owner on 2026-12-25.
+- Practice still earns XP, once per question, and counts on the weekly leaderboard.
+- The dashboard now knows today's puzzle is done from the streak date. It used to look at the last 10 answers, so
+  10 Practice questions after the puzzle would have made it look unplayed.
+- Until 1 January the dashboard, profile and leaderboard point to Practice, because there is no daily puzzle to play yet.
+- "Explain it another way" is off (`AI_EXPLAIN_LIVE`), because each use is a paid AI call. Every question already has a
+  written explanation. The route also used to accept any question id, including a daily puzzle, so a signed in person
+  could ask for the answer. It now needs the switch, an open Practice question and a saved answer.

@@ -4,6 +4,8 @@ import { streamExplanation } from '@/lib/ai/explain'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { RateLimiter } from '@/lib/spam'
+import { AI_EXPLAIN_LIVE } from '@/lib/features'
+import { PRACTICE_TRACKS } from '@/lib/practice'
 
 // Best effort, per server instance. Phase 1 adds a stored daily allowance and a cache.
 const limiter = new RateLimiter(20, 24 * 60 * 60 * 1000)
@@ -14,6 +16,7 @@ const schema = z.object({
 })
 
 export async function POST(req: NextRequest) {
+  if (!AI_EXPLAIN_LIVE) return new Response('Not open yet', { status: 404 })
   const body = await req.json().catch(() => ({}))
   const parsed = schema.safeParse(body)
   if (!parsed.success) return new Response('Invalid input', { status: 400 })
@@ -25,13 +28,21 @@ export async function POST(req: NextRequest) {
   if (!limiter.allow(user.id)) return new Response('Daily AI explanation limit reached. Try again tomorrow.', { status: 429 })
 
   // The answer key is not readable by users, so read it with the server client.
-  const { data: challenge } = await createAdminClient()
-    .from('challenges')
-    .select('question, code_snippet, options')
-    .eq('id', parsed.data.challenge_id)
-    .single()
+  // An explanation gives the answer away, so only for a Practice question the learner has answered.
+  const admin = createAdminClient()
+  const [{ data: challenge }, { data: attempt }] = await Promise.all([
+    admin.from('challenges')
+      .select('kind, track, question, code_snippet, options')
+      .eq('id', parsed.data.challenge_id)
+      .maybeSingle(),
+    admin.from('user_attempts')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('challenge_id', parsed.data.challenge_id)
+      .maybeSingle(),
+  ])
 
-  if (!challenge) return new Response('Not found', { status: 404 })
+  if (!challenge || !attempt || challenge.kind !== 'practice' || !PRACTICE_TRACKS.includes(challenge.track)) return new Response('Not found', { status: 404 })
 
   const stream = await streamExplanation({
     question: challenge.question,

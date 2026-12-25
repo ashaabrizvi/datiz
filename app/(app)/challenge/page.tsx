@@ -1,8 +1,13 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { PRACTICE_LIVE } from '@/lib/features'
+import { PRACTICE_TRACKS, practiceFirst, practiceState } from '@/lib/practice'
+import { localDate } from '@/lib/puzzles/date'
+import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
 import { TopNav } from '@/components/nav/TopNav'
 import { ChallengeScreen } from '@/components/challenge/ChallengeScreen'
+
+export const metadata = { title: 'Practice' }
 
 export default async function ChallengePage() {
   if (!PRACTICE_LIVE) redirect('/today')
@@ -10,44 +15,28 @@ export default async function ChallengePage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const now = new Date()
-  const today = now.toISOString().split('T')[0]
-  // 8 days back covers this Monday in every time zone.
-  const weekAgo = new Date(now.getTime() - 8 * 86400000).toISOString()
   // choices is the option list without the answer key. Grading happens on the server.
-  const COLUMNS = 'id, track, difficulty, title, question, code_snippet, tags, options:choices'
+  const { data: questions, error } = await supabase
+    .from('challenges')
+    .select('id, track, difficulty, title, question, code_snippet, tags, options:choices')
+    .eq('kind', 'practice')
+    .in('track', PRACTICE_TRACKS)
+  if (error) throw new Error(`practice questions: ${error.message}`)
 
-  const [{ data: profile }, { data: streak }, { data: recent }, { data: todays }] = await Promise.all([
-    supabase.from('profiles').select('display_name, username').eq('id', user.id).maybeSingle(),
-    supabase.from('streaks').select('current_streak').eq('user_id', user.id).maybeSingle(),
-    supabase.from('user_attempts').select('challenge_id, attempted_at').eq('user_id', user.id).gte('attempted_at', weekAgo),
-    supabase.from('challenges').select(COLUMNS).eq('kind', 'practice').eq('published_at', today).maybeSingle(),
-  ])
+  const { data: answers, error: answersError } = await supabase
+    .from('user_attempts')
+    .select('challenge_id, is_correct')
+    .eq('user_id', user.id)
+    .in('challenge_id', questions.map(q => q.id))
+  if (answersError) throw new Error(`practice answers: ${answersError.message}`)
 
-  let challenge = todays
-  // No challenge scheduled for today: pick the first one not yet attempted.
-  if (!challenge) {
-    const [{ data: attempted }, { data: all }] = await Promise.all([
-      supabase.from('user_attempts').select('challenge_id').eq('user_id', user.id),
-      supabase.from('challenges').select(COLUMNS).eq('kind', 'practice').order('published_at', { ascending: true }).limit(50),
-    ])
-    const done = new Set(attempted?.map(a => a.challenge_id))
-    challenge = all?.find(c => !done.has(c.id)) ?? all?.[0] ?? null
-  }
-
-  const fullName = profile?.display_name ?? profile?.username ?? 'friend'
-  const timestamps = (recent ?? []).map(a => a.attempted_at as string).filter(Boolean)
+  const { next, total, answered, right } = practiceState(questions, answers)
+  const prelaunch = practiceFirst(localDate(new Date(), await learnerTimeZone()))
 
   return (
     <div className="min-h-screen bg-bg">
       <TopNav isAuth />
-      <ChallengeScreen
-        name={fullName.split(' ')[0]}
-        streak={streak?.current_streak ?? 0}
-        activeTimestamps={timestamps}
-        doneToday={false}
-        challenge={challenge}
-      />
+      <ChallengeScreen challenge={next} total={total} answered={answered} right={right} prelaunch={prelaunch} />
     </div>
   )
 }
