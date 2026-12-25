@@ -100,9 +100,13 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
 
   const track = TRACKS[challenge.track as keyof typeof TRACKS]
   const hintTags = (challenge.tags ?? []).filter(t => !GENERIC_TAGS.has(t)).map(t => t.replace(/-/g, ' '))
+  const hasCode = Boolean(challenge.code_snippet)
+  const readOn = hasCode ? 'Read the code line by line before you pick.' : 'Read every option to the end before you pick.'
   const hint = hintTags.length
-    ? `Look closely at ${hintTags.join(' and ')}. Read the code line by line before you pick.`
-    : 'Read the code line by line and ask what each part really does.'
+    ? `Look closely at ${hintTags.join(' and ')}. ${readOn}`
+    : hasCode
+      ? 'Read the code line by line and ask what each part really does.'
+      : 'Read every option to the end and ask what each one really does.'
 
   // One tap answers. If saving fails, the pick stays on screen and can be sent again.
   async function answer(i: number) {

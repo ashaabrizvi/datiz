@@ -30,7 +30,7 @@ export function OptionButton({ label, text, state, disabled, onClick }: {
       className={`flex min-h-12 w-full items-start gap-3 rounded-control bg-card text-left text-[16px] disabled:cursor-default ${ring} ${pad} ${state === 'dim' ? 'text-muted' : 'text-text'}`}
     >
       <span aria-hidden="true" className="mt-px font-mono text-[14px] font-semibold text-muted">{label}.</span>
-      <span aria-hidden="true" className="flex-1">{text}</span>
+      <span aria-hidden="true" className="min-w-0 flex-1 [overflow-wrap:anywhere]">{text}</span>
       {state === 'checking' && <span aria-hidden="true" className="shrink-0 text-[13px] text-muted">Checking…</span>}
       {state === 'selected' && (
         <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent">
