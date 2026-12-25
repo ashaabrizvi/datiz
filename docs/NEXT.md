@@ -17,7 +17,7 @@ Updated 2026-12-24
 
 ## Next
 - Turn on the daily email once the domain email works (DOMAIN_SWITCH 3.5). Needs migration 020 live and a look at the Resend plan limits first.
-- Review the 26 Practice questions, fix the wrong answer keys, then set PRACTICE_LIVE to true in lib/features.ts.
+- Practice: the 26 questions are corrected in the repo. Apply migration 021 to the live database, then decide which tracks to open (SQL only is suggested, the other tracks are still "coming soon") before setting PRACTICE_LIVE to true.
 - When account emails work (DOMAIN_SWITCH 3.3), set EMAIL_AUTH_LIVE to true in lib/features.ts.
 - Turn on email after the domain: check that joining the waitlist sends the confirmation email with the icon.
 - Add Resend back to the privacy page once email is sent (noted in docs/DECISIONS.md).

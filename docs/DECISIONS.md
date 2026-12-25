@@ -429,3 +429,15 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - A player is a browser that has answered at least one puzzle, today's or a past one. Coming back means a later day, at
   most 7 days after the first. Only players whose 7 days are over count towards the 25% target.
 - This had to be live before 1 January. Returns cannot be worked out afterwards.
+
+## Practice questions corrected (2026-12-25)
+
+- All 26 Practice questions were rewritten in `puzzles/practice.ts`. Migration `021_practice_fixes.sql` is generated
+  from it (`npm run puzzles:sql`) and updates the rows that already exist. No table or function changes.
+- Why: the right answer was B in 25 of 26, six questions showed the answer in their own code, two marked a right
+  answer as wrong (Pandas GroupBy, and SUMIFS in current Excel), and some explanations were not true.
+- For the SQL questions that end in a query, a test runs all four options and only the marked one may give the right
+  rows. Other tests spread the answers over A to D and stop code or hints from showing the answer.
+- Opinion questions ("most Pythonic", "best metric") became questions with one right answer.
+- The migration refuses to run once anyone has answered a Practice question, because the options move.
+- Practice stays hidden (`PRACTICE_LIVE`). Opening it is the owner's decision.

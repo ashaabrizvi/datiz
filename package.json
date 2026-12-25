@@ -16,7 +16,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "brand:icons": "UPDATE_BRAND_ICONS=1 vitest run tests/brand.test.ts",
     "puzzles:verify": "vitest run tests/puzzles.verify.test.ts",
-    "puzzles:sql": "UPDATE_PUZZLE_SEED=1 vitest run tests/puzzles.seed.test.ts",
+    "puzzles:sql": "UPDATE_PUZZLE_SEED=1 vitest run tests/puzzles.seed.test.ts tests/practice.test.ts",
     "puzzles:review": "UPDATE_PUZZLE_REVIEW=1 vitest run tests/puzzles.review.test.ts"
   },
   "dependencies": {
