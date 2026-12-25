@@ -19,28 +19,20 @@ const challenge = {
   tags: ['filters', 'rates'],
 }
 
-// Three earlier days this week, so the dots show a mix of states.
-function earlierThisWeek(): string[] {
-  const d = new Date()
-  const back = (d.getDay() + 6) % 7
-  return [1, 2, 3].filter(n => n <= back).map(n => new Date(d.getTime() - n * 86400000).toISOString())
-}
-
 export function ChallengePreview({ empty = false, fail = false }: { empty?: boolean; fail?: boolean }) {
   return (
     <div className="min-h-screen bg-bg">
       <TopNav isAuth />
       <ChallengeScreen
-        name="Asha"
-        streak={11}
-        activeTimestamps={earlierThisWeek()}
-        doneToday={false}
+        total={10}
+        answered={empty ? 10 : 3}
+        right={empty ? 8 : 2}
         challenge={empty ? null : challenge}
         submit={async selected => {
           if (fail) throw new Error('preview failure')
           return {
             is_correct: checkFirstChallenge(ids[selected]),
-            xp_earned: checkFirstChallenge(ids[selected]) ? 15 : 5,
+            xp_earned: checkFirstChallenge(ids[selected]) ? 15 : 0,
             correct_option: answerIx,
             explanation: FIRST_CHALLENGE.explanation,
             current_streak: 12,

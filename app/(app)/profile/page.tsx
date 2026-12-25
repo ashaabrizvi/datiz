@@ -1,3 +1,4 @@
+import { practiceFirst } from '@/lib/practice'
 import { createClient } from '@/lib/supabase/server'
 import { dayCount, liveStreak, localDate } from '@/lib/puzzles/date'
 import { learnerTimeZone } from '@/lib/puzzles/learnerZone'
@@ -44,7 +45,9 @@ export default async function ProfilePage() {
     if (a.is_correct) trackStats[track].correct++
   }
 
-  const currentStreak = liveStreak(streak?.current_streak, streak?.last_active_date, localDate(new Date(), await learnerTimeZone()))
+  const today = localDate(new Date(), await learnerTimeZone())
+  const practice = practiceFirst(today)
+  const currentStreak = liveStreak(streak?.current_streak, streak?.last_active_date, today)
   const joinDate = new Date(user.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
   const name = profile?.display_name ?? profile?.username ?? 'Data learner'
@@ -133,11 +136,13 @@ export default async function ProfilePage() {
         {/* Empty state */}
         {totalAttempts === 0 && (
           <Card className="px-6 py-10 text-center">
-            <h2 className="font-display text-[20px] font-semibold text-text">No puzzles completed yet</h2>
+            <h2 className="font-display text-[20px] font-semibold text-text">Nothing here yet</h2>
             <p className="mx-auto mt-2 mb-6 max-w-[38ch] text-[15px] text-muted">
-              Finish your first puzzle and your stats show up here.
+              {practice ? 'Answer your first Practice question' : 'Finish your first puzzle'} and your stats show up here.
             </p>
-            <Link href="/today" className={buttonClass({ size: 'lg' })}>Play today&apos;s puzzle</Link>
+            <Link href={practice ? '/challenge' : '/today'} className={buttonClass({ size: 'lg' })}>
+              {practice ? 'Go to Practice' : "Play today's puzzle"}
+            </Link>
           </Card>
         )}
       </main>

@@ -14,7 +14,7 @@ export default async function DashboardPage() {
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('streaks').select('*').eq('user_id', user.id).maybeSingle(),
     supabase.from('user_attempts')
-      .select('*, challenges(title, track, difficulty, kind, published_at)')
+      .select('*, challenges(title, track, difficulty)')
       .eq('user_id', user.id)
       .order('attempted_at', { ascending: false })
       .limit(10),
@@ -27,7 +27,8 @@ export default async function DashboardPage() {
   // The learner's own calendar, the same one streaks use.
   const tz = await learnerTimeZone()
   const today = localDate(new Date(), tz)
-  const completedToday = recentAttempts?.some(a => a.challenges?.kind === 'puzzle' && a.challenges.published_at === today)
+  // Only an on-time daily puzzle sets this date, so later Practice answers cannot hide it.
+  const completedToday = Boolean(streak?.last_active_date && streak.last_active_date >= today)
 
   return (
     <DashboardView
@@ -39,7 +40,7 @@ export default async function DashboardPage() {
       currentStreak={liveStreak(streak?.current_streak, streak?.last_active_date, today)}
       longestStreak={streak?.longest_streak ?? 0}
       lastActiveDate={streak?.last_active_date ?? null}
-      completedToday={Boolean(completedToday)}
+      completedToday={completedToday}
       attempts={(recentAttempts ?? []).map(a => ({
         id: a.id,
         title: a.challenges?.title ?? 'Challenge',

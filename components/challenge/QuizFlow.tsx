@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/Badge'
 import { AlertIcon, ArrowIcon, StatusLine } from '@/components/ui/Icons'
 import { OptionButton, type OptionState } from './OptionButton'
 import { TRACKS } from '@/lib/constants'
+import { AI_EXPLAIN_LIVE } from '@/lib/features'
+import { hintWords } from '@/lib/practice'
 
 export interface Challenge {
   id: string
@@ -31,6 +33,8 @@ type Explain = (selected: number, onChunk: (text: string) => void) => Promise<vo
 
 interface Props {
   challenge: Challenge
+  /** The last unanswered question: the button leads to the score. */
+  isLast?: boolean
   onResult?: (result: SubmitResult) => void
   /** Overridable for the design preview. Grading always happens on the server in the app. */
   submit?: Submit
@@ -78,7 +82,7 @@ async function explainFromServer(challengeId: string, selected: number, onChunk:
   }
 }
 
-export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
+export function QuizFlow({ challenge, isLast, onResult, submit, explain }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState<SubmitResult | null>(null)
@@ -99,11 +103,11 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
   }, [result])
 
   const track = TRACKS[challenge.track as keyof typeof TRACKS]
-  const hintTags = (challenge.tags ?? []).filter(t => !GENERIC_TAGS.has(t)).map(t => t.replace(/-/g, ' '))
+  const hintTags = (challenge.tags ?? []).filter(t => !GENERIC_TAGS.has(t))
   const hasCode = Boolean(challenge.code_snippet)
   const readOn = hasCode ? 'Read the code line by line before you pick.' : 'Read every option to the end before you pick.'
   const hint = hintTags.length
-    ? `Look closely at ${hintTags.join(' and ')}. ${readOn}`
+    ? `Look closely at ${hintWords(hintTags)}. ${readOn}`
     : hasCode
       ? 'Read the code line by line and ask what each part really does.'
       : 'Read every option to the end and ask what each one really does.'
@@ -246,10 +250,10 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
 
           <p className="mt-1 text-[14px] text-muted">
             {result.already_attempted
-              ? 'You answered this one before, so no new XP.'
+              ? 'Your first answer to this question was already saved, and that is the one that counts. No new XP.'
               : result.xp_earned > 0
-                ? `+${result.xp_earned} XP. Your streak is safe for today.`
-                : 'Your streak is safe for today.'}
+                ? `+${result.xp_earned} XP`
+                : 'No XP for this one.'}
           </p>
 
           {!result.is_correct && pickedOpt && (
@@ -259,7 +263,7 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
           )}
           {!result.is_correct && correctOpt && (
             <p className="mt-2 text-[15px] leading-relaxed text-text">
-              The fix: <span className="font-semibold">{correctOpt.label}. {correctOpt.text}</span>
+              Right answer: <span className="font-semibold">{correctOpt.label}. {correctOpt.text}</span>
             </p>
           )}
 
@@ -284,7 +288,7 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
             </div>
           )}
 
-          {!result.is_correct && (aiState === 'idle' || aiState === 'error') && (
+          {AI_EXPLAIN_LIVE && !result.is_correct && (aiState === 'idle' || aiState === 'error') && (
             <Button variant="outline" onClick={nudge} className="mt-4 w-full sm:w-auto">
               Explain it another way
             </Button>
@@ -293,7 +297,7 @@ export function QuizFlow({ challenge, onResult, submit, explain }: Props) {
           {/* Main action. Pinned above the phone nav, inline on wider screens. */}
           <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-5 md:static">
             <a href="/challenge" className={buttonClass({ size: 'lg', className: 'w-full' })}>
-              Next challenge
+              {isLast ? 'See your score' : 'Next question'}
               <ArrowIcon />
             </a>
           </div>

@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it } from 'vitest'
 import { PRACTICE, type PracticeQuestion } from '@/puzzles/practice'
+import { hintWords, practiceFirst, PRACTICE_TRACKS, practiceState } from '@/lib/practice'
 import { practiceSql } from '../scripts/puzzles/practiceSql'
 
 const FILE = new URL('../supabase/migrations/021_practice_fixes.sql', import.meta.url)
@@ -73,5 +74,43 @@ describe('practice questions', () => {
 
   it('migration 021 matches the questions in the repo', () => {
     expect(readFileSync(FILE, 'utf8')).toBe(practiceSql(PRACTICE))
+  })
+})
+
+describe('what Practice shows', () => {
+  const q = [
+    { id: 'h', difficulty: 'hard', title: 'A' },
+    { id: 'e2', difficulty: 'easy', title: 'C' },
+    { id: 'm', difficulty: 'medium', title: 'A' },
+    { id: 'e1', difficulty: 'easy', title: 'B' },
+  ]
+  const ans = (id: string, ok: boolean) => ({ challenge_id: id, is_correct: ok })
+
+  it('only SQL is open, and there are 10 SQL questions', () => {
+    expect(PRACTICE_TRACKS).toEqual(['sql'])
+    expect(PRACTICE.filter(p => PRACTICE_TRACKS.includes(p.track))).toHaveLength(10)
+  })
+
+  it('starts with the easy ones and skips answered ones', () => {
+    expect(practiceState(q, []).next?.id).toBe('e1')
+    expect(practiceState(q, [ans('e1', false)]).next?.id).toBe('e2')
+    expect(practiceState(q, [ans('e1', true), ans('e2', true)]).next?.id).toBe('m')
+  })
+
+  it('ends with a score, and ignores answers to anything else', () => {
+    const all = [ans('h', true), ans('e1', false), ans('e2', true), ans('m', true), ans('daily', true)]
+    expect(practiceState(q, all)).toEqual({ next: null, total: 4, answered: 4, right: 3 })
+    expect(practiceState([], all)).toEqual({ next: null, total: 0, answered: 0, right: 0 })
+  })
+
+  it('hints read as English', () => {
+    expect(hintWords(['recursive', 'cte', 'hierarchies'])).toBe('recursion, CTEs and hierarchies')
+    expect(hintWords(['cte'])).toBe('CTEs')
+    expect(hintWords(['filters', 'totals'])).toBe('filters and totals')
+  })
+
+  it('buttons point to Practice until the first daily puzzle', () => {
+    expect(practiceFirst('2026-12-31')).toBe(true)
+    expect(practiceFirst('2027-01-01')).toBe(false)
   })
 })

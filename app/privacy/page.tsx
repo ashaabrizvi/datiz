@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { DAILY_REMINDER_LIVE } from '@/lib/features'
+import { AI_EXPLAIN_LIVE, DAILY_REMINDER_LIVE } from '@/lib/features'
 import { LegalPage } from '@/components/marketing/SiteChrome'
 
 export const metadata: Metadata = {
@@ -13,14 +13,14 @@ const H = ({ children }: { children: React.ReactNode }) => (
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="24 December 2026">
+    <LegalPage title="Privacy policy" updated="25 December 2026">
       <p>We collect only what we need to run Datiz. We do not sell your data and we do not use advertising cookies.</p>
 
       <H>What we collect</H>
       <ul className="list-disc space-y-2 pl-5">
         <li>Your email, if you join the list or create an account, and your name and picture if you sign in with Google.</li>
         <li>
-          Your answers, streak and XP, if you have an account. Other signed-in players can see your public name, level, weekly XP,
+          Your answers, streak and XP, and how long you take on each Practice question, if you have an account. Other signed-in players can see your public name, level, weekly XP,
           correct answers and streak on the leaderboard. They cannot see your real name or email.
         </li>
         {DAILY_REMINDER_LIVE && (
@@ -46,8 +46,7 @@ export default function PrivacyPage() {
 
       <H>Who helps us run it</H>
       <p>
-        Supabase stores the data and handles sign in. Cloudflare hosts the site. Google is used only if you sign in with Google. {DAILY_REMINDER_LIVE && 'Resend sends our emails. It receives your email address and what the email says, such as your streak. '}When you ask for an AI explanation,
-        Anthropic receives the puzzle and the answers, never your email or name.
+        Supabase stores the data and handles sign in. Cloudflare hosts the site. Google is used only if you sign in with Google. {DAILY_REMINDER_LIVE && 'Resend sends our emails. It receives your email address and what the email says, such as your streak. '}{AI_EXPLAIN_LIVE && 'When you ask for an AI explanation, Anthropic receives the question and the answers, never your email or name.'}
       </p>
 
       <H>Your choices</H>
