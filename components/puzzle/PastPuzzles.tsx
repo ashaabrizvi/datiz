@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { PRACTICE_LIVE } from '@/lib/features'
 import { loadResult } from '@/lib/puzzles/localStore'
 import type { PastPuzzle } from '@/lib/puzzles/types'
 import { ArrowIcon, CheckIcon, CrossIcon } from '@/components/ui/Icons'
@@ -40,19 +41,29 @@ export function OlderPuzzles({ puzzles }: { puzzles: PastPuzzle[] }) {
   return <Rows puzzles={puzzles} played={{}} action="Read" />
 }
 
-/** Up to three puzzles not played yet, shown after an answer. */
+/** Shown after an answer: up to three puzzles not played yet, and Practice. On launch day there are no past puzzles, so Practice stands alone. */
 export function MorePuzzles({ puzzles, signedIn, played, except, late }: { puzzles: PastPuzzle[]; signedIn: boolean; played: Played; except: number; late: boolean }) {
   const done = usePlayed(puzzles, signedIn, played)
   const next = puzzles.filter(p => p.number !== except && !(p.number in done)).slice(0, 3)
-  if (next.length === 0) return null
+  if (next.length === 0 && !PRACTICE_LIVE) return null
   return (
     <section aria-labelledby="more-heading" className="space-y-3 rounded-card border border-border bg-card p-5 sm:p-6">
       <div>
-        <h2 id="more-heading" className="font-display text-[20px] font-semibold text-text">Want another one?</h2>
-        <p className="mt-1 text-[15px] text-muted">{late ? 'More from the last 7 days.' : 'Past puzzles are extra. They do not change your streak or earn XP.'}</p>
+        <h2 id="more-heading" className="font-display text-[20px] font-semibold text-text">{next.length > 0 ? 'Want another one?' : 'Want to keep going?'}</h2>
+        {next.length > 0 && <p className="mt-1 text-[15px] text-muted">{late ? 'More from the last 7 days.' : 'Past puzzles are extra. They do not change your streak or earn XP.'}</p>}
       </div>
-      <Rows puzzles={next} played={{}} />
-      <Link href="/past" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">See all past puzzles</Link>
+      {next.length > 0 && (
+        <>
+          <Rows puzzles={next} played={{}} />
+          <Link href="/past" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">See all past puzzles</Link>
+        </>
+      )}
+      {PRACTICE_LIVE && (
+        <div className={next.length > 0 ? 'border-t border-border pt-4' : ''}>
+          <p className="text-[15px] text-text">Practice is a short set of SQL questions you can answer any time.{signedIn ? '' : ' You need a free account.'}</p>
+          <Link href="/challenge" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent underline underline-offset-4">Go to Practice</Link>
+        </div>
+      )}
     </section>
   )
 }

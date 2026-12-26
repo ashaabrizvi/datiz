@@ -455,3 +455,13 @@ The AI explain endpoint read a hard-coded `claude-haiku-4-5-20251001`, the previ
 - "Explain it another way" is off (`AI_EXPLAIN_LIVE`), because each use is a paid AI call. Every question already has a
   written explanation. The route also used to accept any question id, including a daily puzzle, so a signed in person
   could ask for the answer. It now needs the switch, an open Practice question and a saved answer.
+
+## Links to Practice (2026-12-26)
+
+- The home page and the panel under an answered puzzle link to Practice. This replaces the
+  2026-12-20 rule that only the Practice tab opens /challenge. On launch day there are no past
+  puzzles, so without the link a player has nothing left to play after the first minute.
+- Both links go away if `PRACTICE_LIVE` is turned off. They say an account is needed.
+- Launch-day rehearsal: played from 31 December to 9 January on a test copy, with a moved clock.
+  Link previews are built by robots on UTC time, so a link posted before 5:30 am India time on
+  1 January still previews as "Daily puzzles launch 1 January".

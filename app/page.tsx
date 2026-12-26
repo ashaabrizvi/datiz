@@ -6,6 +6,7 @@ import { ProgressPreview } from '@/components/marketing/ProgressPreview'
 import { buttonClass } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { CheckIcon } from '@/components/ui/Icons'
+import { PRACTICE_LIVE } from '@/lib/features'
 import { EARLY_OFFER_SEATS, HEADLINE, SUBLINE } from '@/lib/site'
 
 // Only SQL is live today. The others are marked so nobody signs up expecting them.
@@ -111,6 +112,15 @@ export default function LandingPage() {
                 The daily puzzle trains exactly that.
               </p>
             </div>
+            {PRACTICE_LIVE && (
+              <div className="mt-4 rounded-card border border-border bg-card p-5 sm:flex sm:items-center sm:gap-6">
+                <div className="mb-2 text-[14px] font-semibold whitespace-nowrap text-text sm:mb-0">Practice</div>
+                <p className="text-[15px] leading-relaxed text-text">
+                  Want more than the daily puzzle? Practice is a short set of SQL questions. Answer them any time with a free account.{' '}
+                  <a href="/challenge" className="font-semibold text-accent underline underline-offset-4">Go to Practice</a>
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
