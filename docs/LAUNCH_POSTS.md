@@ -8,6 +8,7 @@ Before posting:
 - Open the link you are posting on your phone in a private window and play it once. Before 1 January that is `/sample`. From 1 January it is `/today`.
 - Before any post, finish all of `docs/DOMAIN_SWITCH.md` 3.3 and raise the email limit. Until then, email sign up and password reset do not work for the public. If it is not ready, launch with Google sign in only.
 - The first puzzle opens at midnight in each reader's own time zone. New York gets it at 10:30 in the morning India time, Los Angeles at 13:30.
+- Link previews on LinkedIn and X use UTC time. If you post `/today` before 5:30 am India time on 1 January, the preview still says "Daily puzzles launch 1 January". Post after that.
 - LinkedIn does not format code. Post the query as an image, with this alt text: SQL query that calculates a refund rate per store. Its WHERE clause keeps only orders with status refunded.
 - `[...]` marks a line only you can write. Fill it in or delete it.
 

@@ -1,5 +1,5 @@
 # What next
-Updated 2026-12-24
+Updated 2026-12-26
 
 ## Now (at most 3, in order)
 1. Test Google sign in with an account that is not yours. Why: it is the only way to sign up at launch. Done when: a second person lands on the dashboard.
@@ -16,7 +16,7 @@ Updated 2026-12-24
 - Try Google sign in once with an account that is not yours. The provider is on; check the Google consent screen is published, not in testing.
 
 ## Next
-- Turn on the daily email once the domain email works (DOMAIN_SWITCH 3.5). Needs migration 020 live and a look at the Resend plan limits first.
+- Turn on the daily email once the domain email works (DOMAIN_SWITCH 3.5). Migration 020 is live. Needs a look at the Resend plan limits first.
 - Practice is open with 10 SQL questions. The 16 Python, Excel and Business Case questions wait for their tracks: add a track to PRACTICE_TRACKS in lib/practice.ts to open it.
 - When account emails work (DOMAIN_SWITCH 3.3), set EMAIL_AUTH_LIVE to true in lib/features.ts.
 - Turn on email after the domain: check that joining the waitlist sends the confirmation email with the icon.
@@ -25,18 +25,21 @@ Updated 2026-12-24
 - Delete the old index.html once the domain redirect is done (docs/AUDIT.md).
 
 ## Later (not this phase)
+- After sign in, return people to the page they wanted (Practice sends them to Progress today).
 - Python, Excel and Business Case tracks.
 - Paid plan and the first 100 early access offer.
 - AI for Data track (phase 3).
 
 ## Dates to watch
 - 2026-12-31: last day to get the return count live. It cannot be added afterwards.
-- 2027-01-01: daily puzzles start. LAUNCH_DATE in lib/site.ts.
+- 2027-01-01: daily puzzles start. LAUNCH_DATE in lib/site.ts. Post the link after 5:30 am India time. Before that, the preview still says "Daily puzzles launch 1 January".
 - 2027-01-02: first card at /daily-card to post on LinkedIn, after 13:30 India time.
 - 2027-01-09: first puzzle page that shows its answer openly (puzzle 1). Check it loads.
 - 2027-03-31: last scheduled puzzle. April puzzles must be loaded before this.
 
 ## Done recently
+- 2026-12-26: launch-day rehearsal passed, and links to Practice on the home page and under the daily puzzle
+- 2026-12-25: Practice opened with 10 SQL questions, only the daily puzzle changes a streak (PR #36, #37)
 - 2026-12-24: docs/METRICS.md, and a private count of returning players
 - 2026-12-24: daily email built, switched off (DAILY_REMINDER_LIVE, migration 020)
 - 2026-12-24: a public page for each past puzzle, listed in the sitemap
